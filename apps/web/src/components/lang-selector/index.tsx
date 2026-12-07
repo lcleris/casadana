@@ -10,6 +10,7 @@ import {
   SelectValue,
   SelectValueIcon,
 } from "@/components/ui/select"
+import { m } from "@/paraglide/messages"
 import { getLocale, isLocale, setLocale } from "@/paraglide/runtime"
 import type { Locale } from "@/paraglide/runtime"
 
@@ -39,7 +40,7 @@ export function LangSelector() {
         }
       }}
     >
-      <SelectTrigger className="w-fit border-none">
+      <SelectTrigger aria-label={m.nav_language()} className="w-fit border-none">
         <SelectValueIcon />
         <SelectValue className="sr-only" />
       </SelectTrigger>
