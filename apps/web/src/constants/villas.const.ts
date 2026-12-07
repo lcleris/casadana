@@ -70,7 +70,7 @@ export interface BentoTile {
   placeholderLabel?: string
 }
 
-export interface PointOfInterest {
+interface PointOfInterest {
   number: string
   title: string
   description: string
@@ -86,17 +86,17 @@ export interface ExperienceEntry {
   icon: "kart" | "wind" | "splash" | "kayak" | "fairway" | "olive" | "salt" | "spa"
 }
 
-export interface FaqEntry {
+interface FaqEntry {
   question: string
   answer: string
 }
 
-export interface VillaFeature {
+interface VillaFeature {
   icon: IconName
   label: string
 }
 
-export interface VillaStat {
+interface VillaStat {
   label: string
   value: string
 }
