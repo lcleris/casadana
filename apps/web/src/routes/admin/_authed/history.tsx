@@ -10,7 +10,6 @@ import { isProperty } from "@/components/admin/ui/property"
 import type { Property } from "@/components/admin/ui/property"
 import { PropertySwitch } from "@/components/admin/ui/property-switch"
 import { QueryBody } from "@/components/admin/ui/query-body"
-import { StatRow, StatTile } from "@/components/admin/ui/stat-tile"
 import { orpc } from "@/lib/orpc"
 
 // The activity log is denser and less scannable than the other screens, so it
@@ -62,10 +61,6 @@ function HistoryPage() {
         description={<>Journal de toutes les modifications faites dans ce tableau de bord.</>}
         actions={<PropertySwitch value={property} onChange={switchProperty} />}
       />
-
-      <StatRow>
-        <StatTile label="Total des événements" value={data?.total ?? "—"} />
-      </StatRow>
 
       <AdminCard
         title="Journal d'activité"

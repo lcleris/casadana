@@ -95,7 +95,7 @@ function ReviewsPage() {
         <StatTile label="Note moyenne" value={average} />
         <StatTile label="Total des avis" value={data ? total : "—"} />
         <StatTile label="Publiés" value={data ? published : "—"} />
-        <StatTile label="Mis en avant" value={data ? featured : "—"} />
+        <StatTile label="Affichés en premier" value={data ? featured : "—"} />
       </StatRow>
 
       <div className="flex flex-col gap-5">

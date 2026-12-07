@@ -8,6 +8,7 @@ import {
   DialogDescription,
   DialogTitle,
 } from "@/components/ui/dialog"
+import { cn } from "@/lib/utils"
 
 interface ConfirmDialogProps {
   open: boolean
@@ -49,8 +50,17 @@ export function ConfirmDialog({
         </DialogTitle>
         {shown.body !== undefined && <DialogDescription>{shown.body}</DialogDescription>}
         <div className="mt-2 flex justify-end gap-2.5">
-          <DialogClose className={buttonVariants({ variant: "outline" })}>Annuler</DialogClose>
-          <Button type="button" variant="destructive" onClick={handleConfirm}>
+          <DialogClose
+            className={cn(buttonVariants({ variant: "outline" }), "max-md:h-11 max-md:px-4")}
+          >
+            Annuler
+          </DialogClose>
+          <Button
+            type="button"
+            variant="destructive"
+            className="max-md:h-11 max-md:px-4"
+            onClick={handleConfirm}
+          >
             {shown.confirmLabel}
           </Button>
         </div>

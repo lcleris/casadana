@@ -50,3 +50,10 @@ test("a closed booking offers no further action", () => {
 test("deleting names the guest too", () => {
   expect(deleteConfirmation(claire).question).toBe("Supprimer la réservation de Claire Martin ?")
 })
+
+test("each action button names the guest it acts on", () => {
+  expect(TRANSITIONS.approved.name(claire)).toBe("Approuver la demande de Claire Martin")
+  expect(TRANSITIONS.rejected.name(claire)).toBe("Refuser la demande de Claire Martin")
+  expect(TRANSITIONS.paid.name(claire)).toBe("Marquer payée la réservation de Claire Martin")
+  expect(TRANSITIONS.cancelled.name(claire)).toBe("Annuler le séjour de Claire Martin")
+})

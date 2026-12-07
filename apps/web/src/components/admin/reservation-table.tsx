@@ -1,28 +1,12 @@
 import type { BookingResponse, BookingStatus } from "@casa-dana/contract/bookings"
-import { useMutation, useMutationState, useQuery, useQueryClient } from "@tanstack/react-query"
-import type { MutationKey } from "@tanstack/react-query"
 import { Trash2 } from "lucide-react"
-import { useState } from "react"
 
 import { BOOKING_SOURCE_LABELS, BOOKING_STATUS_LABELS } from "@/components/admin/booking-status"
-import {
-  NEXT_TRANSITIONS,
-  TRANSITIONS,
-  deleteConfirmation,
-} from "@/components/admin/booking-transitions"
-import type { Confirmation, TransitionTarget } from "@/components/admin/booking-transitions"
+import { NEXT_TRANSITIONS, TRANSITIONS } from "@/components/admin/booking-transitions"
 import { formatStay } from "@/components/admin/dates"
-import { ConfirmDialog } from "@/components/admin/ui/confirm-dialog"
+import type { Property } from "@/components/admin/ui/property"
+import { CONFLICT_HINT, useBookingActions } from "@/components/admin/use-booking-actions"
 import { Button } from "@/components/ui/button"
-import { toast } from "@/components/ui/toast"
-import { orpc } from "@/lib/orpc"
-
-// Half-open interval overlap, matching the backend's own conflict check
-// (check_in < other.check_out AND check_out > other.check_in). ISO
-// "YYYY-MM-DD" strings compare correctly with plain string operators.
-function datesOverlap(aIn: string, aOut: string, bIn: string, bOut: string): boolean {
-  return aIn < bOut && aOut > bIn
-}
 
 const STATUS_BADGE_CLASSES: Record<BookingStatus, string> = {
   pending: "bg-secondary-container text-on-secondary-container",
@@ -30,18 +14,6 @@ const STATUS_BADGE_CLASSES: Record<BookingStatus, string> = {
   paid: "bg-primary text-on-primary",
   rejected: "bg-error-container text-on-error-container",
   cancelled: "bg-surface-container-high text-on-surface-variant",
-}
-
-// A row is locked while its own request is in flight, so a double click cannot
-// send the same change twice.
-function usePendingIds(mutationKey: MutationKey): Array<string> {
-  return useMutationState({
-    filters: { mutationKey, status: "pending" },
-    select: ({ state: { variables } }) =>
-      typeof variables === "object" && variables !== null && "id" in variables
-        ? String(variables.id)
-        : "",
-  })
 }
 
 function StatusBadge({ status }: { status: BookingStatus }) {
@@ -58,115 +30,28 @@ function sourceLabel(b: BookingResponse): string {
   return b.source ? (BOOKING_SOURCE_LABELS[b.source] ?? b.source) : "—"
 }
 
-interface PendingAction {
-  booking: BookingResponse
-  target: TransitionTarget | "delete"
-}
-
-function confirmationFor({ booking, target }: PendingAction): Confirmation | undefined {
-  return target === "delete" ? deleteConfirmation(booking) : TRANSITIONS[target].confirm?.(booking)
-}
-
 interface ReservationTableProps {
   bookings: Array<BookingResponse>
-  property: "casadana" | "casacasay"
+  property: Property
+  statusFilter?: BookingStatus
+  /** Set when the requests block above already holds Approuver and Refuser for pending rows. */
+  requestsAbove?: boolean
 }
 
-export default function ReservationTable({ bookings, property }: ReservationTableProps) {
-  const queryClient = useQueryClient()
-  const [pendingAction, setPendingAction] = useState<PendingAction | null>(null)
-  // Invalidate at the endpoint prefix (not the exact page/limit key) so this
-  // also refreshes the stat row's separate limit:1 queries, not just this page.
-  const bookingsQueryKey = orpc.bookings.list.key()
+export default function ReservationTable({
+  bookings,
+  property,
+  statusFilter,
+  requestsAbove = false,
+}: ReservationTableProps) {
+  const { request, isBusy, approvalBlocked, dialog } = useBookingActions(property, bookings)
 
-  // Fetched independently of pagination so "Approve" is disabled for a
-  // conflict even when the confirmed booking it collides with sits on a
-  // different page. Mirrors the backend's own approve-time conflict check
-  // (booking/service.go's TransitionStatus) as a proactive UI hint — the
-  // backend's check is the authoritative guard either way.
-  const { data: approvedData } = useQuery(
-    orpc.bookings.list.queryOptions({
-      input: {
-        villa_slug: property,
-        status: "approved",
-        limit: 100,
-      },
-    }),
-  )
-  const { data: paidData } = useQuery(
-    orpc.bookings.list.queryOptions({
-      input: { villa_slug: property, status: "paid", limit: 100 },
-    }),
-  )
-  const confirmedBookings = [...(approvedData?.bookings ?? []), ...(paidData?.bookings ?? [])]
-
-  const conflictingApproval = (b: BookingResponse): boolean =>
-    confirmedBookings.some(
-      (other) =>
-        other.id !== b.id && datesOverlap(b.check_in, b.check_out, other.check_in, other.check_out),
-    )
-
-  // The toasts name the guest, so they are built here from the mutation's
-  // variables rather than in a per-call onSuccess: TanStack drops that one when
-  // another mutate starts on the same hook before the first settles.
-  const guestOf = (id: string) => bookings.find((b) => b.id === id)
-
-  const { mutate: patchStatus } = useMutation(
-    orpc.bookings.patch.mutationOptions({
-      onSuccess: (_data, { id, status }) => {
-        const booking = guestOf(id)
-        if (booking !== undefined) {
-          toast(TRANSITIONS[status].done(booking))
-        }
-        void queryClient.invalidateQueries({ queryKey: bookingsQueryKey })
-      },
-      onError: () => {
-        toast("Impossible de mettre à jour le statut")
-      },
-    }),
-  )
-
-  const { mutate: deleteBooking } = useMutation(
-    orpc.bookings.delete.mutationOptions({
-      onSuccess: (_data, { id }) => {
-        const booking = guestOf(id)
-        if (booking !== undefined) {
-          toast(`Réservation de ${booking.guest_name} supprimée`)
-        }
-        void queryClient.invalidateQueries({ queryKey: bookingsQueryKey })
-      },
-      onError: () => {
-        toast("Impossible de supprimer la réservation")
-      },
-    }),
-  )
-
-  const busyIds = new Set([
-    ...usePendingIds(orpc.bookings.patch.mutationKey()),
-    ...usePendingIds(orpc.bookings.delete.mutationKey()),
-  ])
-
-  const run = ({ booking, target }: PendingAction) => {
-    if (target === "delete") {
-      deleteBooking({ id: booking.id })
-    } else {
-      patchStatus({ id: booking.id, status: target })
-    }
-  }
-
-  const request = (action: PendingAction) => {
-    if (confirmationFor(action) === undefined) {
-      run(action)
-    } else {
-      setPendingAction(action)
-    }
-  }
-
-  const confirmation = pendingAction === null ? undefined : confirmationFor(pendingAction)
+  const shownTransitions = (b: BookingResponse) =>
+    requestsAbove && b.status === "pending" ? ["cancelled" as const] : NEXT_TRANSITIONS[b.status]
 
   const transitionButtons = (b: BookingResponse, className?: string) =>
-    NEXT_TRANSITIONS[b.status].map((next) => {
-      const disabled = next === "approved" && conflictingApproval(b)
+    shownTransitions(b).map((next) => {
+      const disabled = next === "approved" && approvalBlocked(b)
       return (
         <Button
           key={next}
@@ -174,8 +59,9 @@ export default function ReservationTable({ bookings, property }: ReservationTabl
           variant="outline"
           size="xs"
           className={className}
-          disabled={disabled || busyIds.has(b.id)}
-          title={disabled ? "Ces dates chevauchent une réservation déjà confirmée." : undefined}
+          disabled={disabled || isBusy(b)}
+          title={disabled ? CONFLICT_HINT : undefined}
+          aria-label={TRANSITIONS[next].name(b)}
           onClick={() => {
             request({ booking: b, target: next })
           }}
@@ -191,7 +77,7 @@ export default function ReservationTable({ bookings, property }: ReservationTabl
       onClick={() => {
         request({ booking: b, target: "delete" })
       }}
-      disabled={busyIds.has(b.id)}
+      disabled={isBusy(b)}
       aria-label={`Supprimer la réservation de ${b.guest_name}`}
       variant="ghost-destructive"
       size="icon-sm"
@@ -204,8 +90,9 @@ export default function ReservationTable({ bookings, property }: ReservationTabl
   if (bookings.length === 0) {
     return (
       <div className="text-on-surface-variant text-admin px-5 py-10 text-center">
-        Aucune réservation pour le moment — les demandes « Demander à réserver » envoyées depuis le
-        site public arriveront ici.
+        {statusFilter === undefined
+          ? "Aucune réservation pour le moment — les demandes « Demander à réserver » envoyées depuis le site public arriveront ici."
+          : `Aucune réservation « ${BOOKING_STATUS_LABELS[statusFilter]} ».`}
       </div>
     )
   }
@@ -220,7 +107,7 @@ export default function ReservationTable({ bookings, property }: ReservationTabl
                 <p className="text-on-surface text-admin font-semibold break-words">
                   {b.guest_name}
                 </p>
-                <p className="text-on-surface-variant mt-0.5 font-mono text-[11px] break-all">
+                <p className="text-on-surface-variant text-admin-meta mt-0.5 break-all">
                   {b.guest_email}
                 </p>
               </div>
@@ -252,6 +139,9 @@ export default function ReservationTable({ bookings, property }: ReservationTabl
               <div className="flex flex-1 flex-wrap gap-2">{transitionButtons(b, "h-11 px-4")}</div>
               {deleteButton(b, "size-11")}
             </div>
+            {b.status === "pending" && !requestsAbove && approvalBlocked(b) && (
+              <p className="text-error text-admin-meta mt-2">{CONFLICT_HINT}</p>
+            )}
           </li>
         ))}
       </ul>
@@ -277,9 +167,7 @@ export default function ReservationTable({ bookings, property }: ReservationTabl
               <tr key={b.id} className="border-outline-variant border-b last:border-0">
                 <td className="px-5 py-3">
                   <p className="text-on-surface font-semibold">{b.guest_name}</p>
-                  <p className="text-on-surface-variant mt-0.5 font-mono text-[11px]">
-                    {b.guest_email}
-                  </p>
+                  <p className="text-on-surface-variant text-admin-meta mt-0.5">{b.guest_email}</p>
                 </td>
                 <td className="text-on-surface px-5 py-3 whitespace-nowrap">
                   {formatStay(b.check_in, b.check_out)}
@@ -300,22 +188,7 @@ export default function ReservationTable({ bookings, property }: ReservationTabl
           </tbody>
         </table>
       </div>
-      <ConfirmDialog
-        open={confirmation !== undefined}
-        question={confirmation?.question ?? ""}
-        body={confirmation?.body}
-        confirmLabel={confirmation?.confirmLabel}
-        onConfirm={() => {
-          if (pendingAction !== null) {
-            run(pendingAction)
-          }
-        }}
-        onOpenChange={(open) => {
-          if (!open) {
-            setPendingAction(null)
-          }
-        }}
-      />
+      {dialog}
     </div>
   )
 }

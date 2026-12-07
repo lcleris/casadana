@@ -134,7 +134,7 @@ export default function AddReviewDialog({ property }: AddReviewDialogProps) {
             <Input {...register("authorName")} />
           </Field>
           <Field>
-            <FieldLabel>Ligne de contexte</FieldLabel>
+            <FieldLabel>Ville et période du séjour</FieldLabel>
             <Input placeholder="Paris, France · Séjour en juin 2026" {...register("meta")} />
           </Field>
           <Field>

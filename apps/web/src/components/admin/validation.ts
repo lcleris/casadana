@@ -61,3 +61,18 @@ export function nightsError(value: string): string | undefined {
     ? undefined
     : "Indiquez un nombre entier de nuits, au moins 1."
 }
+
+interface SeasonRuleDraft {
+  label: string
+  start: string
+  end: string
+  price: string
+}
+
+/** A new season rule is only created once it has a name, a valid period and a price. */
+export function seasonRuleDraftError({ label, start, end, price }: SeasonRuleDraft) {
+  if (label.trim() === "") {
+    return "Donnez un nom à la règle."
+  }
+  return seasonDatesError(start, end) ?? amountError(price, false)
+}
