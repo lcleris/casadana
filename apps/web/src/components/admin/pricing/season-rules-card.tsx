@@ -1,8 +1,8 @@
 import type { PatchSeasonRuleRequest, SeasonRule } from "@casa-dana/contract/pricing"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { format } from "date-fns"
 import { Plus } from "lucide-react"
 import { useState } from "react"
+import type { ReactNode } from "react"
 
 import { formatStayPhrase } from "@/components/admin/dates"
 import { AdminCard } from "@/components/admin/ui/admin-card"
@@ -16,6 +16,8 @@ import { cn } from "@/lib/utils"
 
 import { defaultBasePriceCents } from "./defaults"
 import type { Property } from "./defaults"
+import { DraftRuleRow } from "./draft-rule-row"
+import { centsToEuroInput } from "./money"
 import { RULE_COLUMNS, RuleRow } from "./rule-row"
 
 // Same default as the base-rate card, so a villa nobody has configured yet
@@ -30,12 +32,18 @@ const NO_RULES: Array<SeasonRule> = []
 
 interface SeasonRulesContentProps {
   rules: Array<SeasonRule> | undefined
+  draft: ReactNode
   onSave: (id: string, patch: PatchSeasonRuleRequest) => void
   onDelete: (rule: SeasonRule) => void
 }
 
-function SeasonRulesContent({ rules = NO_RULES, onSave, onDelete }: SeasonRulesContentProps) {
-  if (rules.length === 0) {
+function SeasonRulesContent({
+  rules = NO_RULES,
+  draft,
+  onSave,
+  onDelete,
+}: SeasonRulesContentProps) {
+  if (rules.length === 0 && draft === null) {
     return <EmptyState message="Aucune règle saisonnière pour le moment." />
   }
   return (
@@ -52,6 +60,7 @@ function SeasonRulesContent({ rules = NO_RULES, onSave, onDelete }: SeasonRulesC
         <span>Fin</span>
         <span>Prix / nuit (€)</span>
       </div>
+      {draft}
       {rules.map((rule) => (
         <RuleRow
           key={rule.id}
@@ -75,6 +84,7 @@ interface SeasonRulesCardProps {
 export default function SeasonRulesCard({ property }: SeasonRulesCardProps) {
   const queryClient = useQueryClient()
   const [pendingDelete, setPendingDelete] = useState<SeasonRule | null>(null)
+  const [draftFor, setDraftFor] = useState<Property | null>(null)
   const query = useQuery(orpc.pricing.listSeasonRules.queryOptions({ input: { slug: property } }))
   // Deduped with the base-pricing card's own query; a new rule starts at the
   // villa's current base price.
@@ -86,9 +96,10 @@ export default function SeasonRulesCard({ property }: SeasonRulesCardProps) {
   // here — a no-arg call would build a key matching nothing.
   const rulesQueryKey = orpc.pricing.listSeasonRules.key({ input: { slug: property } })
 
-  const { mutate: createRule } = useMutation(
+  const { mutate: createRule, isPending: creating } = useMutation(
     orpc.pricing.createSeasonRule.mutationOptions({
       onSuccess: () => {
+        setDraftFor(null)
         void queryClient.invalidateQueries({ queryKey: rulesQueryKey })
         toast("Règle ajoutée")
       },
@@ -125,17 +136,6 @@ export default function SeasonRulesCard({ property }: SeasonRulesCardProps) {
     }),
   )
 
-  const handleAdd = () => {
-    const today = format(new Date(), "yyyy-MM-dd")
-    createRule({
-      slug: property,
-      label: "Nouvelle règle",
-      start_date: today,
-      end_date: today,
-      price_cents: newRulePriceCents(settings?.base_price_cents, property),
-    })
-  }
-
   const handleSave = (id: string, patch: PatchSeasonRuleRequest) => {
     patchRule({ id, ...patch })
   }
@@ -146,7 +146,15 @@ export default function SeasonRulesCard({ property }: SeasonRulesCardProps) {
       sub="Sur une date couverte par plusieurs règles, la plus chère l'emporte."
       flush
       action={
-        <Button type="button" size="sm" variant="outline" onClick={handleAdd}>
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          disabled={draftFor === property}
+          onClick={() => {
+            setDraftFor(property)
+          }}
+        >
           <Plus />
           Ajouter une règle
         </Button>
@@ -155,6 +163,22 @@ export default function SeasonRulesCard({ property }: SeasonRulesCardProps) {
       <QueryBody query={query} subject="les règles saisonnières">
         <SeasonRulesContent
           rules={query.data?.rules}
+          draft={
+            draftFor === property ? (
+              <DraftRuleRow
+                initialPrice={centsToEuroInput(
+                  newRulePriceCents(settings?.base_price_cents, property),
+                )}
+                saving={creating}
+                onSave={(rule) => {
+                  createRule({ slug: property, ...rule })
+                }}
+                onDiscard={() => {
+                  setDraftFor(null)
+                }}
+              />
+            ) : null
+          }
           onSave={handleSave}
           onDelete={setPendingDelete}
         />

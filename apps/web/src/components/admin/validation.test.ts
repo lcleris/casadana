@@ -6,6 +6,7 @@ import {
   nightsError,
   pastArrivalError,
   seasonDatesError,
+  seasonRuleDraftError,
   stayDatesError,
 } from "./validation"
 
@@ -62,4 +63,18 @@ test("an e-mail needs an at sign and a domain", () => {
   expect(emailError("claire@example.com")).toBeUndefined()
   expect(emailError("claire@example")).toContain("adresse e-mail valide")
   expect(emailError("")).toContain("adresse e-mail valide")
+})
+
+test("a season rule draft is refused until it has a name, a period and a price", () => {
+  const draft = { label: "Pâques", start: "2027-03-26", end: "2027-04-05", price: "210" }
+  expect(seasonRuleDraftError(draft)).toBeUndefined()
+  expect(seasonRuleDraftError({ ...draft, label: "  " })).toBe("Donnez un nom à la règle.")
+  expect(seasonRuleDraftError({ ...draft, start: "" })).toBe(
+    "Indiquez la date de début et la date de fin.",
+  )
+  expect(seasonRuleDraftError({ ...draft, end: "2027-03-01" })).toBe(
+    "La date de fin ne peut pas être avant la date de début.",
+  )
+  expect(seasonRuleDraftError({ ...draft, price: "" })).toBe("Indiquez un montant.")
+  expect(seasonRuleDraftError({ ...draft, price: "0" })).toBe("Le montant doit être supérieur à 0.")
 })
