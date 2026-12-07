@@ -106,7 +106,6 @@ export default function VillaBooking({ villaSlug, booking }: VillaBookingProps) 
   // Where the stay ends for pricing and the calendar window: the arrival day
   // itself (zero nights) until a departure is picked.
   const stayEnd = checkOut ?? checkIn
-  const guests = useWatch({ control, name: "guests" })
 
   const [activeField, setActiveField] = useState<DateField | null>(null)
   const [viewMonth, setViewMonth] = useState<Date>(() => firstOfMonth(today))
@@ -283,7 +282,7 @@ export default function VillaBooking({ villaSlug, booking }: VillaBookingProps) 
           </div>
         </Popover>
 
-        <GuestsField control={control} guests={guests} maxGuests={booking.maxGuests} />
+        <GuestsField control={control} maxGuests={booking.maxGuests} />
 
         <ContactFields register={register} />
 

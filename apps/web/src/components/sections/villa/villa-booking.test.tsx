@@ -160,3 +160,27 @@ describe("booking dates", () => {
     expect(document.activeElement).toBe(checkOutTrigger())
   })
 })
+
+describe("guests", () => {
+  test("stay between one and the villa's maximum", async () => {
+    const user = userEvent.setup()
+    renderBooking()
+    const guests = screen.getByRole("textbox", { name: m.villa_booking_guests_label() })
+    const add = screen.getByRole("button", { name: m.villa_booking_aria_add_guest() })
+    const remove = screen.getByRole("button", { name: m.villa_booking_aria_remove_guest() })
+    expect(guests).toHaveProperty("value", "4")
+
+    await user.click(add)
+    await user.click(add)
+    await user.click(add)
+    expect(guests).toHaveProperty("value", "6")
+
+    await user.clear(guests)
+    await user.type(guests, "20{Enter}")
+    expect(guests).toHaveProperty("value", "6")
+
+    await user.tripleClick(remove)
+    await user.tripleClick(remove)
+    expect(guests).toHaveProperty("value", "1")
+  })
+})

@@ -1,8 +1,15 @@
+import {
+  NumberInput,
+  NumberInputControl,
+  NumberInputDecrement,
+  NumberInputGroup,
+  NumberInputIncrement,
+} from "@ui-sdk/react/number-input"
 import { Minus, Plus } from "lucide-react"
 import type { Control, UseFormRegister } from "react-hook-form"
 import { Controller } from "react-hook-form"
 
-import { Button } from "@/components/ui/button"
+import { buttonVariants } from "@/components/ui/button"
 import { Field, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
@@ -16,51 +23,57 @@ const LABEL_CLASS =
 const ROW_CLASS = "border-outline-variant gap-0 border-b px-4 py-3"
 const INPUT_CLASS =
   "text-primary placeholder:text-on-surface-variant/50 mt-1 h-auto w-full rounded-none border-0 bg-transparent px-0 py-0 text-body shadow-none focus-visible:border-0 focus-visible:ring-0"
+const STEP_CLASS = buttonVariants({ variant: "round", size: "round-sm" })
+
 interface GuestsFieldProps {
   control: Control<BookingFormValues>
-  guests: number
   maxGuests: number
 }
 
-export function GuestsField({ control, guests, maxGuests }: GuestsFieldProps) {
+export function GuestsField({ control, maxGuests }: GuestsFieldProps) {
   return (
     <Controller
       control={control}
       name="guests"
       render={({ field }) => (
-        <div className="border-outline-variant flex items-center justify-between border border-t-0 bg-white px-4 py-3.5">
-          <span className="text-on-surface-variant text-label-sm font-mono uppercase">
+        <Field className="border-outline-variant flex-row items-center justify-between border border-t-0 bg-white px-4 py-3.5">
+          <FieldLabel className="text-on-surface-variant text-label-sm font-mono font-normal uppercase">
             {m.villa_booking_guests_label()}
-          </span>
-          <span className="inline-flex items-center gap-2">
-            <Button
-              variant="round"
-              size="round-sm"
-              type="button"
-              onClick={() => {
-                field.onChange(Math.max(1, field.value - 1))
-              }}
-              aria-label={m.villa_booking_aria_remove_guest()}
-            >
-              <Minus className="size-3" />
-            </Button>
-            <span className="font-display text-primary text-title-sm italic">
-              {guests}{" "}
-              {guests === 1 ? m.villa_booking_guest_singular() : m.villa_booking_guest_plural()}
-            </span>
-            <Button
-              variant="round"
-              size="round-sm"
-              type="button"
-              onClick={() => {
-                field.onChange(Math.min(maxGuests, field.value + 1))
-              }}
-              aria-label={m.villa_booking_aria_add_guest()}
-            >
-              <Plus className="size-3" />
-            </Button>
-          </span>
-        </div>
+          </FieldLabel>
+          <NumberInput
+            min={1}
+            max={maxGuests}
+            value={field.value}
+            onValueChange={(next) => {
+              if (next !== null) {
+                field.onChange(next)
+              }
+            }}
+          >
+            <NumberInputGroup className="inline-flex items-center gap-2">
+              <NumberInputDecrement
+                aria-label={m.villa_booking_aria_remove_guest()}
+                className={STEP_CLASS}
+              >
+                <Minus aria-hidden="true" className="size-3" />
+              </NumberInputDecrement>
+              <span className="font-display text-primary text-title-sm italic">
+                <NumberInputControl className="field-sizing-content bg-transparent text-right outline-none" />{" "}
+                <span aria-hidden="true">
+                  {field.value === 1
+                    ? m.villa_booking_guest_singular()
+                    : m.villa_booking_guest_plural()}
+                </span>
+              </span>
+              <NumberInputIncrement
+                aria-label={m.villa_booking_aria_add_guest()}
+                className={STEP_CLASS}
+              >
+                <Plus aria-hidden="true" className="size-3" />
+              </NumberInputIncrement>
+            </NumberInputGroup>
+          </NumberInput>
+        </Field>
       )}
     />
   )
