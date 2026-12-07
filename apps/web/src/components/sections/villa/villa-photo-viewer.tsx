@@ -1,192 +1,143 @@
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+  CarouselViewport,
+} from "@ui-sdk/react/carousel"
 import { ChevronLeft, ChevronRight, X } from "lucide-react"
-import { useRef } from "react"
-import { preload } from "react-dom"
 
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import { Dialog, DialogBackdrop, DialogPopup, DialogTitle } from "@/components/ui/dialog"
+import { cn } from "@/lib/utils"
 import { m } from "@/paraglide/messages"
 
-const ARROW_STEP: Record<string, number | undefined> = { ArrowLeft: -1, ArrowRight: 1 }
-
-/** Minimal shape the viewer needs — `GalleryEntry` and `BentoTile` both satisfy it. */
+/** Minimal shape the viewer needs: `GalleryEntry` and `BentoTile` both satisfy it. */
 interface ViewerPhoto {
   src: string
   label: string
 }
 
 interface VillaPhotoViewerProps {
-  /** The current set the arrows navigate through. May be empty (the viewer then stays closed). */
+  /** The set the viewer pages through. May be empty (the viewer then stays closed). */
   photos: Array<ViewerPhoto>
-  /** Index of the displayed photo within `photos`, or `null` when closed. */
-  index: number | null
-  onIndexChange: (index: number) => void
+  /** Index of the photo the viewer opens on, or `null` while closed. */
+  openAt: number | null
   onClose: () => void
 }
 
-const SWIPE_THRESHOLD_PX = 48
+const NAV_BUTTON = cn(
+  "bg-inverse-surface/50 absolute inset-y-0 my-auto pointer-events-auto data-[disabled]:opacity-50",
+  buttonVariants({ variant: "round-inverse", size: "round-lg" }),
+)
 
-/** Wraps around so navigation keeps working whatever the set size is. */
-function wrap(index: number, total: number): number {
-  return ((index % total) + total) % total
-}
-
-/** Warms the neighbours so stepping through a large gallery does not flash. */
-function preloadNeighbours(photos: Array<ViewerPhoto>, index: number | null) {
-  if (index === null) {
-    return
-  }
-  for (const offset of [-1, 1]) {
-    const neighbour = photos[wrap(index + offset, photos.length)]
-    if (neighbour) {
-      preload(neighbour.src, { as: "image" })
-    }
-  }
+function pad(value: number): string {
+  return String(value).padStart(2, "0")
 }
 
 /**
- * Full-screen single-photo overlay: `object-contain` so nothing is cropped,
- * arrow-key / arrow-button / swipe navigation, and Escape or a background click
- * to close. Focus is trapped and restored by the underlying Dialog primitive.
+ * Full-screen single-photo overlay: a ui-sdk Carousel inside a Dialog, so
+ * keys, swipe, snap and slide announcements come from the carousel and
+ * Escape, focus trapping and outside-press dismissal from the dialog.
+ * The popup lets presses through everywhere except its controls, so the empty
+ * area around a photo reaches the backdrop and closes the viewer.
  */
-export default function VillaPhotoViewer({
-  photos,
-  index,
-  onIndexChange,
-  onClose,
-}: VillaPhotoViewerProps) {
+export default function VillaPhotoViewer({ photos, openAt, onClose }: VillaPhotoViewerProps) {
   const total = photos.length
-  const open = index !== null && total > 0
-  const currentIndex = open ? wrap(index, total) : 0
-  const current = open ? photos[currentIndex] : undefined
   const hasSiblings = total > 1
-
-  const go = (delta: number) => {
-    if (index === null || total === 0) {
-      return
-    }
-    onIndexChange(wrap(index + delta, total))
-  }
-
-  // Left/right arrows move through the set. Escape is handled by the Dialog,
-  // which also keeps focus inside the popup, so its keydown sees every key.
-  const handleKeyDown = (event: React.KeyboardEvent) => {
-    const delta = ARROW_STEP[event.key]
-    if (delta !== undefined) {
-      event.preventDefault()
-      go(delta)
-    }
-  }
-
-  preloadNeighbours(photos, index)
-
-  const touchStartX = useRef<number | null>(null)
-
-  const handleTouchStart = (event: React.TouchEvent) => {
-    touchStartX.current = event.touches[0]?.clientX ?? null
-  }
-
-  const handleTouchEnd = (event: React.TouchEvent) => {
-    const startX = touchStartX.current
-    touchStartX.current = null
-    const endX = event.changedTouches[0]?.clientX
-    if (startX === null || endX === undefined) {
-      return
-    }
-    const deltaX = endX - startX
-    if (Math.abs(deltaX) < SWIPE_THRESHOLD_PX) {
-      return
-    }
-    go(deltaX < 0 ? 1 : -1)
-  }
 
   return (
     <Dialog
-      open={open}
+      open={openAt !== null && total > 0}
       onOpenChange={(nextOpen) => {
         if (!nextOpen) {
           onClose()
         }
       }}
     >
-      <DialogBackdrop className="bg-inverse-surface/95 opacity-100 backdrop-blur-md transition-opacity duration-300 data-[ending-style]:opacity-0 data-[starting-style]:opacity-0" />
+      <DialogBackdrop className="bg-inverse-surface/95 opacity-100 backdrop-blur-md transition-opacity duration-300 data-[ending-style]:opacity-0 data-[starting-style]:opacity-0 motion-reduce:transition-none" />
       <DialogPopup
-        className="text-inverse-on-surface fixed inset-0 flex size-full max-h-none max-w-none flex-col bg-transparent opacity-100 transition-opacity duration-300 outline-none data-[ending-style]:opacity-0 data-[starting-style]:opacity-0"
-        onKeyDown={handleKeyDown}
-        onTouchStart={handleTouchStart}
-        onTouchEnd={handleTouchEnd}
+        initialFocus="[data-slot='carousel-viewport']"
+        className="text-inverse-on-surface pointer-events-none fixed inset-0 size-full max-h-none max-w-none bg-transparent opacity-100 transition-opacity duration-300 outline-none data-[ending-style]:opacity-0 data-[starting-style]:opacity-0 motion-reduce:transition-none"
       >
-        <header className="border-outline-variant/25 relative z-10 flex items-center justify-between gap-4 border-b px-5 py-4 md:px-10">
-          <DialogTitle className="sr-only">{current?.label}</DialogTitle>
-          <span className="text-inverse-on-surface/55 text-label font-mono uppercase tabular-nums">
-            {hasSiblings
-              ? `${String(currentIndex + 1).padStart(2, "0")} / ${String(total).padStart(2, "0")}`
-              : m.gallery_title()}
-          </span>
-          <Button
-            variant="round-inverse"
-            size="round-lg"
-            type="button"
-            onClick={onClose}
-            aria-label={m.gallery_close()}
-          >
-            <X />
-          </Button>
-        </header>
-
-        {/* Clicking the empty area around the photo closes the viewer. */}
-        <div
-          role="presentation"
-          className="relative flex flex-1 items-center justify-center overflow-hidden p-4 md:px-20 md:py-10"
-          onClick={(event) => {
-            if (event.target === event.currentTarget) {
-              onClose()
-            }
-          }}
+        <Carousel
+          aria-label={m.gallery_title()}
+          defaultPage={(openAt ?? 0) + 1}
+          loop={total > 2}
+          className="flex size-full flex-col"
         >
-          {current && (
-            <img
-              key={current.src}
-              src={current.src}
-              alt={current.label}
-              className="border-outline-variant/20 max-h-full max-w-full border object-contain"
-            />
-          )}
-
-          {hasSiblings && (
+          {({ page }) => (
             <>
-              <Button
-                variant="round-inverse"
-                size="round-lg"
-                type="button"
-                onClick={() => {
-                  go(-1)
-                }}
-                aria-label={m.villa_photo_viewer_previous()}
-                className="bg-inverse-surface/50 absolute inset-y-0 left-3 my-auto md:left-6"
-              >
-                <ChevronLeft className="size-5" />
-              </Button>
-              <Button
-                variant="round-inverse"
-                size="round-lg"
-                type="button"
-                onClick={() => {
-                  go(1)
-                }}
-                aria-label={m.villa_photo_viewer_next()}
-                className="bg-inverse-surface/50 absolute inset-y-0 right-3 my-auto md:right-6"
-              >
-                <ChevronRight className="size-5" />
-              </Button>
+              <header className="border-outline-variant/25 pointer-events-auto relative z-10 flex items-center justify-between gap-4 border-b px-5 py-4 md:px-10">
+                <DialogTitle className="sr-only">{photos[page - 1]?.label}</DialogTitle>
+                <span
+                  aria-hidden="true"
+                  className="text-inverse-on-surface/55 text-label font-mono uppercase tabular-nums"
+                >
+                  {hasSiblings ? `${pad(page)} / ${pad(total)}` : m.gallery_title()}
+                </span>
+                <Button
+                  variant="round-inverse"
+                  size="round-lg"
+                  type="button"
+                  onClick={onClose}
+                  aria-label={m.gallery_close()}
+                >
+                  <X />
+                </Button>
+              </header>
+
+              <div className="relative min-h-0 flex-1">
+                <CarouselViewport className="pointer-events-auto size-full [scrollbar-width:none] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-current pointer-fine:pointer-events-none">
+                  <CarouselContent className="h-full">
+                    {photos.map((photo, index) => (
+                      <CarouselItem
+                        key={photo.src}
+                        aria-label={m.villa_photo_viewer_slide({
+                          label: photo.label,
+                          position: index + 1,
+                          total,
+                        })}
+                        className="flex basis-full items-center justify-center p-4 md:px-20 md:py-10"
+                      >
+                        <img
+                          src={photo.src}
+                          alt={photo.label}
+                          loading="lazy"
+                          className="border-outline-variant/20 pointer-events-auto max-h-full max-w-full border object-contain"
+                        />
+                      </CarouselItem>
+                    ))}
+                  </CarouselContent>
+                </CarouselViewport>
+
+                {hasSiblings && (
+                  <>
+                    <CarouselPrevious
+                      aria-label={m.villa_photo_viewer_previous()}
+                      className={cn(NAV_BUTTON, "left-3 md:left-6")}
+                    >
+                      <ChevronLeft className="size-5" />
+                    </CarouselPrevious>
+                    <CarouselNext
+                      aria-label={m.villa_photo_viewer_next()}
+                      className={cn(NAV_BUTTON, "right-3 md:right-6")}
+                    >
+                      <ChevronRight className="size-5" />
+                    </CarouselNext>
+                  </>
+                )}
+              </div>
+
+              <footer className="border-outline-variant/25 pointer-events-auto relative z-10 flex items-center justify-center border-t px-5 py-4 md:px-10">
+                <span className="font-display text-inverse-on-surface/90 text-title-sm md:text-title truncate italic">
+                  {photos[page - 1]?.label}
+                </span>
+              </footer>
             </>
           )}
-        </div>
-
-        <footer className="border-outline-variant/25 relative z-10 flex items-center justify-center border-t px-5 py-4 md:px-10">
-          <span className="font-display text-inverse-on-surface/90 text-title-sm md:text-title truncate italic">
-            {current?.label}
-          </span>
-        </footer>
+        </Carousel>
       </DialogPopup>
     </Dialog>
   )

@@ -49,9 +49,13 @@ function PlaceholderArt({ label }: { label: string }) {
 }
 
 export default function VillaGalleryBento({ data, onOpenAll }: VillaGalleryBentoProps) {
-  // The open photo is identified by its category + position, so the viewer keeps
-  // working whatever the number of photos in each category is.
-  const [viewer, setViewer] = useState<{ category: GalleryCategory; index: number } | null>(null)
+  // The viewer opens on a photo identified by its category + position. The pair
+  // outlives the close so the photos stay rendered while the dialog fades out.
+  const [viewer, setViewer] = useState<{
+    category: GalleryCategory
+    index: number
+    open: boolean
+  } | null>(null)
   const viewerCategory = viewer?.category
 
   const viewerPhotos = useMemo(
@@ -67,7 +71,7 @@ export default function VillaGalleryBento({ data, onOpenAll }: VillaGalleryBento
       return
     }
     const startIndex = photos.findIndex((photo) => photo.src === tile.src)
-    setViewer({ category: tile.category, index: startIndex === -1 ? 0 : startIndex })
+    setViewer({ category: tile.category, index: startIndex === -1 ? 0 : startIndex, open: true })
   }
 
   return (
@@ -99,7 +103,7 @@ export default function VillaGalleryBento({ data, onOpenAll }: VillaGalleryBento
                   <img
                     src={tile.src}
                     alt={tile.caption}
-                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.06] group-hover:will-change-transform group-focus-visible:scale-[1.06] group-focus-visible:will-change-transform"
+                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.06] group-hover:will-change-transform group-focus-visible:scale-[1.06] group-focus-visible:will-change-transform motion-reduce:transition-none"
                   />
                   <div
                     className="absolute inset-0"
@@ -174,12 +178,9 @@ export default function VillaGalleryBento({ data, onOpenAll }: VillaGalleryBento
 
       <VillaPhotoViewer
         photos={viewerPhotos}
-        index={viewer?.index ?? null}
-        onIndexChange={(index) => {
-          setViewer((current) => (current ? { ...current, index } : current))
-        }}
+        openAt={viewer?.open === true ? viewer.index : null}
         onClose={() => {
-          setViewer(null)
+          setViewer((current) => (current ? { ...current, open: false } : current))
         }}
       />
     </section>

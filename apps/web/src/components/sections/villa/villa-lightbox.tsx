@@ -56,7 +56,7 @@ function LightboxGrid({ tiles }: { tiles: Array<GalleryEntry> }) {
               <img
                 src={img.src}
                 alt={img.label}
-                className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04] group-focus-visible:scale-[1.04]"
+                className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04] group-focus-visible:scale-[1.04] motion-reduce:transition-none"
               />
               <span
                 className="text-label absolute bottom-3.5 left-4 font-mono text-white uppercase"
@@ -71,8 +71,7 @@ function LightboxGrid({ tiles }: { tiles: Array<GalleryEntry> }) {
 
       <VillaPhotoViewer
         photos={tiles}
-        index={photoIndex}
-        onIndexChange={setPhotoIndex}
+        openAt={photoIndex}
         onClose={() => {
           setPhotoIndex(null)
         }}

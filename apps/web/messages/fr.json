@@ -193,6 +193,7 @@
   "villa_gallery_photo_coming_soon": "Photo bientôt disponible",
   "villa_photo_viewer_previous": "Photo précédente",
   "villa_photo_viewer_next": "Photo suivante",
+  "villa_photo_viewer_slide": "{label}, photo {position} sur {total}",
   "villa_faq_email_host": "Écrire à l'hôte",
   "villa_reviews_based_on": "Basé sur {count} séjours vérifiés",
   "villa_reviews_empty_intro": "Aucun avis n'est encore publié pour cette maison. Vous y avez séjourné ? Racontez-nous votre séjour ci-dessous.",

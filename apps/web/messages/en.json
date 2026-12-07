@@ -193,6 +193,7 @@
   "villa_gallery_photo_coming_soon": "Photo coming soon",
   "villa_photo_viewer_previous": "Previous photo",
   "villa_photo_viewer_next": "Next photo",
+  "villa_photo_viewer_slide": "{label}, photo {position} of {total}",
   "villa_faq_email_host": "Write to the host",
   "villa_reviews_based_on": "Based on verified {count}",
   "villa_reviews_empty_intro": "No review has been published for this house yet. Stayed with us? Tell us about it below.",
