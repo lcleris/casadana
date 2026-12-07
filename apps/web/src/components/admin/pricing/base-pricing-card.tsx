@@ -4,7 +4,7 @@ import { useState } from "react"
 
 import { AdminCard } from "@/components/admin/ui/admin-card"
 import { AdminField, FieldActions, FieldGrid } from "@/components/admin/ui/admin-field"
-import { EmptyState } from "@/components/admin/ui/empty-state"
+import { QueryBody } from "@/components/admin/ui/query-body"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { toast } from "@/components/ui/toast"
@@ -105,9 +105,8 @@ interface BasePricingCardProps {
 
 export default function BasePricingCard({ property }: BasePricingCardProps) {
   const queryClient = useQueryClient()
-  const { data: settings, isPending } = useQuery(
-    orpc.pricing.getSettings.queryOptions({ input: { slug: property } }),
-  )
+  const query = useQuery(orpc.pricing.getSettings.queryOptions({ input: { slug: property } }))
+  const settings = query.data
   const { form, setField } = useBasePricingForm(property, settings)
 
   const { mutate: saveSettings, isPending: isSaving } = useMutation(
@@ -145,11 +144,9 @@ export default function BasePricingCard({ property }: BasePricingCardProps) {
     <AdminCard
       title="Tarif de base et frais"
       sub="Appliqué dès qu'aucune règle saisonnière ne correspond."
-      flush={isPending}
+      flush={settings === undefined}
     >
-      {isPending ? (
-        <EmptyState message="Chargement…" />
-      ) : (
+      <QueryBody query={query} subject="les tarifs">
         <>
           <BasePricingFields form={form} setField={setField} />
           <FieldActions>
@@ -158,7 +155,7 @@ export default function BasePricingCard({ property }: BasePricingCardProps) {
             </Button>
           </FieldActions>
         </>
-      )}
+      </QueryBody>
     </AdminCard>
   )
 }
