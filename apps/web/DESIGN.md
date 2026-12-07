@@ -388,7 +388,7 @@ Every form control comes from `components/ui`: `Field` with `FieldLabel` and `Fi
 ### Overlays
 - **Dialog:** ui-sdk dialog in the top layer, centered, max 480px, 12px radius, Warm Paper, 24px padding, editorial shadow, over a 40% Inverse Ink backdrop; `DialogTitle` is `text-admin-title` semibold, like a card title; content and backdrop fade over 150ms.
 - **Select:** ui-sdk popup in the top layer, on Warm Paper with a 10% ink ring, 8px radius and `shadow-md`; fades and scales from 95% over 100ms.
-- **Toast:** call `toast(message)` from `components/ui/toast`, with `<Toaster />` rendered once per layout. Bottom-right, Inverse Ink box (8px radius), `text-admin`, editorial shadow; shows for 1.8s and a new toast replaces the current one.
+- **Toast:** call `toast(message)` from `components/ui/toast`, with `<Toaster />` rendered once per layout. Bottom-right, Inverse Ink box (8px radius), `text-admin`, editorial shadow; shows for 5s, long enough to read what happened, and a new toast replaces the current one.
 
 ### Marquee Ribbon (signature)
 A navy band of italic light Fraunces phrases (20px, 26px from `md`) separated by Sand "✦" glyphs, scrolling left continuously over 60s.

@@ -1,6 +1,6 @@
 import { Toast, ToastRegion, ToastTitle, toast as queueToast } from "@ui-sdk/react/toast"
 
-const TOAST_DURATION_MS = 1800
+const TOAST_DURATION_MS = 5000
 
 // One message at a time: a new toast replaces the one showing.
 function toast(message: string) {

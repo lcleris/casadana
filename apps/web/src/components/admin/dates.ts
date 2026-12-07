@@ -25,3 +25,8 @@ export function formatDayTime(timestamp: string): string {
   const date = parse(timestamp)
   return date ? DAY_TIME.format(date) : timestamp
 }
+
+/** "du 4 au 11 janv. 2027", for a sentence about a stay. */
+export function formatStayPhrase(checkIn: string, checkOut: string): string {
+  return `du ${formatStay(checkIn, checkOut).replace(/\s*–\s*/u, " au ")}`
+}
