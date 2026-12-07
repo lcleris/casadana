@@ -42,7 +42,7 @@ function AdminBrand({ as: Title = "p" }: { as?: ElementType }) {
     <div className="px-2">
       <Title className="text-admin-title font-bold">Casa Admin</Title>
       <p className="text-on-primary/60 text-admin-caps mt-1 font-semibold uppercase">
-        Interne · non public
+        Espace privé
       </p>
     </div>
   )

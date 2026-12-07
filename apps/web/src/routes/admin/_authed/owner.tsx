@@ -16,8 +16,8 @@ function OwnerPage() {
         title="Propriétaire et accès"
         description={
           <>
-            Comptes administrateurs ayant accès aux deux propriétés. Les coordonnées de l&apos;hôte
-            et les informations de paiement ne sont pas encore gérées ici.
+            Comptes administrateurs ayant accès aux deux maisons. Les coordonnées de l&apos;hôte et
+            les informations de paiement ne sont pas encore gérées ici.
           </>
         }
         actions={<CreateAdminUserDialog />}

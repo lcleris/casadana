@@ -16,7 +16,7 @@ interface PropertySwitchProps {
 export function PropertySwitch({ value, onChange }: PropertySwitchProps) {
   return (
     <SegmentedControl
-      aria-label="Propriété"
+      aria-label="Maison"
       value={value}
       onValueChange={(next) => {
         if (isProperty(next)) {
