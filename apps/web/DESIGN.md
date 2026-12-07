@@ -344,7 +344,7 @@ Every button is `Button` from `components/ui/button.tsx`, or `buttonVariants(...
 | Round icon (public) | `variant="round" size="round-sm"` | 28px paper circle, hairline border, navy 14px icon, hover Paper Low, 44px tap area. Calendar arrows, guest steppers |
 | Round icon on dark | `variant="round-inverse" size="round-lg"` | 44px circle on the photo viewer and lightbox, translucent border, light tint on hover |
 | Pill (public) | `variant="pill" size="pill"` | Full radius, `text-label` mono uppercase, 10px x 18px, hairline border, hover Harbour Navy fill. Nav Reserve, gallery "all photos" |
-| Pill on dark | `variant="pill-inverse" size="pill"` | Lightbox category chips. `aria-pressed` gives the solid light fill of the selected chip |
+| Pill on dark | `variant="pill-inverse" size="pill"` | Lightbox category chips, as `SegmentedControlItem`s. `data-checked` gives the solid light fill of the selected chip |
 | Admin delete icon | `variant="ghost-destructive" size="icon-sm"` | Driftwood icon, Brick container on hover |
 | Other variants | `secondary`, `ghost`, `destructive`, `link` | shadcn defaults on the palette |
 

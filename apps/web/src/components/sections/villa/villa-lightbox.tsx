@@ -1,7 +1,8 @@
+import { SegmentedControl, SegmentedControlItem } from "@ui-sdk/react/segmented-control"
 import { X } from "lucide-react"
 import { useState } from "react"
 
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import { Dialog, DialogBackdrop, DialogPopup, DialogTitle } from "@/components/ui/dialog"
 import type { GalleryCategory } from "@/constants/gallery-categories.const"
 import { getCategoryLabel } from "@/constants/gallery-categories.const"
@@ -106,22 +107,27 @@ export default function VillaLightbox({
           <DialogTitle className="font-display text-inverse-on-surface text-title-sm mb-0 flex-shrink-0 font-normal italic">
             {brand}
           </DialogTitle>
-          <div className="flex flex-wrap gap-2">
+          <SegmentedControl
+            aria-label={m.villa_lightbox_categories()}
+            value={category}
+            onValueChange={(next) => {
+              const picked = categories.find((c) => c === next)
+              if (picked !== undefined) {
+                onCategory(picked)
+              }
+            }}
+            className="flex flex-wrap gap-2"
+          >
             {categories.map((c) => (
-              <Button
+              <SegmentedControlItem
                 key={c}
-                variant="pill-inverse"
-                size="pill"
-                type="button"
-                aria-pressed={c === category}
-                onClick={() => {
-                  onCategory(c)
-                }}
+                value={c}
+                className={buttonVariants({ variant: "pill-inverse", size: "pill" })}
               >
                 {getCategoryLabel(c)}
-              </Button>
+              </SegmentedControlItem>
             ))}
-          </div>
+          </SegmentedControl>
           <Button
             variant="round-inverse"
             size="round-lg"

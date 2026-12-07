@@ -33,7 +33,7 @@ const buttonClasses = cva(
         round: `${PUBLIC_FOCUS} rounded-full border-outline-variant text-primary hover:bg-surface-container-low focus-visible:border-outline-variant`,
         "round-inverse": `${PUBLIC_FOCUS} rounded-full border-outline-variant/40 text-inverse-on-surface backdrop-blur-sm hover:border-outline-variant hover:bg-inverse-on-surface/10 focus-visible:border-outline-variant/40`,
         pill: `${PUBLIC_FOCUS} rounded-full border-outline font-mono font-normal text-label text-primary uppercase hover:border-primary hover:bg-primary hover:text-on-primary focus-visible:border-outline`,
-        "pill-inverse": `${PUBLIC_FOCUS} rounded-full border-outline-variant/30 font-mono font-normal text-label text-inverse-on-surface uppercase hover:border-outline-variant/60 hover:bg-inverse-on-surface/10 focus-visible:border-outline-variant/30 aria-pressed:border-inverse-on-surface aria-pressed:bg-inverse-on-surface aria-pressed:text-primary`,
+        "pill-inverse": `${PUBLIC_FOCUS} rounded-full border-outline-variant/30 font-mono font-normal text-label text-inverse-on-surface uppercase hover:border-outline-variant/60 hover:bg-inverse-on-surface/10 focus-visible:border-outline-variant/30 data-checked:border-inverse-on-surface data-checked:bg-inverse-on-surface data-checked:text-primary`,
       },
       size: {
         default:
