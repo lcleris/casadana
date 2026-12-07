@@ -40,7 +40,7 @@ function DialogContent({
       <DialogBackdrop />
       <DialogContentPrimitive
         className={cn(
-          "fixed top-1/2 left-1/2 w-full max-w-[480px] -translate-x-1/2 -translate-y-1/2 rounded-xl bg-surface p-6 text-on-surface shadow-editorial transition-opacity duration-150 data-[ending-style]:opacity-0 data-[starting-style]:opacity-0",
+          "fixed top-1/2 left-1/2 max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-[480px] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-xl bg-surface p-6 text-on-surface shadow-editorial transition-opacity duration-150 data-[ending-style]:opacity-0 data-[starting-style]:opacity-0",
           className,
         )}
         {...props}

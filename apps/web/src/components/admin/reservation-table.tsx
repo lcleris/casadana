@@ -44,6 +44,20 @@ function usePendingIds(mutationKey: MutationKey): Array<string> {
   })
 }
 
+function StatusBadge({ status }: { status: BookingStatus }) {
+  return (
+    <span
+      className={`text-admin-meta inline-flex items-center rounded-full px-2.5 py-1 font-semibold ${STATUS_BADGE_CLASSES[status]}`}
+    >
+      {BOOKING_STATUS_LABELS[status] ?? status}
+    </span>
+  )
+}
+
+function sourceLabel(b: BookingResponse): string {
+  return b.source ? (BOOKING_SOURCE_LABELS[b.source] ?? b.source) : "—"
+}
+
 interface PendingAction {
   booking: BookingResponse
   target: TransitionTarget | "delete"
@@ -150,6 +164,43 @@ export default function ReservationTable({ bookings, property }: ReservationTabl
 
   const confirmation = pendingAction === null ? undefined : confirmationFor(pendingAction)
 
+  const transitionButtons = (b: BookingResponse, className?: string) =>
+    NEXT_TRANSITIONS[b.status].map((next) => {
+      const disabled = next === "approved" && conflictingApproval(b)
+      return (
+        <Button
+          key={next}
+          type="button"
+          variant="outline"
+          size="xs"
+          className={className}
+          disabled={disabled || busyIds.has(b.id)}
+          title={disabled ? "Ces dates chevauchent une réservation déjà confirmée." : undefined}
+          onClick={() => {
+            request({ booking: b, target: next })
+          }}
+        >
+          {TRANSITIONS[next].label}
+        </Button>
+      )
+    })
+
+  const deleteButton = (b: BookingResponse, className?: string) => (
+    <Button
+      type="button"
+      onClick={() => {
+        request({ booking: b, target: "delete" })
+      }}
+      disabled={busyIds.has(b.id)}
+      aria-label={`Supprimer la réservation de ${b.guest_name}`}
+      variant="ghost-destructive"
+      size="icon-sm"
+      className={className}
+    >
+      <Trash2 className="size-3.5" />
+    </Button>
+  )
+
   if (bookings.length === 0) {
     return (
       <div className="text-on-surface-variant text-admin px-5 py-10 text-center">
@@ -160,90 +211,95 @@ export default function ReservationTable({ bookings, property }: ReservationTabl
   }
 
   return (
-    <div className="relative overflow-x-auto">
-      <table className="text-admin w-full min-w-[720px] border-collapse">
-        <thead>
-          <tr className="border-outline-variant bg-surface-container-low text-on-surface-variant text-admin-caps border-b text-left font-semibold uppercase">
-            <th className="px-5 py-2.5">Voyageur</th>
-            <th className="px-5 py-2.5">Dates</th>
-            <th className="px-5 py-2.5">Voyageurs</th>
-            <th className="px-5 py-2.5">Source</th>
-            <th className="px-5 py-2.5">Statut</th>
-            <th className="px-5 py-2.5">
-              <span className="sr-only">Actions</span>
-            </th>
-            <th className="w-px py-2.5 pr-5">
-              <span className="sr-only">Supprimer</span>
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {bookings.map((b) => (
-            <tr key={b.id} className="border-outline-variant border-b last:border-0">
-              <td className="px-5 py-3">
-                <p className="text-on-surface font-semibold">{b.guest_name}</p>
-                <p className="text-on-surface-variant mt-0.5 font-mono text-[11px]">
+    <div className="relative">
+      <ul className="md:hidden">
+        {bookings.map((b) => (
+          <li key={b.id} className="border-outline-variant border-b px-4 py-4 last:border-0">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <p className="text-on-surface text-admin font-semibold break-words">
+                  {b.guest_name}
+                </p>
+                <p className="text-on-surface-variant mt-0.5 font-mono text-[11px] break-all">
                   {b.guest_email}
                 </p>
-              </td>
-              <td className="text-on-surface px-5 py-3 whitespace-nowrap">
-                {formatStay(b.check_in, b.check_out)}
-              </td>
-              <td className="text-on-surface px-5 py-3">{(b.adults ?? 0) + (b.children ?? 0)}</td>
-              <td className="text-on-surface-variant px-5 py-3">
-                {b.source ? (BOOKING_SOURCE_LABELS[b.source] ?? b.source) : "—"}
-              </td>
-              <td className="px-5 py-3">
-                <span
-                  className={`text-admin-meta inline-flex items-center rounded-full px-2.5 py-1 font-semibold ${STATUS_BADGE_CLASSES[b.status]}`}
-                >
-                  {BOOKING_STATUS_LABELS[b.status] ?? b.status}
-                </span>
-              </td>
-              <td className="px-5 py-3">
-                <div className="flex flex-wrap items-center justify-end gap-1.5">
-                  {NEXT_TRANSITIONS[b.status].map((next) => {
-                    const disabled = next === "approved" && conflictingApproval(b)
-                    return (
-                      <Button
-                        key={next}
-                        type="button"
-                        variant="outline"
-                        size="xs"
-                        disabled={disabled || busyIds.has(b.id)}
-                        title={
-                          disabled
-                            ? "Ces dates chevauchent une réservation déjà confirmée."
-                            : undefined
-                        }
-                        onClick={() => {
-                          request({ booking: b, target: next })
-                        }}
-                      >
-                        {TRANSITIONS[next].label}
-                      </Button>
-                    )
-                  })}
-                </div>
-              </td>
-              <td className="w-px py-3 pr-5">
-                <Button
-                  type="button"
-                  onClick={() => {
-                    request({ booking: b, target: "delete" })
-                  }}
-                  disabled={busyIds.has(b.id)}
-                  aria-label={`Supprimer la réservation de ${b.guest_name}`}
-                  variant="ghost-destructive"
-                  size="icon-sm"
-                >
-                  <Trash2 className="size-3.5" />
-                </Button>
-              </td>
+              </div>
+              <div className="shrink-0">
+                <StatusBadge status={b.status} />
+              </div>
+            </div>
+            <dl className="text-admin mt-3 grid grid-cols-2 gap-x-4 gap-y-2.5">
+              <div className="col-span-2">
+                <dt className="text-on-surface-variant text-admin-caps font-semibold uppercase">
+                  Dates
+                </dt>
+                <dd className="text-on-surface mt-0.5">{formatStay(b.check_in, b.check_out)}</dd>
+              </div>
+              <div>
+                <dt className="text-on-surface-variant text-admin-caps font-semibold uppercase">
+                  Voyageurs
+                </dt>
+                <dd className="text-on-surface mt-0.5">{(b.adults ?? 0) + (b.children ?? 0)}</dd>
+              </div>
+              <div>
+                <dt className="text-on-surface-variant text-admin-caps font-semibold uppercase">
+                  Source
+                </dt>
+                <dd className="text-on-surface mt-0.5">{sourceLabel(b)}</dd>
+              </div>
+            </dl>
+            <div className="mt-4 flex items-end gap-2">
+              <div className="flex flex-1 flex-wrap gap-2">{transitionButtons(b, "h-11 px-4")}</div>
+              {deleteButton(b, "size-11")}
+            </div>
+          </li>
+        ))}
+      </ul>
+      <div className="hidden overflow-x-auto md:block">
+        <table className="text-admin w-full min-w-[720px] border-collapse">
+          <thead>
+            <tr className="border-outline-variant bg-surface-container-low text-on-surface-variant text-admin-caps border-b text-left font-semibold uppercase">
+              <th className="px-5 py-2.5">Voyageur</th>
+              <th className="px-5 py-2.5">Dates</th>
+              <th className="px-5 py-2.5">Voyageurs</th>
+              <th className="px-5 py-2.5">Source</th>
+              <th className="px-5 py-2.5">Statut</th>
+              <th className="px-5 py-2.5">
+                <span className="sr-only">Actions</span>
+              </th>
+              <th className="w-px py-2.5 pr-5">
+                <span className="sr-only">Supprimer</span>
+              </th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {bookings.map((b) => (
+              <tr key={b.id} className="border-outline-variant border-b last:border-0">
+                <td className="px-5 py-3">
+                  <p className="text-on-surface font-semibold">{b.guest_name}</p>
+                  <p className="text-on-surface-variant mt-0.5 font-mono text-[11px]">
+                    {b.guest_email}
+                  </p>
+                </td>
+                <td className="text-on-surface px-5 py-3 whitespace-nowrap">
+                  {formatStay(b.check_in, b.check_out)}
+                </td>
+                <td className="text-on-surface px-5 py-3">{(b.adults ?? 0) + (b.children ?? 0)}</td>
+                <td className="text-on-surface-variant px-5 py-3">{sourceLabel(b)}</td>
+                <td className="px-5 py-3">
+                  <StatusBadge status={b.status} />
+                </td>
+                <td className="px-5 py-3">
+                  <div className="flex flex-wrap items-center justify-end gap-1.5">
+                    {transitionButtons(b)}
+                  </div>
+                </td>
+                <td className="w-px py-3 pr-5">{deleteButton(b)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       <ConfirmDialog
         open={confirmation !== undefined}
         question={confirmation?.question ?? ""}

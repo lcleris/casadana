@@ -310,7 +310,7 @@ The primitives in `components/ui` and every admin file use these roles only. Tai
 - **Gallery:** 12-column bento grid on desktop with 220px auto rows and 12px gaps; single column on mobile.
 - **Navbar:** fixed, three-column grid (`1fr auto 1fr`) from `lg` (1024px); links hide below `lg`, the language selector below `md`.
 - **Booking panel:** sticky at `top-28` (112px) from `md`.
-- **Admin:** fixed `236px` sidebar plus main area with 40px x 32px padding; cards use 20px internal padding; forms are a 2-column grid from `sm` (640px) with 16px gaps; stat tiles auto-fit at min 150px.
+- **Admin:** from `md` (768px), a fixed `236px` sidebar plus a main area with 40px x 32px padding. Below `md` the sidebar becomes a sticky 56px navy top bar (brand and a menu button) that opens the same links in a left drawer, and the main area drops to 16px x 24px padding. Taps are 44px on a phone (menu, drawer links, booking card actions, property switch, pager, row delete buttons). The reservations list is stacked cards below `md` and a table from `md`; the review and history tables restack their rows on a phone; the admin users table wraps. Cards use 20px internal padding; forms are a 2-column grid from `sm` (640px) with 16px gaps; stat tiles are 2 columns on a phone and auto-fit at min 150px. Dialogs keep 16px from each screen edge and scroll inside when taller than the screen.
 - **Breakpoints:** Tailwind defaults (`sm` 640px, `md` 768px, `lg` 1024px).
 
 ## Elevation & Depth
@@ -381,7 +381,7 @@ Every form control comes from `components/ui`: `Field` with `FieldLabel` and `Fi
 
 ### Navigation
 - **Public navbar:** fixed and blurred (`backdrop-blur-md`). Over the hero: 18% paper wash, white text. After 50px of scroll: 95% Warm Paper, navy text, navy shadow, vertical padding 20px to 16px; all over 300ms. Links are mono 11px uppercase 0.22em at 90% opacity with a 1px underline that scales in from the left on hover (300ms). Brand is italic Fraunces 22px over a 9px mono subline.
-- **Admin sidebar:** 236px navy column; links are 13.5px/500 at 75% opacity with a 16px icon, 6px radius; hover fills Night Harbour; the active link inverts to white with navy text.
+- **Admin sidebar:** from `md`, a 236px navy column; links are 13.5px/500 at 75% opacity with a 16px icon, 6px radius; hover fills Night Harbour; the active link inverts to white with navy text. Below `md` the same links sit in a left drawer (`components/ui/drawer.tsx`) opened from a 44px menu button in a 56px navy top bar, with 44px-tall rows and a close button.
 - **Property switch:** ui-sdk segmented control, 32px like the default Button so it sits level with a page action: a 2px Paper Mid track, 28px items in `text-admin` medium, and a navy indicator that slides between them.
 - **Footer:** navy, 96px top padding, four columns from `lg` (1.6fr/1fr/1fr/1fr), mono column titles, `slate-300` links that turn Sand (`secondary-fixed`) on hover.
 

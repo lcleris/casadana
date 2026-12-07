@@ -117,7 +117,7 @@ export default function AddReviewDialog({ property }: AddReviewDialogProps) {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger className={buttonVariants()}>
+      <DialogTrigger className={buttonVariants({ className: "max-md:h-11" })}>
         <Plus />
         Ajouter un avis
       </DialogTrigger>

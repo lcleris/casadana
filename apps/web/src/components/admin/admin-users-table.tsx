@@ -24,14 +24,14 @@ interface UserRowProps {
 function UserRow({ user, isSelf, onDelete }: UserRowProps) {
   return (
     <tr className="border-outline-variant border-b last:border-0">
-      <td className="text-on-surface px-5 py-3">
+      <td className="text-on-surface px-5 py-3 max-md:px-4 max-md:break-words">
         {user.email}
-        {isSelf && <span className="text-on-surface-variant ml-2">(vous)</span>}
+        {isSelf && <span className="text-on-surface-variant ml-2 whitespace-nowrap">(vous)</span>}
       </td>
-      <td className="text-on-surface-variant px-5 py-3 font-mono">
+      <td className="text-on-surface-variant px-5 py-3 font-mono max-md:px-2">
         {formatCreatedAt(user.created_at)}
       </td>
-      <td className="px-5 py-3">
+      <td className="px-5 py-3 max-md:px-2">
         {!isSelf && (
           <Button
             type="button"
@@ -43,6 +43,7 @@ function UserRow({ user, isSelf, onDelete }: UserRowProps) {
             aria-label="Supprimer l'administrateur"
             variant="ghost-destructive"
             size="icon-sm"
+            className="max-md:size-11"
           >
             <Trash2 className="size-3.5" />
           </Button>
@@ -88,10 +89,10 @@ export default function AdminUsersTable() {
         <EmptyState message="Aucun compte administrateur pour le moment." />
       ) : (
         <div className="relative overflow-x-auto">
-          <table className="text-admin w-full min-w-[480px] border-collapse">
+          <table className="text-admin w-full border-collapse md:min-w-[480px]">
             <thead>
               <tr className="border-outline-variant bg-surface-container-low text-on-surface-variant text-admin-caps border-b text-left font-semibold uppercase">
-                <th className="px-5 py-2.5">E-mail</th>
+                <th className="px-5 py-2.5 max-md:px-4">E-mail</th>
                 <th className="px-5 py-2.5">Ajouté le</th>
                 <th className="px-5 py-2.5">
                   <span className="sr-only">Actions</span>

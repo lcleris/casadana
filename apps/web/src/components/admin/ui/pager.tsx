@@ -17,6 +17,7 @@ export function Pager({ page, maxPage, onPageChange }: PagerProps) {
         type="button"
         variant="outline"
         size="sm"
+        className="max-md:h-11"
         disabled={page <= 1}
         onClick={() => {
           onPageChange(page - 1)
@@ -31,6 +32,7 @@ export function Pager({ page, maxPage, onPageChange }: PagerProps) {
         type="button"
         variant="outline"
         size="sm"
+        className="max-md:h-11"
         disabled={page >= maxPage}
         onClick={() => {
           onPageChange(page + 1)
