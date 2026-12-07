@@ -12,8 +12,6 @@
     "fmt:check": "oxfmt --check",
     "lint": "bun run --cwd apps/web paraglide && oxlint",
     "lint:fix": "oxlint --fix",
-    "lint:suppress": "oxlint --suppress-all",
-    "lint:prune": "oxlint --prune-suppressions",
     "doctor": "cd apps/web && bunx react-doctor@latest --yes --no-supply-chain .",
     "typecheck": "bun run --cwd apps/web paraglide && tsc -p apps/web/tsconfig.json && tsc -p packages/contract/tsconfig.json",
     "test": "bun test",

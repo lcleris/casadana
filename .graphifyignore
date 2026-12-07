@@ -1,5 +1,4 @@
 # Agent tooling, not casadana code.
-.agents/
 .claude/
 # Generated or translation catalogs: they dominate the graph without adding structure.
 apps/web/messages/
