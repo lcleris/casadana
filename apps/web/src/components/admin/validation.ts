@@ -1,5 +1,5 @@
 export const REQUIRED = "Ce champ est obligatoire."
-export const INVALID_EMAIL = "Entrez une adresse e-mail valide, par exemple nom@exemple.fr."
+const INVALID_EMAIL = "Entrez une adresse e-mail valide, par exemple nom@exemple.fr."
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/u
 
