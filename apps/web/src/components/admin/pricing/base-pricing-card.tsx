@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input"
 import { toast } from "@/components/ui/toast"
 import { orpc } from "@/lib/orpc"
 
+import { amountError } from "../validation"
 import { DEFAULT_MIN_NIGHTS, defaultBasePriceCents } from "./defaults"
 import type { Property } from "./defaults"
 import { centsToEuroInput, euroInputToCents } from "./money"
@@ -59,17 +60,21 @@ const FIELDS: Array<BasePricingFieldSpec> = [
   { key: "conciergeFee", label: "Frais de conciergerie (€)", min: 0 },
 ]
 
+type BasePricingErrors = Partial<Record<keyof BasePricingForm, string>>
+
 function BasePricingFields({
   form,
+  errors,
   setField,
 }: {
   form: BasePricingForm
+  errors: BasePricingErrors
   setField: (key: keyof BasePricingForm, value: string) => void
 }) {
   return (
     <FieldGrid>
       {FIELDS.map(({ key, label, min }) => (
-        <AdminField key={key} label={label}>
+        <AdminField key={key} label={label} error={errors[key]}>
           <Input
             type="number"
             min={min}
@@ -108,6 +113,12 @@ export default function BasePricingCard({ property }: BasePricingCardProps) {
   const query = useQuery(orpc.pricing.getSettings.queryOptions({ input: { slug: property } }))
   const settings = query.data
   const { form, setField } = useBasePricingForm(property, settings)
+  const [errors, setErrors] = useState<BasePricingErrors>({})
+
+  const editField = (key: keyof BasePricingForm, value: string) => {
+    setField(key, value)
+    setErrors((previous) => ({ ...previous, [key]: undefined }))
+  }
 
   const { mutate: saveSettings, isPending: isSaving } = useMutation(
     orpc.pricing.putSettings.mutationOptions({
@@ -126,6 +137,14 @@ export default function BasePricingCard({ property }: BasePricingCardProps) {
   )
 
   const handleSave = () => {
+    const found: BasePricingErrors = {}
+    for (const { key, min } of FIELDS) {
+      found[key] = amountError(form[key], min)
+    }
+    if (Object.values(found).some((message) => message !== undefined)) {
+      setErrors(found)
+      return
+    }
     const minNights = Math.trunc(Number(form.minNights))
     saveSettings({
       slug: property,
@@ -148,7 +167,7 @@ export default function BasePricingCard({ property }: BasePricingCardProps) {
     >
       <QueryBody query={query} subject="les tarifs">
         <>
-          <BasePricingFields form={form} setField={setField} />
+          <BasePricingFields form={form} errors={errors} setField={editField} />
           <FieldActions>
             <Button type="button" disabled={isSaving} onClick={handleSave}>
               {isSaving ? "Enregistrement…" : "Enregistrer le tarif de base"}

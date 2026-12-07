@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { cn } from "@/lib/utils"
 
+import { amountError, seasonDatesError } from "../validation"
 import { centsToEuroInput, euroInputToCents } from "./money"
 
 // Retouching a rule usually means changing several fields in a row: rename it,
@@ -42,6 +43,9 @@ export function RuleRow({ rule, onSave, onDelete }: RuleRowProps) {
   const [startDate, setStartDate] = useSyncedInput(rule.start_date)
   const [endDate, setEndDate] = useSyncedInput(rule.end_date)
   const [price, setPrice] = useSyncedInput(centsToEuroInput(rule.price_cents))
+
+  const [datesError, setDatesError] = useState<string>()
+  const [priceError, setPriceError] = useState<string>()
 
   const pending = useRef<PatchSeasonRuleRequest>({})
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -92,6 +96,12 @@ export function RuleRow({ rule, onSave, onDelete }: RuleRowProps) {
   }
 
   const commitPrice = () => {
+    const error = amountError(price, 0)
+    setPriceError(error)
+    if (error !== undefined) {
+      delete pending.current.price_cents
+      return
+    }
     const cents = euroInputToCents(price)
     setPrice(centsToEuroInput(cents))
     if (cents !== rule.price_cents) {
@@ -99,18 +109,22 @@ export function RuleRow({ rule, onSave, onDelete }: RuleRowProps) {
     }
   }
 
-  const commitStartDate = (value: string) => {
-    setStartDate(value)
-    if (value && value !== rule.start_date) {
-      queue({ start_date: value })
+  // An invalid pair is shown on the row and never sent; the dates are queued
+  // together again once the pair is valid.
+  const commitDates = (start: string, end: string) => {
+    setStartDate(start)
+    setEndDate(end)
+    const error = seasonDatesError(start, end)
+    setDatesError(error)
+    if (error !== undefined) {
+      delete pending.current.start_date
+      delete pending.current.end_date
+      return
     }
-  }
-
-  const commitEndDate = (value: string) => {
-    setEndDate(value)
-    if (value && value !== rule.end_date) {
-      queue({ end_date: value })
-    }
+    queue({
+      ...(start !== rule.start_date && { start_date: start }),
+      ...(end !== rule.end_date && { end_date: end }),
+    })
   }
 
   // Dropping the queued patch first: PATCHing a row we are about to delete
@@ -122,51 +136,61 @@ export function RuleRow({ rule, onSave, onDelete }: RuleRowProps) {
   }
 
   return (
-    <div className={cn("grid grid-cols-1 items-center gap-3", RULE_COLUMNS)}>
-      <Input
-        aria-label="Nom de la règle"
-        value={label}
-        onChange={(e) => {
-          setLabel(e.target.value)
-        }}
-        onBlur={commitLabel}
-      />
-      <Input
-        type="date"
-        aria-label="Date de début"
-        value={startDate}
-        onChange={(e) => {
-          commitStartDate(e.target.value)
-        }}
-      />
-      <Input
-        type="date"
-        aria-label="Date de fin"
-        value={endDate}
-        onChange={(e) => {
-          commitEndDate(e.target.value)
-        }}
-      />
-      <Input
-        type="number"
-        min={0}
-        aria-label="Prix par nuit en euros"
-        value={price}
-        onChange={(e) => {
-          setPrice(e.target.value)
-        }}
-        onBlur={commitPrice}
-      />
-      <Button
-        type="button"
-        onClick={handleDelete}
-        aria-label="Supprimer la règle"
-        variant="ghost-destructive"
-        size="icon-sm"
-        className="justify-self-start"
-      >
-        <Trash2 className="size-3.5" />
-      </Button>
+    <div>
+      <div className={cn("grid grid-cols-1 items-center gap-3", RULE_COLUMNS)}>
+        <Input
+          aria-label="Nom de la règle"
+          value={label}
+          onChange={(e) => {
+            setLabel(e.target.value)
+          }}
+          onBlur={commitLabel}
+        />
+        <Input
+          type="date"
+          aria-label="Date de début"
+          value={startDate}
+          aria-invalid={datesError !== undefined}
+          onChange={(e) => {
+            commitDates(e.target.value, endDate)
+          }}
+        />
+        <Input
+          type="date"
+          aria-label="Date de fin"
+          value={endDate}
+          aria-invalid={datesError !== undefined}
+          onChange={(e) => {
+            commitDates(startDate, e.target.value)
+          }}
+        />
+        <Input
+          type="number"
+          min={0}
+          aria-label="Prix par nuit en euros"
+          aria-invalid={priceError !== undefined}
+          value={price}
+          onChange={(e) => {
+            setPrice(e.target.value)
+          }}
+          onBlur={commitPrice}
+        />
+        <Button
+          type="button"
+          onClick={handleDelete}
+          aria-label="Supprimer la règle"
+          variant="ghost-destructive"
+          size="icon-sm"
+          className="justify-self-start"
+        >
+          <Trash2 className="size-3.5" />
+        </Button>
+      </div>
+      {(datesError ?? priceError) !== undefined && (
+        <p role="alert" className="text-admin-meta text-destructive mt-1.5">
+          {datesError ?? priceError}
+        </p>
+      )}
     </div>
   )
 }

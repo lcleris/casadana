@@ -1,6 +1,6 @@
 import type { ReactNode } from "react"
 
-import { Field, FieldLabel } from "@/components/ui/field"
+import { Field, FieldError, FieldLabel } from "@/components/ui/field"
 import { cn } from "@/lib/utils"
 
 /** Two-column form grid used by every settings card. */
@@ -12,14 +12,16 @@ interface AdminFieldProps {
   label: string
   /** Span both columns of the enclosing FieldGrid. */
   span2?: boolean
+  error?: string
   children: ReactNode
 }
 
-export function AdminField({ label, span2, children }: AdminFieldProps) {
+export function AdminField({ label, span2, error, children }: AdminFieldProps) {
   return (
-    <Field className={cn(span2 === true && "sm:col-span-2")}>
+    <Field invalid={error !== undefined} className={cn(span2 === true && "sm:col-span-2")}>
       <FieldLabel>{label}</FieldLabel>
       {children}
+      <FieldError>{error}</FieldError>
     </Field>
   )
 }
