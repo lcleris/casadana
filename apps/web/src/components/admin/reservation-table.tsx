@@ -1,13 +1,15 @@
-import type {
-  BookingResponse,
-  BookingStatus,
-  PatchBookingRequest,
-} from "@casa-dana/contract/bookings"
+import type { BookingResponse, BookingStatus } from "@casa-dana/contract/bookings"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { Trash2 } from "lucide-react"
 import { useState } from "react"
 
 import { BOOKING_SOURCE_LABELS, BOOKING_STATUS_LABELS } from "@/components/admin/booking-status"
+import {
+  NEXT_TRANSITIONS,
+  TRANSITIONS,
+  deleteConfirmation,
+} from "@/components/admin/booking-transitions"
+import type { Confirmation, TransitionTarget } from "@/components/admin/booking-transitions"
 import { formatStay } from "@/components/admin/dates"
 import { ConfirmDialog } from "@/components/admin/ui/confirm-dialog"
 import { Button } from "@/components/ui/button"
@@ -21,30 +23,21 @@ function datesOverlap(aIn: string, aOut: string, bIn: string, bOut: string): boo
   return aIn < bOut && aOut > bIn
 }
 
-const NEXT_STATUSES: Record<
-  BookingStatus,
-  Array<{ status: PatchBookingRequest["status"]; label: string }>
-> = {
-  pending: [
-    { status: "approved", label: "Approuver" },
-    { status: "rejected", label: "Refuser" },
-    { status: "cancelled", label: "Annuler" },
-  ],
-  approved: [
-    { status: "paid", label: "Marquer payée" },
-    { status: "cancelled", label: "Annuler" },
-  ],
-  paid: [{ status: "cancelled", label: "Annuler" }],
-  rejected: [],
-  cancelled: [],
-}
-
 const STATUS_BADGE_CLASSES: Record<BookingStatus, string> = {
   pending: "bg-secondary-container text-on-secondary-container",
   approved: "bg-primary-container text-on-primary",
   paid: "bg-primary text-on-primary",
   rejected: "bg-error-container text-on-error-container",
   cancelled: "bg-surface-container-high text-on-surface-variant",
+}
+
+interface PendingAction {
+  booking: BookingResponse
+  target: TransitionTarget | "delete"
+}
+
+function confirmationFor({ booking, target }: PendingAction): Confirmation | undefined {
+  return target === "delete" ? deleteConfirmation(booking) : TRANSITIONS[target].confirm?.(booking)
 }
 
 interface ReservationTableProps {
@@ -54,7 +47,7 @@ interface ReservationTableProps {
 
 export default function ReservationTable({ bookings, property }: ReservationTableProps) {
   const queryClient = useQueryClient()
-  const [pendingDelete, setPendingDelete] = useState<string | null>(null)
+  const [pendingAction, setPendingAction] = useState<PendingAction | null>(null)
   // Invalidate at the endpoint prefix (not the exact page/limit key) so this
   // also refreshes the stat row's separate limit:1 queries, not just this page.
   const bookingsQueryKey = orpc.bookings.list.key()
@@ -90,7 +83,6 @@ export default function ReservationTable({ bookings, property }: ReservationTabl
     orpc.bookings.patch.mutationOptions({
       onSuccess: () => {
         void queryClient.invalidateQueries({ queryKey: bookingsQueryKey })
-        toast("Statut mis à jour")
       },
       onError: () => {
         toast("Impossible de mettre à jour le statut")
@@ -102,7 +94,6 @@ export default function ReservationTable({ bookings, property }: ReservationTabl
     orpc.bookings.delete.mutationOptions({
       onSuccess: () => {
         void queryClient.invalidateQueries({ queryKey: bookingsQueryKey })
-        toast("Réservation supprimée")
       },
       onError: () => {
         toast("Impossible de supprimer la réservation")
@@ -110,15 +101,37 @@ export default function ReservationTable({ bookings, property }: ReservationTabl
     }),
   )
 
-  const handleDelete = (id: string) => {
-    setPendingDelete(id)
+  const run = ({ booking, target }: PendingAction) => {
+    if (target === "delete") {
+      deleteBooking(
+        { id: booking.id },
+        {
+          onSuccess: () => {
+            toast(`Réservation de ${booking.guest_name} supprimée`)
+          },
+        },
+      )
+      return
+    }
+    patchStatus(
+      { id: booking.id, status: target },
+      {
+        onSuccess: () => {
+          toast(TRANSITIONS[target].done(booking))
+        },
+      },
+    )
   }
 
-  const confirmDelete = () => {
-    if (pendingDelete !== null) {
-      deleteBooking({ id: pendingDelete })
+  const request = (action: PendingAction) => {
+    if (confirmationFor(action) === undefined) {
+      run(action)
+    } else {
+      setPendingAction(action)
     }
   }
+
+  const confirmation = pendingAction === null ? undefined : confirmationFor(pendingAction)
 
   if (bookings.length === 0) {
     return (
@@ -172,7 +185,7 @@ export default function ReservationTable({ bookings, property }: ReservationTabl
               </td>
               <td className="px-5 py-3">
                 <div className="flex flex-wrap items-center justify-end gap-1.5">
-                  {NEXT_STATUSES[b.status].map(({ status: next, label }) => {
+                  {NEXT_TRANSITIONS[b.status].map((next) => {
                     const disabled = next === "approved" && conflictingApproval(b)
                     return (
                       <Button
@@ -187,10 +200,10 @@ export default function ReservationTable({ bookings, property }: ReservationTabl
                             : undefined
                         }
                         onClick={() => {
-                          patchStatus({ id: b.id, status: next })
+                          request({ booking: b, target: next })
                         }}
                       >
-                        {label}
+                        {TRANSITIONS[next].label}
                       </Button>
                     )
                   })}
@@ -200,9 +213,9 @@ export default function ReservationTable({ bookings, property }: ReservationTabl
                 <Button
                   type="button"
                   onClick={() => {
-                    handleDelete(b.id)
+                    request({ booking: b, target: "delete" })
                   }}
-                  aria-label="Supprimer la réservation"
+                  aria-label={`Supprimer la réservation de ${b.guest_name}`}
                   variant="ghost-destructive"
                   size="icon-sm"
                 >
@@ -214,12 +227,18 @@ export default function ReservationTable({ bookings, property }: ReservationTabl
         </tbody>
       </table>
       <ConfirmDialog
-        open={pendingDelete !== null}
-        question="Supprimer cette réservation ?"
-        onConfirm={confirmDelete}
+        open={confirmation !== undefined}
+        question={confirmation?.question ?? ""}
+        body={confirmation?.body}
+        confirmLabel={confirmation?.confirmLabel}
+        onConfirm={() => {
+          if (pendingAction !== null) {
+            run(pendingAction)
+          }
+        }}
         onOpenChange={(open) => {
           if (!open) {
-            setPendingDelete(null)
+            setPendingAction(null)
           }
         }}
       />

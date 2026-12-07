@@ -2,8 +2,11 @@ import type { PatchSeasonRuleRequest, SeasonRule } from "@casa-dana/contract/pri
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { format } from "date-fns"
 import { Plus } from "lucide-react"
+import { useState } from "react"
 
+import { formatStayPhrase } from "@/components/admin/dates"
 import { AdminCard } from "@/components/admin/ui/admin-card"
+import { ConfirmDialog } from "@/components/admin/ui/confirm-dialog"
 import { EmptyState } from "@/components/admin/ui/empty-state"
 import { Button } from "@/components/ui/button"
 import { toast } from "@/components/ui/toast"
@@ -28,7 +31,7 @@ interface SeasonRulesContentProps {
   rules: Array<SeasonRule> | undefined
   isPending: boolean
   onSave: (id: string, patch: PatchSeasonRuleRequest) => void
-  onDelete: (id: string) => void
+  onDelete: (rule: SeasonRule) => void
 }
 
 function SeasonRulesContent({
@@ -65,7 +68,7 @@ function SeasonRulesContent({
             onSave(rule.id, patch)
           }}
           onDelete={() => {
-            onDelete(rule.id)
+            onDelete(rule)
           }}
         />
       ))}
@@ -79,6 +82,7 @@ interface SeasonRulesCardProps {
 
 export default function SeasonRulesCard({ property }: SeasonRulesCardProps) {
   const queryClient = useQueryClient()
+  const [pendingDelete, setPendingDelete] = useState<SeasonRule | null>(null)
   const { data, isPending } = useQuery(
     orpc.pricing.listSeasonRules.queryOptions({ input: { slug: property } }),
   )
@@ -120,7 +124,6 @@ export default function SeasonRulesCard({ property }: SeasonRulesCardProps) {
     orpc.pricing.deleteSeasonRule.mutationOptions({
       onSuccess: () => {
         void queryClient.invalidateQueries({ queryKey: rulesQueryKey })
-        toast("Règle supprimée")
       },
       onError: () => {
         toast("Impossible de supprimer la règle")
@@ -159,8 +162,34 @@ export default function SeasonRulesCard({ property }: SeasonRulesCardProps) {
         rules={data?.rules}
         isPending={isPending}
         onSave={handleSave}
-        onDelete={(id) => {
-          deleteRule({ id })
+        onDelete={setPendingDelete}
+      />
+      <ConfirmDialog
+        open={pendingDelete !== null}
+        question={`Supprimer la règle « ${pendingDelete?.label ?? ""} » ?`}
+        body={
+          pendingDelete === null
+            ? undefined
+            : `Période ${formatStayPhrase(pendingDelete.start_date, pendingDelete.end_date)}. Ces nuits seront facturées selon une autre règle ou au tarif de base.`
+        }
+        confirmLabel="Supprimer la règle"
+        onConfirm={() => {
+          if (pendingDelete !== null) {
+            const { id, label } = pendingDelete
+            deleteRule(
+              { id },
+              {
+                onSuccess: () => {
+                  toast(`Règle « ${label} » supprimée`)
+                },
+              },
+            )
+          }
+        }}
+        onOpenChange={(open) => {
+          if (!open) {
+            setPendingDelete(null)
+          }
         }}
       />
     </AdminCard>
