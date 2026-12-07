@@ -13,6 +13,5 @@ One line per decision or component the design system lacks: `- <Thing>: <what it
 - Pills: a Button variant for the nav Reserve pill, the gallery outline pill and the lightbox category chip. Today 3 paddings and 2 trackings.
 - Rating input: replace the two hand-rolled star pickers (`villa-review-form.tsx`, `add-review-dialog.tsx`) with ui-sdk Rating.
 - Switch: replace `components/admin/ui/toggle.tsx` (hand-rolled `role="switch"`) with ui-sdk Switch.
-- Admin type roles in the admin layout files: `routes/admin/**` and `admin-sidebar.tsx` still use arbitrary sizes, held back while the admin layout rework is in flight.
 - Focus style for public hit areas: photo tiles use none, `outline-primary` or `outline-current` (`property-card.tsx`, `villa-gallery-bento.tsx`, `villa-lightbox.tsx`).
 - Dark theme: `dark:` classes exist in `components/ui` but no dark token values. Decide whether dark mode is in scope; until then the classes are dead.

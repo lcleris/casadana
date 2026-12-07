@@ -90,7 +90,7 @@ export default function AdminUsersTable() {
   }
 
   return (
-    <div className="overflow-x-auto">
+    <div className="relative overflow-x-auto">
       <table className="text-admin w-full min-w-[480px] border-collapse">
         <thead>
           <tr className="border-outline-variant bg-surface-container-low text-on-surface-variant text-admin-caps border-b text-left font-semibold uppercase">

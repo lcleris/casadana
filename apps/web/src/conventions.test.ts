@@ -34,16 +34,7 @@ const webSources = [...new Bun.Glob("apps/web/src/**/*.tsx").scanSync({ cwd: roo
 // The paired test drops entries once the file no longer needs them.
 type Exceptions = Record<string, string>
 
-const ADMIN_LAYOUT_IN_FLIGHT = "Admin layout rework in flight; move to text-admin* roles (GAPS.md)"
-
 const OFF_SCALE_TEXT: Exceptions = {
-  "apps/web/src/components/admin/admin-sidebar.tsx": ADMIN_LAYOUT_IN_FLIGHT,
-  "apps/web/src/routes/admin/_authed/history.tsx": ADMIN_LAYOUT_IN_FLIGHT,
-  "apps/web/src/routes/admin/_authed/owner.tsx": ADMIN_LAYOUT_IN_FLIGHT,
-  "apps/web/src/routes/admin/_authed/pricing.tsx": ADMIN_LAYOUT_IN_FLIGHT,
-  "apps/web/src/routes/admin/_authed/reservations.tsx": ADMIN_LAYOUT_IN_FLIGHT,
-  "apps/web/src/routes/admin/_authed/reviews.tsx": ADMIN_LAYOUT_IN_FLIGHT,
-  "apps/web/src/routes/admin/login.tsx": ADMIN_LAYOUT_IN_FLIGHT,
   "apps/web/src/components/admin/history/history-table.tsx":
     "Mono timestamps in tables have no admin role yet (GAPS.md: admin numerals)",
   "apps/web/src/components/admin/reservation-table.tsx":
@@ -61,11 +52,6 @@ const OFF_SCALE_TEXT: Exceptions = {
 }
 
 const RAW_BUTTON: Exceptions = {
-  "apps/web/src/components/admin/admin-sidebar.tsx": ADMIN_LAYOUT_IN_FLIGHT,
-  "apps/web/src/routes/admin/_authed/history.tsx": ADMIN_LAYOUT_IN_FLIGHT,
-  "apps/web/src/routes/admin/_authed/pricing.tsx": ADMIN_LAYOUT_IN_FLIGHT,
-  "apps/web/src/routes/admin/_authed/reservations.tsx": ADMIN_LAYOUT_IN_FLIGHT,
-  "apps/web/src/routes/admin/_authed/reviews.tsx": ADMIN_LAYOUT_IN_FLIGHT,
   "apps/web/src/components/admin/reviews/add-review-dialog.tsx":
     "Star picker; ui-sdk Rating is the replacement (GAPS.md: rating input)",
   "apps/web/src/components/sections/villa/villa-review-form.tsx":

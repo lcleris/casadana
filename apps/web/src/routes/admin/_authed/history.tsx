@@ -6,11 +6,12 @@ import HistoryTable from "@/components/admin/history/history-table"
 import { AdminCard } from "@/components/admin/ui/admin-card"
 import { EmptyState } from "@/components/admin/ui/empty-state"
 import { Pager } from "@/components/admin/ui/pager"
+import { isProperty } from "@/components/admin/ui/property"
+import type { Property } from "@/components/admin/ui/property"
+import { PropertySwitch } from "@/components/admin/ui/property-switch"
 import { StatRow, StatTile } from "@/components/admin/ui/stat-tile"
 import { orpc } from "@/lib/orpc"
 
-const PROPERTIES = ["casadana", "casacasay"] as const
-type Property = (typeof PROPERTIES)[number]
 // The activity log is denser and less scannable than the other screens, so it
 // pages 20 at a time — the API's own default (max 100).
 const PAGE_SIZE = 20
@@ -18,10 +19,6 @@ const PAGE_SIZE = 20
 interface HistorySearch {
   property: Property
   page: number
-}
-
-function isProperty(value: unknown): value is Property {
-  return typeof value === "string" && (PROPERTIES as ReadonlyArray<string>).includes(value)
 }
 
 function validateHistorySearch(search: Record<string, unknown>): HistorySearch {
@@ -34,11 +31,6 @@ export const Route = createFileRoute("/admin/_authed/history")({
   validateSearch: validateHistorySearch,
   component: HistoryPage,
 })
-
-const PROPERTY_LABELS: Record<Property, string> = {
-  casadana: "Casa DaNa",
-  casacasay: "Casa CasAy",
-}
 
 interface HistoryBodyProps {
   isError: boolean
@@ -85,28 +77,11 @@ function HistoryPage() {
       <div className="mb-7 flex flex-wrap items-baseline justify-between gap-4">
         <div>
           <h2 className="text-on-surface text-2xl font-bold">Historique</h2>
-          <p className="text-on-surface-variant mt-1 text-[13.5px]">
+          <p className="text-on-surface-variant text-admin mt-1">
             Journal de toutes les modifications faites dans ce tableau de bord.
           </p>
         </div>
-        <div className="bg-surface-container flex gap-1 rounded-lg p-1">
-          {PROPERTIES.map((p) => (
-            <button
-              key={p}
-              type="button"
-              onClick={() => {
-                switchProperty(p)
-              }}
-              className={
-                p === property
-                  ? "bg-primary text-on-primary rounded-md px-3 py-1.5 text-[13px] font-medium"
-                  : "text-on-surface-variant rounded-md px-3 py-1.5 text-[13px] font-medium"
-              }
-            >
-              {PROPERTY_LABELS[p]}
-            </button>
-          ))}
-        </div>
+        <PropertySwitch value={property} onChange={switchProperty} />
       </div>
 
       <StatRow>

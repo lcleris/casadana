@@ -5,12 +5,14 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router"
 import AddReservationDialog from "@/components/admin/add-reservation-dialog"
 import { BOOKING_STATUS_LABELS } from "@/components/admin/booking-status"
 import ReservationTable from "@/components/admin/reservation-table"
+import { AdminCard } from "@/components/admin/ui/admin-card"
+import { Pager } from "@/components/admin/ui/pager"
+import { PROPERTY_LABELS, isProperty } from "@/components/admin/ui/property"
+import type { Property } from "@/components/admin/ui/property"
+import { PropertySwitch } from "@/components/admin/ui/property-switch"
 import { StatTile } from "@/components/admin/ui/stat-tile"
-import { Button } from "@/components/ui/button"
 import { orpc } from "@/lib/orpc"
 
-const PROPERTIES = ["casadana", "casacasay"] as const
-type Property = (typeof PROPERTIES)[number]
 const STATUSES: Array<BookingStatus> = ["pending", "approved", "rejected", "cancelled", "paid"]
 const PAGE_SIZE = 8
 
@@ -18,10 +20,6 @@ interface ReservationsSearch {
   property: Property
   status?: BookingStatus
   page: number
-}
-
-function isProperty(value: unknown): value is Property {
-  return typeof value === "string" && (PROPERTIES as ReadonlyArray<string>).includes(value)
 }
 
 function isBookingStatus(value: unknown): value is BookingStatus {
@@ -39,11 +37,6 @@ export const Route = createFileRoute("/admin/_authed/reservations")({
   validateSearch: validateReservationsSearch,
   component: ReservationsPage,
 })
-
-const PROPERTY_LABELS: Record<Property, string> = {
-  casadana: "Casa DaNa",
-  casacasay: "Casa CasAy",
-}
 
 function ReservationsPage() {
   const { property, status, page } = Route.useSearch()
@@ -74,29 +67,12 @@ function ReservationsPage() {
       <div className="mb-7 flex flex-wrap items-baseline justify-between gap-4">
         <div>
           <h2 className="text-on-surface text-2xl font-bold">Réservations</h2>
-          <p className="text-on-surface-variant mt-1 text-[13.5px]">
+          <p className="text-on-surface-variant text-admin mt-1">
             Demandes et séjours confirmés pour {PROPERTY_LABELS[property]}.
           </p>
         </div>
         <div className="flex items-center gap-3">
-          <div className="bg-surface-container flex gap-1 rounded-lg p-1">
-            {PROPERTIES.map((p) => (
-              <button
-                key={p}
-                type="button"
-                onClick={() => {
-                  switchProperty(p)
-                }}
-                className={
-                  p === property
-                    ? "bg-primary text-on-primary rounded-md px-3 py-1.5 text-[13px] font-medium"
-                    : "text-on-surface-variant rounded-md px-3 py-1.5 text-[13px] font-medium"
-                }
-              >
-                {PROPERTY_LABELS[p]}
-              </button>
-            ))}
-          </div>
+          <PropertySwitch value={property} onChange={switchProperty} />
           <AddReservationDialog property={property} />
         </div>
       </div>
@@ -108,41 +84,10 @@ function ReservationsPage() {
         ))}
       </div>
 
-      <div className="border-outline-variant bg-surface rounded-lg border">
-        <div className="border-outline-variant border-b px-5 py-4">
-          <h3 className="text-on-surface text-[14.5px] font-semibold">Toutes les réservations</h3>
-        </div>
+      <AdminCard title="Toutes les réservations" flush>
         <ReservationTable bookings={data?.bookings ?? []} property={property} />
-        {data && data.total > PAGE_SIZE && (
-          <div className="border-outline-variant flex items-center justify-center gap-4 border-t px-5 py-3.5">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              disabled={page <= 1}
-              onClick={() => {
-                goToPage(page - 1)
-              }}
-            >
-              ‹ Précédent
-            </Button>
-            <span className="text-on-surface-variant text-[12.5px]">
-              Page {page} sur {maxPage}
-            </span>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              disabled={page >= maxPage}
-              onClick={() => {
-                goToPage(page + 1)
-              }}
-            >
-              Suivant ›
-            </Button>
-          </div>
-        )}
-      </div>
+        <Pager page={page} maxPage={maxPage} onPageChange={goToPage} />
+      </AdminCard>
     </div>
   )
 }
