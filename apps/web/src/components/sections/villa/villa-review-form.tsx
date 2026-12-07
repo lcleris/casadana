@@ -247,6 +247,7 @@ export default function VillaReviewForm({ villaSlug, barLabels }: VillaReviewFor
 
         <Button
           type="submit"
+          data-agent-confirm={m.villa_reviews_agent_confirm()}
           disabled={isPending}
           variant="editorial"
           size="editorial"

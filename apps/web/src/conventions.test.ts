@@ -114,6 +114,16 @@ describe("agents", () => {
     expect(layouts.length).toBeGreaterThan(0)
     expect(layouts.filter((file) => !read(file).includes("data-agent-hidden"))).toEqual([])
   })
+
+  test("a public form asks the visitor before an agent submits it", () => {
+    const unguarded = webSources.filter(
+      (file) =>
+        !file.includes("/admin/") &&
+        read(file).includes('type="submit"') &&
+        !read(file).includes("data-agent-confirm"),
+    )
+    expect(unguarded).toEqual([])
+  })
 })
 
 describe("agent docs", () => {
