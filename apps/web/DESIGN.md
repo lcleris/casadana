@@ -387,8 +387,13 @@ Every form control comes from `components/ui`: `Field` with `FieldLabel` and `Fi
 
 ### Overlays
 - **Dialog:** ui-sdk dialog in the top layer, centered, max 480px, 12px radius, Warm Paper, 24px padding, editorial shadow, over a 40% Inverse Ink backdrop; `DialogTitle` is `text-admin-title` semibold, like a card title; content and backdrop fade over 150ms.
+- **Confirm dialog (admin):** `ConfirmDialog` for any action the owners cannot take back (refusing or cancelling a stay, deleting a booking, rule, review or admin). The title asks the question and names its subject ("Refuser la demande de Claire Martin ?"), the body (`DialogDescription`) states the consequence, including the e-mail the guest receives, and the destructive button repeats the verb ("Refuser la demande"), never a bare "Confirmer". "Annuler" is the outline button. Routine one-click actions such as approving have no dialog. It keeps its last content during the 150ms fade-out.
 - **Select:** ui-sdk popup in the top layer, on Warm Paper with a 10% ink ring, 8px radius and `shadow-md`; fades and scales from 95% over 100ms.
 - **Toast:** call `toast(message)` from `components/ui/toast`, with `<Toaster />` rendered once per layout. Bottom-right, Inverse Ink box (8px radius), `text-admin`, editorial shadow; shows for 5s, long enough to read what happened, and a new toast replaces the current one.
+
+### Admin states
+
+A list or card that loads data wraps its body in `QueryBody` (`components/admin/ui/query-body.tsx`). Loading is `EmptyState` reading "Chargement…". A failed fetch with nothing to show is a `role="alert"` block with "Impossible de charger les réservations. Vérifiez votre connexion puis réessayez." and an outline `Réessayer` button that refetches; it never falls through to the empty message, so an outage cannot read as "no bookings". Rows already on screen stay when only a background refetch fails. Empty is `EmptyState` with a sentence saying what will appear there.
 
 ### Marquee Ribbon (signature)
 A navy band of italic light Fraunces phrases (20px, 26px from `md`) separated by Sand "✦" glyphs, scrolling left continuously over 60s.
