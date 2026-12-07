@@ -48,4 +48,30 @@ describe("RuleRow price", () => {
 
     expect(onSave).not.toHaveBeenCalled()
   })
+
+  test("sends a committed start date as an ISO date", async () => {
+    const user = userEvent.setup()
+    const onSave = mock((_patch: PatchSeasonRuleRequest) => {})
+    const { unmount } = render(<RuleRow rule={rule} onSave={onSave} onDelete={() => {}} />)
+    const start = screen.getByRole("textbox", { name: "Date de début" })
+
+    await user.clear(start)
+    await user.type(start, "2026-06-20{Enter}")
+    unmount()
+
+    expect(onSave.mock.calls[0]?.[0]).toEqual({ start_date: "2026-06-20" })
+  })
+
+  test("sends nothing while a date is half typed", async () => {
+    const user = userEvent.setup()
+    const onSave = mock((_patch: PatchSeasonRuleRequest) => {})
+    const { unmount } = render(<RuleRow rule={rule} onSave={onSave} onDelete={() => {}} />)
+    const end = screen.getByRole("textbox", { name: "Date de fin" })
+
+    await user.clear(end)
+    await user.type(end, "2026-0")
+    unmount()
+
+    expect(onSave).not.toHaveBeenCalled()
+  })
 })

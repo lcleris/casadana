@@ -3,6 +3,7 @@ import { Trash2 } from "lucide-react"
 import { useEffect, useEffectEvent, useRef, useState } from "react"
 
 import { Button } from "@/components/ui/button"
+import { DatePicker } from "@/components/ui/date-picker"
 import { Input } from "@/components/ui/input"
 import { NumberInput } from "@/components/ui/number-input"
 
@@ -128,22 +129,8 @@ export function RuleRow({ rule, onSave, onDelete }: RuleRowProps) {
         }}
         onBlur={commitLabel}
       />
-      <Input
-        type="date"
-        aria-label="Date de début"
-        value={startDate}
-        onChange={(e) => {
-          commitStartDate(e.target.value)
-        }}
-      />
-      <Input
-        type="date"
-        aria-label="Date de fin"
-        value={endDate}
-        onChange={(e) => {
-          commitEndDate(e.target.value)
-        }}
-      />
+      <DatePicker aria-label="Date de début" value={startDate} onValueChange={commitStartDate} />
+      <DatePicker aria-label="Date de fin" value={endDate} onValueChange={commitEndDate} />
       <NumberInput
         min={0}
         step={0.01}

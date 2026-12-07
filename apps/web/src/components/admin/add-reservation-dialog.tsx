@@ -3,6 +3,7 @@ import { useState } from "react"
 import { Controller, useForm } from "react-hook-form"
 
 import { Button, buttonVariants } from "@/components/ui/button"
+import { DatePicker } from "@/components/ui/date-picker"
 import {
   Dialog,
   DialogClose,
@@ -134,11 +135,41 @@ export default function AddReservationDialog({ property }: AddReservationDialogP
           <div className="grid grid-cols-2 gap-3">
             <Field>
               <FieldLabel>Arrivée</FieldLabel>
-              <Input type="date" {...register("checkIn", { required: true })} />
+              <Controller
+                control={control}
+                name="checkIn"
+                rules={{ required: true }}
+                render={({ field }) => (
+                  <DatePicker
+                    value={field.value}
+                    onValueChange={(value) => {
+                      field.onChange(value)
+                    }}
+                    onBlur={() => {
+                      field.onBlur()
+                    }}
+                  />
+                )}
+              />
             </Field>
             <Field invalid={Boolean(errors.checkOut?.message)}>
               <FieldLabel>Départ</FieldLabel>
-              <Input type="date" {...register("checkOut", { required: true })} />
+              <Controller
+                control={control}
+                name="checkOut"
+                rules={{ required: true }}
+                render={({ field }) => (
+                  <DatePicker
+                    value={field.value}
+                    onValueChange={(value) => {
+                      field.onChange(value)
+                    }}
+                    onBlur={() => {
+                      field.onBlur()
+                    }}
+                  />
+                )}
+              />
               <FieldError>{errors.checkOut?.message}</FieldError>
             </Field>
           </div>
