@@ -1,3 +1,4 @@
+import { Button as TileButton } from "@ui-sdk/react/button"
 import { SegmentedControl, SegmentedControlItem } from "@ui-sdk/react/segmented-control"
 import { X } from "lucide-react"
 import { useState } from "react"
@@ -43,9 +44,10 @@ function LightboxGrid({ tiles }: { tiles: Array<GalleryEntry> }) {
       <div className="flex-1 overflow-auto px-6 py-8 pb-16 md:px-10">
         <div className="mx-auto grid max-w-[1440px] auto-rows-[200px] grid-cols-1 gap-2.5 md:auto-rows-[240px] md:grid-cols-12">
           {tiles.map((img, i) => (
-            <button
+            <TileButton
               key={`${img.src}-${img.label}`}
               type="button"
+              aria-label={img.label}
               onClick={() => {
                 setPhotoIndex(i)
               }}
@@ -65,7 +67,7 @@ function LightboxGrid({ tiles }: { tiles: Array<GalleryEntry> }) {
               >
                 {img.label}
               </span>
-            </button>
+            </TileButton>
           ))}
         </div>
       </div>

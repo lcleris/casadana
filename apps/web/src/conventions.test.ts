@@ -51,12 +51,7 @@ const OFF_SCALE_TEXT: Exceptions = {
     "Score numeral, star glyphs and price suffix are undecided (GAPS.md)",
 }
 
-const RAW_CONTROL: Exceptions = {
-  "apps/web/src/components/sections/villa/villa-gallery-bento.tsx":
-    "Photo tiles are full-bleed image hit areas, not a button style",
-  "apps/web/src/components/sections/villa/villa-lightbox.tsx":
-    "Photo tiles are full-bleed image hit areas, not a button style",
-}
+const RAW_CONTROL: Exceptions = {}
 
 function offendersOf(pattern: RegExp, exceptions: Exceptions, files: Array<string>) {
   return files

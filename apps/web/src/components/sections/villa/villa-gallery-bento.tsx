@@ -1,3 +1,4 @@
+import { Button as TileButton } from "@ui-sdk/react/button"
 import { ArrowRight, ArrowUpRight } from "lucide-react"
 import { useMemo, useState } from "react"
 
@@ -150,9 +151,10 @@ export default function VillaGalleryBento({ data, onOpenAll }: VillaGalleryBento
             }
 
             return (
-              <button
+              <TileButton
                 key={tile.label}
                 type="button"
+                aria-label={tile.caption}
                 onClick={() => {
                   openTile(tile)
                 }}
@@ -163,7 +165,7 @@ export default function VillaGalleryBento({ data, onOpenAll }: VillaGalleryBento
               >
                 {visual}
                 {caption}
-              </button>
+              </TileButton>
             )
           })}
         </div>
