@@ -141,7 +141,7 @@ export default function AddReviewDialog({ property }: AddReviewDialogProps) {
             <FieldLabel>Note</FieldLabel>
             <StarRating
               value={rating}
-              starClassName="rounded-md px-1 py-0.5 text-lg text-on-surface-variant/50 data-filled:text-on-surface data-highlighted:text-on-surface/60"
+              starClassName="rounded-md px-1 py-0.5 text-title-sm text-on-surface-variant/50 data-filled:text-on-surface data-highlighted:text-on-surface/60"
               getValueLabel={(n) => (n === 1 ? "Noter 1 étoile" : `Noter ${n} étoiles`)}
               onValueChange={(next) => {
                 if (next !== null) {
@@ -155,9 +155,7 @@ export default function AddReviewDialog({ property }: AddReviewDialogProps) {
             <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
               {CATEGORY_FIELDS.map(({ key, label }) => (
                 <Field key={key} className="gap-1">
-                  <FieldLabel className="text-on-surface-variant text-admin-meta font-semibold">
-                    {label}
-                  </FieldLabel>
+                  <FieldLabel>{label}</FieldLabel>
                   <Input
                     type="number"
                     min={1}

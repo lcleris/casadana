@@ -77,6 +77,24 @@ function staleExceptions(pattern: RegExp, exceptions: Exceptions) {
 }
 
 const OFF_SCALE = /text-\[\d+(?:\.\d+)?px\]|tracking-\[0?\.\d+em\]/u
+// Tailwind's own size steps (14px text-sm, 12px text-xs…) and rem sizes sit off
+// the --text-* scale too. Checked on the primitives and the back-office; the
+// public site still has some (GAPS.md: headline scale, stat values).
+const BUILTIN_SIZE = /\btext-(?:xs|sm|base|lg|[2-9]?xl)\b|text-\[\d*\.?\d+rem\]/u
+
+const IOS_FOCUS_ZOOM = "16px text-base below md stops iOS Safari zooming the page on focus"
+
+const BUILTIN_SIZE_IN_PRIMITIVES: Exceptions = {
+  "apps/web/src/components/ui/input.tsx": IOS_FOCUS_ZOOM,
+  "apps/web/src/components/ui/textarea.tsx": IOS_FOCUS_ZOOM,
+}
+const PUBLIC_ROLE =
+  /\btext-(?:micro|label-sm|label|button|small|body|lead|title-sm|title-lg|title)(?![\w-])/u
+
+const PUBLIC_ROLE_IN_ADMIN: Exceptions = {
+  "apps/web/src/components/admin/reviews/add-review-dialog.tsx":
+    "The star picker's glyphs are sized like icons, and no admin role is that large",
+}
 // Form controls and switches come from components/ui (ui-sdk wrappers).
 const RAW_CONTROL_TAG = /<(?:button|input|label|select|textarea)\b|role="switch"/u
 
@@ -87,6 +105,28 @@ describe("typography", () => {
 
   test("every off-scale exception is still needed", () => {
     expect(staleExceptions(OFF_SCALE, OFF_SCALE_TEXT)).toEqual([])
+  })
+
+  const primitivesAndAdmin = webSources.filter((file) =>
+    ["/components/ui/", "/components/admin/", "/routes/admin"].some((dir) => file.includes(dir)),
+  )
+
+  test("components/ui and the admin use the --text-* roles, not Tailwind's built-in sizes", () => {
+    expect(offendersOf(BUILTIN_SIZE, BUILTIN_SIZE_IN_PRIMITIVES, primitivesAndAdmin)).toEqual([])
+  })
+
+  test("every built-in size exception is still needed", () => {
+    expect(staleExceptions(BUILTIN_SIZE, BUILTIN_SIZE_IN_PRIMITIVES)).toEqual([])
+  })
+
+  const admin = primitivesAndAdmin.filter((file) => !file.includes("/components/ui/"))
+
+  test("the admin uses the admin roles, not the public site's", () => {
+    expect(offendersOf(PUBLIC_ROLE, PUBLIC_ROLE_IN_ADMIN, admin)).toEqual([])
+  })
+
+  test("every public role exception is still needed", () => {
+    expect(staleExceptions(PUBLIC_ROLE, PUBLIC_ROLE_IN_ADMIN)).toEqual([])
   })
 })
 
@@ -104,7 +144,12 @@ describe("controls", () => {
 
 describe("design-system exceptions", () => {
   test("give a reason", () => {
-    const short = Object.entries({ ...OFF_SCALE_TEXT, ...RAW_CONTROL })
+    const short = Object.entries({
+      ...OFF_SCALE_TEXT,
+      ...RAW_CONTROL,
+      ...BUILTIN_SIZE_IN_PRIMITIVES,
+      ...PUBLIC_ROLE_IN_ADMIN,
+    })
       .filter(([, reason]) => reason.length < 20)
       .map(([file]) => file)
     expect(short).toEqual([])

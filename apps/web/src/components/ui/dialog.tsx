@@ -51,7 +51,7 @@ function DialogContent({
 function DialogTitle({ className, ...props }: React.ComponentProps<typeof DialogTitlePrimitive>) {
   return (
     <DialogTitlePrimitive
-      className={cn("mb-4 text-base font-semibold text-on-surface", className)}
+      className={cn("mb-4 text-admin-title font-semibold text-on-surface", className)}
       {...props}
     />
   )

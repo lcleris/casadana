@@ -20,6 +20,7 @@ export const TEXT_ROLES = [
   "admin-meta",
   "admin",
   "admin-title",
+  "admin-display",
 ] as const
 
 const twMerge = extendTailwindMerge({

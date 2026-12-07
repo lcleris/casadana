@@ -8,6 +8,7 @@ import { Trash2 } from "lucide-react"
 import { useState } from "react"
 
 import { BOOKING_SOURCE_LABELS, BOOKING_STATUS_LABELS } from "@/components/admin/booking-status"
+import { formatStay } from "@/components/admin/dates"
 import { ConfirmDialog } from "@/components/admin/ui/confirm-dialog"
 import { Button } from "@/components/ui/button"
 import { toast } from "@/components/ui/toast"
@@ -40,7 +41,7 @@ const NEXT_STATUSES: Record<
 
 const STATUS_BADGE_CLASSES: Record<BookingStatus, string> = {
   pending: "bg-secondary-container text-on-secondary-container",
-  approved: "bg-primary-container text-on-primary-container",
+  approved: "bg-primary-container text-on-primary",
   paid: "bg-primary text-on-primary",
   rejected: "bg-error-container text-on-error-container",
   cancelled: "bg-surface-container-high text-on-surface-variant",
@@ -141,6 +142,9 @@ export default function ReservationTable({ bookings, property }: ReservationTabl
             <th className="px-5 py-2.5">
               <span className="sr-only">Actions</span>
             </th>
+            <th className="w-px py-2.5 pr-5">
+              <span className="sr-only">Supprimer</span>
+            </th>
           </tr>
         </thead>
         <tbody>
@@ -152,20 +156,22 @@ export default function ReservationTable({ bookings, property }: ReservationTabl
                   {b.guest_email}
                 </p>
               </td>
-              <td className="text-on-surface px-5 py-3 font-mono">
-                {b.check_in} → {b.check_out}
+              <td className="text-on-surface px-5 py-3 whitespace-nowrap">
+                {formatStay(b.check_in, b.check_out)}
               </td>
               <td className="text-on-surface px-5 py-3">{(b.adults ?? 0) + (b.children ?? 0)}</td>
               <td className="text-on-surface-variant px-5 py-3">
                 {b.source ? (BOOKING_SOURCE_LABELS[b.source] ?? b.source) : "—"}
               </td>
               <td className="px-5 py-3">
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <span
-                    className={`text-admin-meta inline-flex items-center rounded-full px-2.5 py-1 font-semibold ${STATUS_BADGE_CLASSES[b.status]}`}
-                  >
-                    {BOOKING_STATUS_LABELS[b.status] ?? b.status}
-                  </span>
+                <span
+                  className={`text-admin-meta inline-flex items-center rounded-full px-2.5 py-1 font-semibold ${STATUS_BADGE_CLASSES[b.status]}`}
+                >
+                  {BOOKING_STATUS_LABELS[b.status] ?? b.status}
+                </span>
+              </td>
+              <td className="px-5 py-3">
+                <div className="flex flex-wrap items-center justify-end gap-1.5">
                   {NEXT_STATUSES[b.status].map(({ status: next, label }) => {
                     const disabled = next === "approved" && conflictingApproval(b)
                     return (
@@ -190,7 +196,7 @@ export default function ReservationTable({ bookings, property }: ReservationTabl
                   })}
                 </div>
               </td>
-              <td className="px-5 py-3">
+              <td className="w-px py-3 pr-5">
                 <Button
                   type="button"
                   onClick={() => {

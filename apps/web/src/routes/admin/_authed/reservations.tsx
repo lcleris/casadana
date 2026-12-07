@@ -6,6 +6,7 @@ import AddReservationDialog from "@/components/admin/add-reservation-dialog"
 import { BOOKING_STATUS_LABELS } from "@/components/admin/booking-status"
 import ReservationTable from "@/components/admin/reservation-table"
 import { AdminCard } from "@/components/admin/ui/admin-card"
+import { AdminPageHeader } from "@/components/admin/ui/admin-page-header"
 import { Pager } from "@/components/admin/ui/pager"
 import { PROPERTY_LABELS, isProperty } from "@/components/admin/ui/property"
 import type { Property } from "@/components/admin/ui/property"
@@ -64,18 +65,16 @@ function ReservationsPage() {
 
   return (
     <div>
-      <div className="mb-7 flex flex-wrap items-baseline justify-between gap-4">
-        <div>
-          <h2 className="text-on-surface text-2xl font-bold">Réservations</h2>
-          <p className="text-on-surface-variant text-admin mt-1">
-            Demandes et séjours confirmés pour {PROPERTY_LABELS[property]}.
-          </p>
-        </div>
-        <div className="flex items-center gap-3">
-          <PropertySwitch value={property} onChange={switchProperty} />
-          <AddReservationDialog property={property} />
-        </div>
-      </div>
+      <AdminPageHeader
+        title="Réservations"
+        description={<>Demandes et séjours confirmés pour {PROPERTY_LABELS[property]}.</>}
+        actions={
+          <>
+            <PropertySwitch value={property} onChange={switchProperty} />
+            <AddReservationDialog property={property} />
+          </>
+        }
+      />
 
       <div className="mb-5 grid grid-cols-2 gap-4 md:grid-cols-6">
         <StatTile label="Total" value={totalsAll?.total ?? 0} />

@@ -2,6 +2,8 @@ import type { HistoryEvent, HistoryEventType } from "@casa-dana/contract/history
 import { CalendarDays, Circle, Star, Tag, UserCog } from "lucide-react"
 import type { LucideIcon } from "lucide-react"
 
+import { formatDayTime } from "@/components/admin/dates"
+
 const TYPE_ICONS: Record<HistoryEventType, LucideIcon> = {
   reservation: CalendarDays,
   pricing: Tag,
@@ -21,16 +23,6 @@ const TYPE_LABELS: Record<HistoryEventType, string> = {
 // The API enum can grow ahead of these maps; an unknown type still renders.
 const FALLBACK_ICON = Circle
 
-const DATE_TIME_FORMAT = new Intl.DateTimeFormat("fr-FR", {
-  dateStyle: "medium",
-  timeStyle: "short",
-})
-
-function formatWhen(timestamp: string): string {
-  const parsed = new Date(timestamp)
-  return Number.isNaN(parsed.getTime()) ? timestamp : DATE_TIME_FORMAT.format(parsed)
-}
-
 export default function HistoryTable({ events }: { events: Array<HistoryEvent> }) {
   return (
     <div className="relative overflow-x-auto">
@@ -49,7 +41,7 @@ export default function HistoryTable({ events }: { events: Array<HistoryEvent> }
             return (
               <tr key={event.id} className="border-outline-variant border-b last:border-0">
                 <td className="text-on-surface-variant px-5 py-3 font-mono whitespace-nowrap">
-                  {formatWhen(event.created_at)}
+                  {formatDayTime(event.created_at)}
                 </td>
                 <td className="px-5 py-3">
                   <span className="bg-surface-container-high text-on-surface-variant text-admin-meta inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-semibold capitalize">

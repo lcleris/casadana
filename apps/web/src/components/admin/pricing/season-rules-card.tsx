@@ -8,10 +8,11 @@ import { EmptyState } from "@/components/admin/ui/empty-state"
 import { Button } from "@/components/ui/button"
 import { toast } from "@/components/ui/toast"
 import { orpc } from "@/lib/orpc"
+import { cn } from "@/lib/utils"
 
 import { defaultBasePriceCents } from "./defaults"
 import type { Property } from "./defaults"
-import { RuleRow } from "./rule-row"
+import { RULE_COLUMNS, RuleRow } from "./rule-row"
 
 // Same default as the base-rate card, so a villa nobody has configured yet
 // still starts its first rule on a real price instead of €0.
@@ -44,6 +45,18 @@ function SeasonRulesContent({
   }
   return (
     <div className="flex flex-col gap-3 p-5">
+      <div
+        aria-hidden
+        className={cn(
+          "text-on-surface-variant text-admin-caps hidden gap-3 font-semibold uppercase sm:grid",
+          RULE_COLUMNS,
+        )}
+      >
+        <span>Nom</span>
+        <span>Début</span>
+        <span>Fin</span>
+        <span>Prix / nuit (€)</span>
+      </div>
       {rules.map((rule) => (
         <RuleRow
           key={rule.id}
