@@ -127,11 +127,11 @@ export function RuleRow({ rule, onSave, onDelete }: RuleRowProps) {
     })
   }
 
-  // Dropping the queued patch first: PATCHing a row we are about to delete
-  // only earns a 404 and a misleading error toast.
+  // Deleting only opens a confirmation, and the owner may still back out. Send
+  // the queued edit now so it is neither lost on "Annuler" nor racing the
+  // DELETE and earning a 404 once the owner confirms.
   const handleDelete = () => {
-    cancelTimer()
-    pending.current = {}
+    flush()
     onDelete()
   }
 
