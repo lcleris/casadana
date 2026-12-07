@@ -7,7 +7,7 @@ import { AdminField, FieldActions, FieldGrid } from "@/components/admin/ui/admin
 import { EmptyState } from "@/components/admin/ui/empty-state"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { useToast } from "@/components/ui/toast"
+import { toast } from "@/components/ui/toast"
 import { orpc } from "@/lib/orpc"
 
 import { DEFAULT_MIN_NIGHTS, defaultBasePriceCents } from "./defaults"
@@ -69,9 +69,8 @@ function BasePricingFields({
   return (
     <FieldGrid>
       {FIELDS.map(({ key, label, min }) => (
-        <AdminField key={key} label={label} htmlFor={key}>
+        <AdminField key={key} label={label}>
           <Input
-            id={key}
             type="number"
             min={min}
             value={form[key]}
@@ -106,7 +105,6 @@ interface BasePricingCardProps {
 
 export default function BasePricingCard({ property }: BasePricingCardProps) {
   const queryClient = useQueryClient()
-  const { toast } = useToast()
   const { data: settings, isPending } = useQuery(
     orpc.pricing.getSettings.queryOptions({ input: { slug: property } }),
   )

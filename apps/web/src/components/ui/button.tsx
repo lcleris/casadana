@@ -4,6 +4,11 @@ import type * as React from "react"
 
 import { cn } from "@/lib/utils"
 
+// The public site's focus: it follows the text colour, so one rule reads on
+// paper and on the dark photo viewer.
+const PUBLIC_FOCUS =
+  "focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-current"
+
 const buttonClasses = cva(
   "group/button focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 inline-flex shrink-0 items-center justify-center rounded-lg border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:ring-3 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:ring-3 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
@@ -25,6 +30,10 @@ const buttonClasses = cva(
           "rounded-none bg-primary font-mono font-normal text-button text-on-primary uppercase hover:bg-primary-container disabled:opacity-60",
         "editorial-outline":
           "rounded-none border-outline-variant font-mono font-normal text-button text-primary uppercase hover:bg-surface-container-low",
+        round: `${PUBLIC_FOCUS} rounded-full border-outline-variant text-primary hover:bg-surface-container-low focus-visible:border-outline-variant`,
+        "round-inverse": `${PUBLIC_FOCUS} rounded-full border-outline-variant/40 text-inverse-on-surface backdrop-blur-sm hover:border-outline-variant hover:bg-inverse-on-surface/10 focus-visible:border-outline-variant/40`,
+        pill: `${PUBLIC_FOCUS} rounded-full border-outline font-mono font-normal text-label text-primary uppercase hover:border-primary hover:bg-primary hover:text-on-primary focus-visible:border-outline`,
+        "pill-inverse": `${PUBLIC_FOCUS} rounded-full border-outline-variant/30 font-mono font-normal text-label text-inverse-on-surface uppercase hover:border-outline-variant/60 hover:bg-inverse-on-surface/10 focus-visible:border-outline-variant/30 aria-pressed:border-inverse-on-surface aria-pressed:bg-inverse-on-surface aria-pressed:text-primary`,
       },
       size: {
         default:
@@ -39,6 +48,11 @@ const buttonClasses = cva(
           "size-7 rounded-[min(var(--radius-md),12px)] in-data-[slot=button-group]:rounded-lg",
         "icon-lg": "size-9",
         editorial: "h-auto gap-3 px-7 py-4.5 [&_svg:not([class*='size-'])]:size-3.5",
+        // The circle stays 28px; the pseudo-element brings the tap target to 44px.
+        "round-sm":
+          "relative size-7 after:absolute after:-inset-2 [&_svg:not([class*='size-'])]:size-3.5",
+        "round-lg": "size-11 [&_svg:not([class*='size-'])]:size-4.5",
+        pill: "h-auto gap-3 px-4.5 py-2.5 [&_svg:not([class*='size-'])]:size-3",
       },
     },
     defaultVariants: {

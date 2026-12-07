@@ -5,7 +5,7 @@ import { useState } from "react"
 
 import { ConfirmDialog } from "@/components/admin/ui/confirm-dialog"
 import { Button } from "@/components/ui/button"
-import { useToast } from "@/components/ui/toast"
+import { toast } from "@/components/ui/toast"
 import { orpc } from "@/lib/orpc"
 
 function formatCreatedAt(createdAt: string | undefined): string {
@@ -53,7 +53,6 @@ function UserRow({ user, isSelf, onDelete }: UserRowProps) {
 
 export default function AdminUsersTable() {
   const queryClient = useQueryClient()
-  const { toast } = useToast()
   const { data: me } = useQuery(orpc.admin.me.queryOptions())
   const { data } = useQuery(orpc.admin.listUsers.queryOptions())
   const users = data?.users ?? []

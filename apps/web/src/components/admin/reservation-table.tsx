@@ -10,7 +10,7 @@ import { useState } from "react"
 import { BOOKING_SOURCE_LABELS, BOOKING_STATUS_LABELS } from "@/components/admin/booking-status"
 import { ConfirmDialog } from "@/components/admin/ui/confirm-dialog"
 import { Button } from "@/components/ui/button"
-import { useToast } from "@/components/ui/toast"
+import { toast } from "@/components/ui/toast"
 import { orpc } from "@/lib/orpc"
 
 // Half-open interval overlap, matching the backend's own conflict check
@@ -53,7 +53,6 @@ interface ReservationTableProps {
 
 export default function ReservationTable({ bookings, property }: ReservationTableProps) {
   const queryClient = useQueryClient()
-  const { toast } = useToast()
   const [pendingDelete, setPendingDelete] = useState<string | null>(null)
   // Invalidate at the endpoint prefix (not the exact page/limit key) so this
   // also refreshes the stat row's separate limit:1 queries, not just this page.

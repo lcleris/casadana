@@ -2,6 +2,7 @@ import { ChevronLeft, ChevronRight, X } from "lucide-react"
 import { useRef } from "react"
 import { preload } from "react-dom"
 
+import { Button } from "@/components/ui/button"
 import { Dialog, DialogBackdrop, DialogPopup, DialogTitle } from "@/components/ui/dialog"
 import { m } from "@/paraglide/messages"
 
@@ -41,9 +42,6 @@ function preloadNeighbours(photos: Array<ViewerPhoto>, index: number | null) {
     }
   }
 }
-
-const CONTROL_CLASS =
-  "border-outline-variant/40 text-inverse-on-surface hover:border-outline-variant hover:bg-inverse-on-surface/10 inline-flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full border backdrop-blur-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
 
 /**
  * Full-screen single-photo overlay: `object-contain` so nothing is cropped,
@@ -124,14 +122,15 @@ export default function VillaPhotoViewer({
               ? `${String(currentIndex + 1).padStart(2, "0")} / ${String(total).padStart(2, "0")}`
               : m.gallery_title()}
           </span>
-          <button
+          <Button
+            variant="round-inverse"
+            size="round-lg"
             type="button"
             onClick={onClose}
             aria-label={m.gallery_close()}
-            className={CONTROL_CLASS}
           >
-            <X size={18} />
-          </button>
+            <X />
+          </Button>
         </header>
 
         {/* Clicking the empty area around the photo closes the viewer. */}
@@ -155,26 +154,30 @@ export default function VillaPhotoViewer({
 
           {hasSiblings && (
             <>
-              <button
+              <Button
+                variant="round-inverse"
+                size="round-lg"
                 type="button"
                 onClick={() => {
                   go(-1)
                 }}
                 aria-label={m.villa_photo_viewer_previous()}
-                className={`${CONTROL_CLASS} bg-inverse-surface/50 absolute top-1/2 left-3 -translate-y-1/2 md:left-6`}
+                className="bg-inverse-surface/50 absolute inset-y-0 left-3 my-auto md:left-6"
               >
-                <ChevronLeft size={20} />
-              </button>
-              <button
+                <ChevronLeft className="size-5" />
+              </Button>
+              <Button
+                variant="round-inverse"
+                size="round-lg"
                 type="button"
                 onClick={() => {
                   go(1)
                 }}
                 aria-label={m.villa_photo_viewer_next()}
-                className={`${CONTROL_CLASS} bg-inverse-surface/50 absolute top-1/2 right-3 -translate-y-1/2 md:right-6`}
+                className="bg-inverse-surface/50 absolute inset-y-0 right-3 my-auto md:right-6"
               >
-                <ChevronRight size={20} />
-              </button>
+                <ChevronRight className="size-5" />
+              </Button>
             </>
           )}
         </div>

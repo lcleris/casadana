@@ -120,11 +120,20 @@ components:
     padding: "18px 28px"
   button-editorial-outline-hover:
     backgroundColor: "{colors.surface-container-low}"
-  button-nav-reserve:
-    textColor: "{colors.on-primary}"
-    backgroundColor: "{colors.primary}"
+  button-pill:
+    textColor: "{colors.primary}"
+    typography: "{typography.label}"
     rounded: "{rounded.full}"
-    padding: "10px 16px"
+    padding: "10px 18px"
+  button-pill-hover:
+    backgroundColor: "{colors.primary}"
+    textColor: "{colors.on-primary}"
+  button-round:
+    textColor: "{colors.primary}"
+    rounded: "{rounded.full}"
+    size: "28px"
+  button-round-hover:
+    backgroundColor: "{colors.surface-container-low}"
   button-admin-default:
     backgroundColor: "{colors.primary}"
     textColor: "{colors.on-primary}"
@@ -323,7 +332,7 @@ Two shape languages share the palette:
 
 ### Buttons
 
-Every button is `Button` from `components/ui/button.tsx`, or `buttonVariants(...)` on a `Link`, `<a>`, `DialogTrigger` or `DialogClose`. A raw `<button>` fails `bun run test` (`src/conventions.test.ts`, "buttons") outside the exception table in that file. No variant fits? Add a line to `GAPS.md`.
+Every button is `Button` from `components/ui/button.tsx`, or `buttonVariants(...)` on a `Link`, `<a>`, `DialogTrigger` or `DialogClose`. A raw `<button>` fails `bun run test` (`src/conventions.test.ts`, "controls") outside the exception table in that file. No variant fits? Add a line to `GAPS.md`.
 
 | Kind | Code | Look |
 | --- | --- | --- |
@@ -332,12 +341,16 @@ Every button is `Button` from `components/ui/button.tsx`, or `buttonVariants(...
 | Editorial on Sand | `variant="editorial"` plus `className="bg-secondary-fixed text-on-secondary-container hover:bg-background"` | The sister-villa block only |
 | Admin default | `variant="default"` | 8px radius, 32px (`default`), 28px (`sm`), 24px (`xs`), 36px (`lg`), 14px Inter medium |
 | Admin outline | `variant="outline"` | Hairline on paper, hover Paper; dialog Cancel buttons |
+| Round icon (public) | `variant="round" size="round-sm"` | 28px paper circle, hairline border, navy 14px icon, hover Paper Low, 44px tap area. Calendar arrows, guest steppers |
+| Round icon on dark | `variant="round-inverse" size="round-lg"` | 44px circle on the photo viewer and lightbox, translucent border, light tint on hover |
+| Pill (public) | `variant="pill" size="pill"` | Full radius, `text-label` mono uppercase, 10px x 18px, hairline border, hover Harbour Navy fill. Nav Reserve, gallery "all photos" |
+| Pill on dark | `variant="pill-inverse" size="pill"` | Lightbox category chips. `aria-pressed` gives the solid light fill of the selected chip |
 | Admin delete icon | `variant="ghost-destructive" size="icon-sm"` | Driftwood icon, Brick container on hover |
 | Other variants | `secondary`, `ghost`, `destructive`, `link` | shadcn defaults on the palette |
 
-All variants share a 3px navy/50 focus ring, a 1px press nudge (`active:translate-y-px`) and 50% disabled opacity (60% for editorial).
+Admin and editorial variants share a 3px navy/50 focus ring. The round and pill variants, and every public hit area such as a photo tile, use a 2px outline in the current text colour at a 2px offset (`focus-visible:outline-current`), which reads on paper and on the dark viewer. All variants share a 1px press nudge (`active:translate-y-px`) and 50% disabled opacity (60% for editorial).
 
-Not variants yet (see `GAPS.md`): the nav "Reserve" pill (mono `text-label`, `border-current` over the hero, solid navy once scrolled), the 28px round paper icon button (calendar arrows, guest steppers; the FAQ plus fills navy and turns 45 degrees when open), the 44px controls on the dark photo viewer, and the lightbox category chips.
+The FAQ plus is a `<summary>` marker, not a button. It keeps its own 28px circle that fills navy and turns 45 degrees when open.
 
 ### Chips and Badges
 - **Category chip:** pill, Sand background, Burnt Sand text, mono 11px uppercase 0.22em, 6px x 14px.
@@ -351,9 +364,13 @@ Not variants yet (see `GAPS.md`): the nav "Reserve" pill (mono `text-label`, `bo
 - **Booking panel:** square, hairline, editorial shadow, 24px (32px from `md`) padding, sticky.
 
 ### Inputs / Fields
+
+Every form control comes from `components/ui`: `Field` with `FieldLabel` and `FieldError`, `Input`, `Textarea`, `Select`, `Switch` and `StarRating`, all ui-sdk underneath. A `Field` links its label to the control inside it, so no `htmlFor`/`id` pairs; pass `invalid` to show `FieldError`. Raw `<input>`, `<label>`, `<select>`, `<textarea>` and `role="switch"` fail the same "controls" test as raw buttons.
+
 - **Admin input (shadcn):** 32px, 8px radius, hairline border, transparent fill, 14px from `md`; focus switches the border to navy with a 3px navy/50 ring; invalid shows a Brick border and ring; disabled at 50%.
 - **Booking fields:** a stacked list of white rows separated by hairlines, each with a 10px mono uppercase label above a borderless 15px navy input (`rounded-none`, no ring, no shadow); placeholders in Driftwood at 50%. Errors appear in a Brick banner below the stack.
-- **Toggle (admin):** 38px x 22px pill, navy when on, Hairline when off, 18px white knob sliding 16px.
+- **Switch (admin):** `Switch`, 38px x 22px pill, navy when on, Hairline when off, 18px white knob sliding 16px.
+- **Star rating:** `StarRating`, one radio per star laid over a ★ glyph; filled stars Ochre on the public form, Ink Text in admin. Name it with the enclosing `FieldLabel`.
 
 ### Navigation
 - **Public navbar:** fixed and blurred (`backdrop-blur-md`). Over the hero: 18% paper wash, white text. After 50px of scroll: 95% Warm Paper, navy text, navy shadow, vertical padding 20px to 16px; all over 300ms. Links are mono 11px uppercase 0.22em at 90% opacity with a 1px underline that scales in from the left on hover (300ms). Brand is italic Fraunces 22px over a 9px mono subline.
@@ -363,7 +380,7 @@ Not variants yet (see `GAPS.md`): the nav "Reserve" pill (mono `text-label`, `bo
 ### Overlays
 - **Dialog:** ui-sdk dialog in the top layer, centered, max 480px, 12px radius, Warm Paper, 24px padding, editorial shadow, over a 40% Inverse Ink backdrop; content and backdrop fade over 150ms.
 - **Select:** ui-sdk popup in the top layer, on Warm Paper with a 10% ink ring, 8px radius and `shadow-md`; fades and scales from 95% over 100ms.
-- **Toast:** bottom-right, Inverse Ink pill-ish box (8px radius), 14px text, editorial shadow; shows for 1.8s.
+- **Toast:** call `toast(message)` from `components/ui/toast`, with `<Toaster />` rendered once per layout. Bottom-right, Inverse Ink box (8px radius), 14px text, editorial shadow; shows for 1.8s and a new toast replaces the current one.
 
 ### Marquee Ribbon (signature)
 A navy band of italic light Fraunces phrases (20px, 26px from `md`) separated by Sand "✦" glyphs, scrolling left continuously over 60s.

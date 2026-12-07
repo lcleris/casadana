@@ -72,24 +72,18 @@ function AdminLoginPage() {
         <h1 className="text-on-surface mb-6 text-xl font-bold">Accès administrateur</h1>
 
         <Field className="mb-3">
-          <FieldLabel htmlFor="email">E-mail</FieldLabel>
-          <Input
-            id="email"
-            type="email"
-            autoComplete="username"
-            {...register("email", { required: true })}
-          />
+          <FieldLabel>E-mail</FieldLabel>
+          <Input type="email" autoComplete="username" {...register("email", { required: true })} />
         </Field>
-        <Field className="mb-1">
-          <FieldLabel htmlFor="password">Mot de passe</FieldLabel>
+        <Field invalid={Boolean(errors.password?.message)} className="mb-1">
+          <FieldLabel>Mot de passe</FieldLabel>
           <Input
-            id="password"
             type="password"
             autoComplete="current-password"
             {...register("password", { required: true })}
           />
+          <FieldError className="mb-2 min-h-4">{errors.password?.message}</FieldError>
         </Field>
-        <FieldError errors={[errors.password]} className="mb-3 min-h-4" />
 
         <Button type="submit" disabled={isPending} className="w-full justify-center">
           {isPending ? "Connexion…" : "Accéder au tableau de bord"}

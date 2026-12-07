@@ -42,7 +42,7 @@ const OFF_SCALE_TEXT: Exceptions = {
   "apps/web/src/components/sections/villa-hero.tsx":
     "Licence number and font-sans price suffix are undecided (GAPS.md: price suffix)",
   "apps/web/src/components/sections/villa/villa-gallery-bento.tsx":
-    "32px placeholder glyph for a missing photo is decorative, not text",
+    "Photo tiles are full-bleed image hit areas, not a button style",
   "apps/web/src/components/sections/villa/villa-local-area.tsx":
     "Stat value sizes are undecided (GAPS.md: stat values)",
   "apps/web/src/components/sections/villa/villa-review-form.tsx":
@@ -51,25 +51,15 @@ const OFF_SCALE_TEXT: Exceptions = {
     "Score numeral, star glyphs and price suffix are undecided (GAPS.md)",
 }
 
-const RAW_BUTTON: Exceptions = {
-  "apps/web/src/components/admin/reviews/add-review-dialog.tsx":
-    "Star picker; ui-sdk Rating is the replacement (GAPS.md: rating input)",
-  "apps/web/src/components/sections/villa/villa-review-form.tsx":
-    "Star picker; ui-sdk Rating is the replacement (GAPS.md: rating input)",
-  "apps/web/src/components/admin/ui/toggle.tsx":
-    "Hand-rolled role=switch; ui-sdk Switch is the replacement (GAPS.md)",
+const RAW_CONTROL: Exceptions = {
   "apps/web/src/components/sections/villa/villa-booking-calendar.tsx":
-    "Day cells are grid hit areas; round month arrows have no Button variant (GAPS.md)",
-  "apps/web/src/components/sections/villa/villa-booking-fields.tsx":
-    "Round 28px guest steppers have no Button variant yet (GAPS.md: round icon)",
+    "Day cells are grid hit areas carrying price and range fills, not a button style",
   "apps/web/src/components/sections/villa/villa-booking.tsx":
     "Date trigger is a full-width field row, not a button style",
   "apps/web/src/components/sections/villa/villa-gallery-bento.tsx":
-    "Photo tiles are image hit areas; pill CTA has no Button variant (GAPS.md: pills)",
+    "Photo tiles are full-bleed image hit areas, not a button style",
   "apps/web/src/components/sections/villa/villa-lightbox.tsx":
-    "Photo tiles and category chips; chips have no Button variant (GAPS.md: pills)",
-  "apps/web/src/components/sections/villa/villa-photo-viewer.tsx":
-    "44px controls on the dark viewer have no Button variant (GAPS.md: round icon)",
+    "Photo tiles are full-bleed image hit areas, not a button style",
 }
 
 function offendersOf(pattern: RegExp, exceptions: Exceptions, files: Array<string>) {
@@ -87,7 +77,8 @@ function staleExceptions(pattern: RegExp, exceptions: Exceptions) {
 }
 
 const OFF_SCALE = /text-\[\d+(?:\.\d+)?px\]|tracking-\[0?\.\d+em\]/u
-const RAW_BUTTON_TAG = /<button\b/u
+// Form controls and switches come from components/ui (ui-sdk wrappers).
+const RAW_CONTROL_TAG = /<(?:button|input|label|select|textarea)\b|role="switch"/u
 
 describe("typography", () => {
   test("sizes and caps tracking come from the --text-* roles", () => {
@@ -99,21 +90,21 @@ describe("typography", () => {
   })
 })
 
-describe("buttons", () => {
+describe("controls", () => {
   const consumers = webSources.filter((file) => !file.includes("/components/ui/"))
 
-  test("go through Button or buttonVariants, not a raw <button>", () => {
-    expect(offendersOf(RAW_BUTTON_TAG, RAW_BUTTON, consumers)).toEqual([])
+  test("go through the components/ui wrappers, not raw <button>, <input>, <label>, <select>, <textarea> or role=switch", () => {
+    expect(offendersOf(RAW_CONTROL_TAG, RAW_CONTROL, consumers)).toEqual([])
   })
 
-  test("every raw <button> exception is still needed", () => {
-    expect(staleExceptions(RAW_BUTTON_TAG, RAW_BUTTON)).toEqual([])
+  test("every raw control exception is still needed", () => {
+    expect(staleExceptions(RAW_CONTROL_TAG, RAW_CONTROL)).toEqual([])
   })
 })
 
 describe("design-system exceptions", () => {
   test("give a reason", () => {
-    const short = Object.entries({ ...OFF_SCALE_TEXT, ...RAW_BUTTON })
+    const short = Object.entries({ ...OFF_SCALE_TEXT, ...RAW_CONTROL })
       .filter(([, reason]) => reason.length < 20)
       .map(([file]) => file)
     expect(short).toEqual([])

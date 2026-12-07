@@ -49,7 +49,7 @@ function PropertyImage({
       <Link
         to="/villa/$villaId"
         params={{ villaId }}
-        className="editorial-shadow group block aspect-[16/10] overflow-hidden"
+        className="editorial-shadow group block aspect-[16/10] overflow-hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
       >
         <img
           src={imageUrl}

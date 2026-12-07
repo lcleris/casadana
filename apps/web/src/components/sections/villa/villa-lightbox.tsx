@@ -1,6 +1,7 @@
 import { X } from "lucide-react"
 import { useState } from "react"
 
+import { Button } from "@/components/ui/button"
 import { Dialog, DialogBackdrop, DialogPopup, DialogTitle } from "@/components/ui/dialog"
 import type { GalleryCategory } from "@/constants/gallery-categories.const"
 import { getCategoryLabel } from "@/constants/gallery-categories.const"
@@ -108,31 +109,29 @@ export default function VillaLightbox({
           </DialogTitle>
           <div className="flex flex-wrap gap-2">
             {categories.map((c) => (
-              <button
+              <Button
                 key={c}
+                variant="pill-inverse"
+                size="pill"
                 type="button"
+                aria-pressed={c === category}
                 onClick={() => {
                   onCategory(c)
                 }}
-                className={cn(
-                  "rounded-full border px-3.5 py-2 font-mono text-label uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current",
-                  c === category
-                    ? "text-primary border-inverse-on-surface bg-inverse-on-surface"
-                    : "border-outline-variant/30 text-inverse-on-surface hover:border-outline-variant/60",
-                )}
               >
                 {getCategoryLabel(c)}
-              </button>
+              </Button>
             ))}
           </div>
-          <button
+          <Button
+            variant="round-inverse"
+            size="round-lg"
             type="button"
             onClick={onClose}
             aria-label={m.villa_lightbox_close()}
-            className="border-outline-variant/40 text-inverse-on-surface hover:bg-inverse-on-surface/10 hover:border-outline-variant inline-flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
           >
-            <X size={18} />
-          </button>
+            <X />
+          </Button>
         </div>
 
         <LightboxGrid key={category} tiles={tiles} />
