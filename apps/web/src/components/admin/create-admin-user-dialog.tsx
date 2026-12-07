@@ -12,7 +12,7 @@ import {
 } from "@/components/ui/dialog"
 import { Field, FieldError, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
-import { useToast } from "@/components/ui/toast"
+import { toast } from "@/components/ui/toast"
 import { apiErrorCode, orpc } from "@/lib/orpc"
 
 interface CreateAdminUserFormValues {
@@ -23,7 +23,6 @@ interface CreateAdminUserFormValues {
 export default function CreateAdminUserDialog() {
   const [open, setOpen] = useState(false)
   const queryClient = useQueryClient()
-  const { toast } = useToast()
   const {
     register,
     handleSubmit,
@@ -70,15 +69,14 @@ export default function CreateAdminUserDialog() {
           }}
           className="flex flex-col gap-3"
         >
-          <Field>
-            <FieldLabel htmlFor="newAdminEmail">E-mail</FieldLabel>
-            <Input id="newAdminEmail" type="email" {...register("email", { required: true })} />
-            <FieldError errors={[errors.email]} />
+          <Field invalid={Boolean(errors.email?.message)}>
+            <FieldLabel>E-mail</FieldLabel>
+            <Input type="email" {...register("email", { required: true })} />
+            <FieldError>{errors.email?.message}</FieldError>
           </Field>
-          <Field>
-            <FieldLabel htmlFor="newAdminPassword">Mot de passe</FieldLabel>
+          <Field invalid={Boolean(errors.password?.message)}>
+            <FieldLabel>Mot de passe</FieldLabel>
             <Input
-              id="newAdminPassword"
               type="password"
               {...register("password", {
                 required: true,
@@ -88,7 +86,7 @@ export default function CreateAdminUserDialog() {
                 },
               })}
             />
-            <FieldError errors={[errors.password]} />
+            <FieldError>{errors.password?.message}</FieldError>
           </Field>
           <div className="mt-2 flex justify-end gap-2.5">
             <DialogClose className={buttonVariants({ variant: "outline" })}>Annuler</DialogClose>

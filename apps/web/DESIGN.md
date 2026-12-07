@@ -323,7 +323,7 @@ Two shape languages share the palette:
 
 ### Buttons
 
-Every button is `Button` from `components/ui/button.tsx`, or `buttonVariants(...)` on a `Link`, `<a>`, `DialogTrigger` or `DialogClose`. A raw `<button>` fails `bun run test` (`src/conventions.test.ts`, "buttons") outside the exception table in that file. No variant fits? Add a line to `GAPS.md`.
+Every button is `Button` from `components/ui/button.tsx`, or `buttonVariants(...)` on a `Link`, `<a>`, `DialogTrigger` or `DialogClose`. A raw `<button>` fails `bun run test` (`src/conventions.test.ts`, "controls") outside the exception table in that file. No variant fits? Add a line to `GAPS.md`.
 
 | Kind | Code | Look |
 | --- | --- | --- |
@@ -351,9 +351,13 @@ Not variants yet (see `GAPS.md`): the nav "Reserve" pill (mono `text-label`, `bo
 - **Booking panel:** square, hairline, editorial shadow, 24px (32px from `md`) padding, sticky.
 
 ### Inputs / Fields
+
+Every form control comes from `components/ui`: `Field` with `FieldLabel` and `FieldError`, `Input`, `Textarea`, `Select`, `Switch` and `StarRating`, all ui-sdk underneath. A `Field` links its label to the control inside it, so no `htmlFor`/`id` pairs; pass `invalid` to show `FieldError`. Raw `<input>`, `<label>`, `<select>`, `<textarea>` and `role="switch"` fail the same "controls" test as raw buttons.
+
 - **Admin input (shadcn):** 32px, 8px radius, hairline border, transparent fill, 14px from `md`; focus switches the border to navy with a 3px navy/50 ring; invalid shows a Brick border and ring; disabled at 50%.
 - **Booking fields:** a stacked list of white rows separated by hairlines, each with a 10px mono uppercase label above a borderless 15px navy input (`rounded-none`, no ring, no shadow); placeholders in Driftwood at 50%. Errors appear in a Brick banner below the stack.
-- **Toggle (admin):** 38px x 22px pill, navy when on, Hairline when off, 18px white knob sliding 16px.
+- **Switch (admin):** `Switch`, 38px x 22px pill, navy when on, Hairline when off, 18px white knob sliding 16px.
+- **Star rating:** `StarRating`, one radio per star laid over a ★ glyph; filled stars Ochre on the public form, Ink Text in admin. Name it with the enclosing `FieldLabel`.
 
 ### Navigation
 - **Public navbar:** fixed and blurred (`backdrop-blur-md`). Over the hero: 18% paper wash, white text. After 50px of scroll: 95% Warm Paper, navy text, navy shadow, vertical padding 20px to 16px; all over 300ms. Links are mono 11px uppercase 0.22em at 90% opacity with a 1px underline that scales in from the left on hover (300ms). Brand is italic Fraunces 22px over a 9px mono subline.
@@ -363,7 +367,7 @@ Not variants yet (see `GAPS.md`): the nav "Reserve" pill (mono `text-label`, `bo
 ### Overlays
 - **Dialog:** ui-sdk dialog in the top layer, centered, max 480px, 12px radius, Warm Paper, 24px padding, editorial shadow, over a 40% Inverse Ink backdrop; content and backdrop fade over 150ms.
 - **Select:** ui-sdk popup in the top layer, on Warm Paper with a 10% ink ring, 8px radius and `shadow-md`; fades and scales from 95% over 100ms.
-- **Toast:** bottom-right, Inverse Ink pill-ish box (8px radius), 14px text, editorial shadow; shows for 1.8s.
+- **Toast:** call `toast(message)` from `components/ui/toast`, with `<Toaster />` rendered once per layout. Bottom-right, Inverse Ink box (8px radius), 14px text, editorial shadow; shows for 1.8s and a new toast replaces the current one.
 
 ### Marquee Ribbon (signature)
 A navy band of italic light Fraunces phrases (20px, 26px from `md`) separated by Sand "✦" glyphs, scrolling left continuously over 60s.

@@ -6,10 +6,19 @@ import { useState } from "react"
 import { REVIEW_STATUS_LABELS, REVIEW_STATUSES } from "@/components/admin/reviews/review-status"
 import { ConfirmDialog } from "@/components/admin/ui/confirm-dialog"
 import { EmptyState } from "@/components/admin/ui/empty-state"
-import { Toggle } from "@/components/admin/ui/toggle"
 import { Button } from "@/components/ui/button"
-import { useToast } from "@/components/ui/toast"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
+import { Switch } from "@/components/ui/switch"
+import { toast } from "@/components/ui/toast"
 import { orpc } from "@/lib/orpc"
+
+const STATUS_ITEMS = REVIEW_STATUSES.map((s) => ({ value: s, label: REVIEW_STATUS_LABELS[s] }))
 
 function Stars({ rating }: { rating: number }) {
   const filled = Math.max(0, Math.min(5, Math.round(rating)))
@@ -28,7 +37,6 @@ interface ReviewTableProps {
 
 export default function ReviewTable({ reviews, property }: ReviewTableProps) {
   const queryClient = useQueryClient()
-  const { toast } = useToast()
   const [pendingDelete, setPendingDelete] = useState<Review | null>(null)
 
   // Invalidate at the admin endpoint prefix (the list is fetched unpaginated,
@@ -137,32 +145,39 @@ export default function ReviewTable({ reviews, property }: ReviewTableProps) {
                 <p className="line-clamp-3">{r.body}</p>
               </td>
               <td className="px-5 py-3 align-top">
-                <Toggle
+                <Switch
                   checked={r.featured}
-                  onChange={(next) => {
+                  onCheckedChange={(next) => {
                     handleFeatured(r, next)
                   }}
-                  label={`Mettre en avant l'avis de ${r.author_name}`}
+                  aria-label={`Mettre en avant l'avis de ${r.author_name}`}
                 />
               </td>
               <td className="px-5 py-3 align-top">
-                <select
+                <Select
+                  items={STATUS_ITEMS}
                   value={r.status}
-                  aria-label={`Statut de l'avis de ${r.author_name}`}
-                  onChange={(e) => {
-                    const status = REVIEW_STATUSES.find((s) => s === e.target.value)
+                  onValueChange={(value) => {
+                    const status = REVIEW_STATUSES.find((s) => s === value)
                     if (status !== undefined) {
                       handleStatus(r, status)
                     }
                   }}
-                  className="border-outline-variant text-on-surface text-admin-meta h-8 rounded-lg border bg-transparent px-2.5"
                 >
-                  {REVIEW_STATUSES.map((s) => (
-                    <option key={s} value={s}>
-                      {REVIEW_STATUS_LABELS[s]}
-                    </option>
-                  ))}
-                </select>
+                  <SelectTrigger
+                    aria-label={`Statut de l'avis de ${r.author_name}`}
+                    className="border-outline-variant text-on-surface text-admin-meta"
+                  >
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {STATUS_ITEMS.map((item) => (
+                      <SelectItem key={item.value} value={item.value}>
+                        {item.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </td>
               <td className="px-5 py-3 align-top">
                 <Button

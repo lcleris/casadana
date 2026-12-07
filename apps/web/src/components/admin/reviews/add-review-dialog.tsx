@@ -14,12 +14,10 @@ import {
 } from "@/components/ui/dialog"
 import { Field, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import { StarRating } from "@/components/ui/rating"
 import { Textarea } from "@/components/ui/textarea"
-import { useToast } from "@/components/ui/toast"
+import { toast } from "@/components/ui/toast"
 import { orpc } from "@/lib/orpc"
-import { cn } from "@/lib/utils"
-
-const RATINGS = [1, 2, 3, 4, 5] as const
 
 const CATEGORY_FIELDS = [
   { key: "cleanliness", label: "Propreté" },
@@ -70,7 +68,6 @@ interface AddReviewDialogProps {
 export default function AddReviewDialog({ property }: AddReviewDialogProps) {
   const [open, setOpen] = useState(false)
   const queryClient = useQueryClient()
-  const { toast } = useToast()
   const { register, handleSubmit, reset, control, setValue } = useForm<AddReviewFormValues>({
     defaultValues: DEFAULT_VALUES,
   })
@@ -133,52 +130,35 @@ export default function AddReviewDialog({ property }: AddReviewDialogProps) {
           className="flex flex-col gap-3"
         >
           <Field>
-            <FieldLabel htmlFor="reviewAuthorName">Nom du voyageur</FieldLabel>
-            <Input id="reviewAuthorName" {...register("authorName")} />
+            <FieldLabel>Nom du voyageur</FieldLabel>
+            <Input {...register("authorName")} />
           </Field>
           <Field>
-            <FieldLabel htmlFor="reviewMeta">Ligne de contexte</FieldLabel>
-            <Input
-              id="reviewMeta"
-              placeholder="Paris, France · Séjour en juin 2026"
-              {...register("meta")}
-            />
+            <FieldLabel>Ligne de contexte</FieldLabel>
+            <Input placeholder="Paris, France · Séjour en juin 2026" {...register("meta")} />
           </Field>
           <Field>
             <FieldLabel>Note</FieldLabel>
-            <div className="flex items-center gap-0.5">
-              {RATINGS.map((n) => (
-                <button
-                  key={n}
-                  type="button"
-                  aria-label={n === 1 ? "Noter 1 étoile" : `Noter ${n} étoiles`}
-                  aria-pressed={n === rating}
-                  onClick={() => {
-                    setValue("rating", n)
-                  }}
-                  className={cn(
-                    "rounded-md px-1 py-0.5 text-lg leading-none",
-                    n <= rating ? "text-on-surface" : "text-on-surface-variant/50",
-                  )}
-                >
-                  ★
-                </button>
-              ))}
-            </div>
+            <StarRating
+              value={rating}
+              starClassName="rounded-md px-1 py-0.5 text-lg text-on-surface-variant/50 data-filled:text-on-surface data-highlighted:text-on-surface/60"
+              getValueLabel={(n) => (n === 1 ? "Noter 1 étoile" : `Noter ${n} étoiles`)}
+              onValueChange={(next) => {
+                if (next !== null) {
+                  setValue("rating", next)
+                }
+              }}
+            />
           </Field>
           <Field>
             <FieldLabel>Notes par catégorie (facultatif)</FieldLabel>
             <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
               {CATEGORY_FIELDS.map(({ key, label }) => (
-                <div key={key} className="flex flex-col gap-1">
-                  <label
-                    htmlFor={`reviewCategory-${key}`}
-                    className="text-on-surface-variant text-admin-meta font-semibold"
-                  >
+                <Field key={key} className="gap-1">
+                  <FieldLabel className="text-on-surface-variant text-admin-meta font-semibold">
                     {label}
-                  </label>
+                  </FieldLabel>
                   <Input
-                    id={`reviewCategory-${key}`}
                     type="number"
                     min={1}
                     max={5}
@@ -186,17 +166,17 @@ export default function AddReviewDialog({ property }: AddReviewDialogProps) {
                     placeholder="1-5"
                     {...register(`categories.${key}`)}
                   />
-                </div>
+                </Field>
               ))}
             </div>
           </Field>
           <Field>
-            <FieldLabel htmlFor="reviewBody">Commentaire</FieldLabel>
-            <Textarea id="reviewBody" rows={4} {...register("body")} />
+            <FieldLabel>Commentaire</FieldLabel>
+            <Textarea rows={4} {...register("body")} />
           </Field>
           <Field>
-            <FieldLabel htmlFor="reviewSource">Source</FieldLabel>
-            <Input id="reviewSource" placeholder="via Airbnb · Couple" {...register("source")} />
+            <FieldLabel>Source</FieldLabel>
+            <Input placeholder="via Airbnb · Couple" {...register("source")} />
           </Field>
           <div className="mt-2 flex justify-end gap-2.5">
             <DialogClose className={buttonVariants({ variant: "outline" })}>Annuler</DialogClose>

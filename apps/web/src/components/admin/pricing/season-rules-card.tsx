@@ -6,7 +6,7 @@ import { Plus } from "lucide-react"
 import { AdminCard } from "@/components/admin/ui/admin-card"
 import { EmptyState } from "@/components/admin/ui/empty-state"
 import { Button } from "@/components/ui/button"
-import { useToast } from "@/components/ui/toast"
+import { toast } from "@/components/ui/toast"
 import { orpc } from "@/lib/orpc"
 
 import { defaultBasePriceCents } from "./defaults"
@@ -66,7 +66,6 @@ interface SeasonRulesCardProps {
 
 export default function SeasonRulesCard({ property }: SeasonRulesCardProps) {
   const queryClient = useQueryClient()
-  const { toast } = useToast()
   const { data, isPending } = useQuery(
     orpc.pricing.listSeasonRules.queryOptions({ input: { slug: property } }),
   )

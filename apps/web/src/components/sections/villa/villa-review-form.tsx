@@ -5,9 +5,11 @@ import { useState } from "react"
 import { useForm, useWatch } from "react-hook-form"
 
 import { Button } from "@/components/ui/button"
+import { Field, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import { StarRating } from "@/components/ui/rating"
 import { Textarea } from "@/components/ui/textarea"
-import { useToast } from "@/components/ui/toast"
+import { toast } from "@/components/ui/toast"
 import { apiErrorMessage, orpc } from "@/lib/orpc"
 import { cn } from "@/lib/utils"
 import { m } from "@/paraglide/messages"
@@ -21,8 +23,6 @@ interface VillaReviewFormProps {
    */
   barLabels: Array<string>
 }
-
-const STARS = [1, 2, 3, 4, 5] as const
 
 const CATEGORY_KEYS = [
   "cleanliness",
@@ -68,47 +68,13 @@ const ERROR_OVERRIDES = {
   VALIDATION: m.villa_reviews_form_error_invalid,
 }
 
-interface StarPickerProps {
-  value: number
-  /** Builds each star's label, so the overall row and a category row can word it differently. */
-  describeStar: (count: number) => string
-  size: "sm" | "lg"
-  onChange: (next: number) => void
-}
-
-function StarPicker({ value, describeStar, size, onChange }: StarPickerProps) {
-  const glyphSize = size === "lg" ? "text-[26px]" : "text-body"
-  return (
-    <div className="flex items-center gap-0.5">
-      {STARS.map((n) => (
-        <button
-          key={n}
-          type="button"
-          aria-label={describeStar(n)}
-          aria-pressed={n === value}
-          onClick={() => {
-            onChange(n)
-          }}
-          className={cn(
-            "leading-none transition-colors",
-            glyphSize,
-            n <= value ? "text-secondary" : "text-outline-variant hover:text-secondary/60",
-          )}
-        >
-          ★
-        </button>
-      ))}
-    </div>
-  )
-}
-
-const fieldLabelClassName = "text-on-surface-variant block font-mono text-label-sm uppercase"
+const fieldLabelClassName =
+  "text-on-surface-variant block w-full font-mono text-label-sm font-normal uppercase"
 
 const inputClassName =
   "text-primary placeholder:text-on-surface-variant/50 mt-1 h-auto w-full rounded-none border-0 bg-transparent px-0 py-0 text-body shadow-none focus-visible:border-0 focus-visible:ring-0"
 
 export default function VillaReviewForm({ villaSlug, barLabels }: VillaReviewFormProps) {
-  const { toast } = useToast()
   const [submitted, setSubmitted] = useState(false)
   const [topLevelError, setTopLevelError] = useState<string | null>(null)
 
@@ -137,17 +103,6 @@ export default function VillaReviewForm({ villaSlug, barLabels }: VillaReviewFor
       },
     }),
   )
-
-  const handleRating = (next: number) => {
-    setValue("rating", next, { shouldDirty: true })
-  }
-
-  const handleCategory = (key: CategoryKey, next: number) => {
-    // Clicking the score already set clears it: a visitor who tapped a
-    // category by accident needs a way back to "not rated".
-    const value = categories[key] === next ? 0 : next
-    setValue(`categories.${key}`, value, { shouldDirty: true })
-  }
 
   const onSubmit = (values: ReviewFormValues) => {
     setTopLevelError(null)
@@ -194,21 +149,28 @@ export default function VillaReviewForm({ villaSlug, barLabels }: VillaReviewFor
         noValidate
         className="mt-7"
       >
-        <div className="border-outline-variant border-b pb-5">
-          <span className={fieldLabelClassName}>{m.villa_reviews_form_rating_label()}</span>
-          <div className="mt-2">
-            <StarPicker
-              value={rating}
-              size="lg"
-              describeStar={(count) => m.villa_reviews_form_aria_rate_overall({ count })}
-              onChange={handleRating}
-            />
-          </div>
-        </div>
+        <Field className="border-outline-variant gap-0 border-b pb-5">
+          <FieldLabel className={fieldLabelClassName}>
+            {m.villa_reviews_form_rating_label()}
+          </FieldLabel>
+          <StarRating
+            value={rating}
+            starClassName="text-[26px]"
+            className="mt-2"
+            getValueLabel={(count) => m.villa_reviews_form_aria_rate_overall({ count })}
+            onValueChange={(next) => {
+              if (next !== null) {
+                setValue("rating", next, { shouldDirty: true })
+              }
+            }}
+          />
+        </Field>
 
         <div className="border-outline-variant grid border-b">
-          <label className="block py-4">
-            <span className={fieldLabelClassName}>{m.villa_reviews_form_name_label()}</span>
+          <Field className="gap-0 py-4">
+            <FieldLabel className={fieldLabelClassName}>
+              {m.villa_reviews_form_name_label()}
+            </FieldLabel>
             <Input
               type="text"
               autoComplete="name"
@@ -217,12 +179,14 @@ export default function VillaReviewForm({ villaSlug, barLabels }: VillaReviewFor
               className={inputClassName}
               {...register("authorName", { required: true, validate: (v) => v.trim().length > 0 })}
             />
-          </label>
+          </Field>
         </div>
 
         <div className="border-outline-variant grid border-b">
-          <label className="block py-4">
-            <span className={fieldLabelClassName}>{m.villa_reviews_form_body_label()}</span>
+          <Field className="gap-0 py-4">
+            <FieldLabel className={fieldLabelClassName}>
+              {m.villa_reviews_form_body_label()}
+            </FieldLabel>
             <Textarea
               rows={4}
               maxLength={2000}
@@ -231,7 +195,7 @@ export default function VillaReviewForm({ villaSlug, barLabels }: VillaReviewFor
               className="text-primary placeholder:text-on-surface-variant/50 text-body mt-1 min-h-[84px] w-full resize-none rounded-none border-0 bg-transparent px-0 py-0 leading-relaxed shadow-none focus-visible:border-0 focus-visible:ring-0"
               {...register("body", { required: true, validate: (v) => v.trim().length > 0 })}
             />
-          </label>
+          </Field>
         </div>
 
         <fieldset className="border-outline-variant border-b py-5">
@@ -245,21 +209,22 @@ export default function VillaReviewForm({ villaSlug, barLabels }: VillaReviewFor
             {CATEGORY_KEYS.map((key, i) => {
               const label = barLabels[i] ?? key
               return (
-                <div key={key} className="flex items-center justify-between gap-4">
-                  <span className="text-on-surface-variant text-label font-mono uppercase">
+                <Field key={key} className="flex-row items-center justify-between gap-4">
+                  <FieldLabel className="text-on-surface-variant text-label font-mono font-normal uppercase">
                     {label}
-                  </span>
-                  <StarPicker
-                    value={categories[key]}
-                    size="sm"
-                    describeStar={(count) =>
+                  </FieldLabel>
+                  <StarRating
+                    value={categories[key] || null}
+                    deselectable
+                    starClassName="text-body"
+                    getValueLabel={(count) =>
                       m.villa_reviews_form_aria_rate({ category: label, count })
                     }
-                    onChange={(next) => {
-                      handleCategory(key, next)
+                    onValueChange={(next) => {
+                      setValue(`categories.${key}`, next ?? 0, { shouldDirty: true })
                     }}
                   />
-                </div>
+                </Field>
               )
             })}
           </div>

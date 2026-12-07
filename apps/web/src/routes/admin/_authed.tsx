@@ -1,7 +1,7 @@
 import { Outlet, createFileRoute, redirect } from "@tanstack/react-router"
 
 import AdminSidebar from "@/components/admin/admin-sidebar"
-import { ToastProvider } from "@/components/ui/toast"
+import { Toaster } from "@/components/ui/toast"
 import { orpc } from "@/lib/orpc"
 
 export const Route = createFileRoute("/admin/_authed")({
@@ -17,13 +17,12 @@ export const Route = createFileRoute("/admin/_authed")({
 
 function AuthedAdminLayout() {
   return (
-    <ToastProvider>
-      <div className="grid min-h-screen grid-cols-[236px_1fr]">
-        <AdminSidebar />
-        <main className="min-w-0 px-10 py-8">
-          <Outlet />
-        </main>
-      </div>
-    </ToastProvider>
+    <div className="grid min-h-screen grid-cols-[236px_1fr]">
+      <AdminSidebar />
+      <main className="min-w-0 px-10 py-8">
+        <Outlet />
+      </main>
+      <Toaster />
+    </div>
   )
 }
