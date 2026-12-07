@@ -1,3 +1,10 @@
+import {
+  Accordion,
+  AccordionHeader,
+  AccordionItem,
+  AccordionPanel,
+  AccordionTrigger,
+} from "@ui-sdk/react/accordion"
 import { ArrowRight, Plus } from "lucide-react"
 
 import { buttonVariants } from "@/components/ui/button"
@@ -34,25 +41,35 @@ export default function VillaFaq({ data }: VillaFaqProps) {
         </div>
 
         <div>
-          {data.entries.map((entry, i) => (
-            <details
-              key={entry.question}
-              className="border-outline-variant group border-t py-5 last:border-b"
-              open={i === 0}
-            >
-              <summary className="flex cursor-pointer list-none items-baseline justify-between gap-6">
-                <span className="font-display text-primary text-title-sm md:text-title font-normal italic">
-                  {entry.question}
-                </span>
-                <span className="border-outline-variant text-primary group-open:bg-primary group-open:text-on-primary group-open:border-primary inline-flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full border transition-[background-color,color,border-color,rotate] duration-300 group-open:rotate-45">
-                  <Plus size={14} />
-                </span>
-              </summary>
-              <p className="text-on-surface-variant text-body max-w-[60ch] pt-4 leading-relaxed">
-                {entry.answer}
-              </p>
-            </details>
-          ))}
+          <Accordion
+            multiple
+            hiddenUntilFound
+            defaultValue={data.entries.slice(0, 1).map((e) => e.question)}
+          >
+            {data.entries.map((entry) => (
+              <AccordionItem
+                key={entry.question}
+                value={entry.question}
+                className="border-outline-variant border-t py-5 last:border-b"
+              >
+                <AccordionHeader>
+                  <AccordionTrigger className="group flex w-full cursor-pointer items-baseline justify-between gap-6 text-start">
+                    <span className="font-display text-primary text-title-sm md:text-title font-normal italic">
+                      {entry.question}
+                    </span>
+                    <span className="border-outline-variant text-primary group-data-open:bg-primary group-data-open:text-on-primary group-data-open:border-primary inline-flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full border transition-[background-color,color,border-color,rotate] duration-300 group-data-open:rotate-45">
+                      <Plus size={14} aria-hidden="true" />
+                    </span>
+                  </AccordionTrigger>
+                </AccordionHeader>
+                <AccordionPanel>
+                  <p className="text-on-surface-variant text-body max-w-[60ch] pt-4 leading-relaxed">
+                    {entry.answer}
+                  </p>
+                </AccordionPanel>
+              </AccordionItem>
+            ))}
+          </Accordion>
         </div>
       </div>
     </section>
