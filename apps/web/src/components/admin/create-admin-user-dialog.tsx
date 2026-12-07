@@ -62,7 +62,9 @@ export default function CreateAdminUserDialog() {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger className={buttonVariants()}>Ajouter un administrateur</DialogTrigger>
+      <DialogTrigger className={buttonVariants({ className: "max-md:h-11" })}>
+        Ajouter un administrateur
+      </DialogTrigger>
       <DialogContent>
         <DialogTitle>Ajouter un administrateur</DialogTitle>
         <form

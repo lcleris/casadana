@@ -181,7 +181,7 @@ export function RuleRow({ rule, onSave, onDelete }: RuleRowProps) {
           aria-label="Supprimer la règle"
           variant="ghost-destructive"
           size="icon-sm"
-          className="justify-self-start"
+          className="justify-self-start max-md:size-11"
         >
           <Trash2 className="size-3.5" />
         </Button>

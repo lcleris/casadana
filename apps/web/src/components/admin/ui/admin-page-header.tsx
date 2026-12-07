@@ -13,7 +13,7 @@ export function AdminPageHeader({ title, description, actions }: AdminPageHeader
         <h2 className="text-on-surface text-admin-display font-bold">{title}</h2>
         <p className="text-on-surface-variant text-admin mt-1">{description}</p>
       </div>
-      {actions !== undefined && <div className="flex items-center gap-3">{actions}</div>}
+      {actions !== undefined && <div className="flex flex-wrap items-center gap-3">{actions}</div>}
     </div>
   )
 }

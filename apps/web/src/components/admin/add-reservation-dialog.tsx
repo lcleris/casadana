@@ -107,7 +107,9 @@ export default function AddReservationDialog({ property }: AddReservationDialogP
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger className={buttonVariants()}>Ajouter une réservation</DialogTrigger>
+      <DialogTrigger className={buttonVariants({ className: "max-md:h-11" })}>
+        Ajouter une réservation
+      </DialogTrigger>
       <DialogContent>
         <DialogTitle>Ajouter une réservation</DialogTitle>
         <form
