@@ -64,7 +64,6 @@ run = "docker compose -f .docker/docker-compose.yml down -v --rmi all"
 description = "Format with oxfmt web app"
 run = "bun --cwd apps/web fmt"
 
-
 [tasks.shad]
 description = "invoke Shadcn to install new components or update existing ones"
 usage = '''

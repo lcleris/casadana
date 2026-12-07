@@ -39,5 +39,15 @@ export default defineConfig({
       },
     ],
   },
+  overrides: [
+    {
+      // TanStack idiom: `Route` first, its `component` declared below.
+      // Function declarations are hoisted, so the early reference is safe.
+      files: ["apps/web/src/routes/**/*.tsx"],
+      rules: {
+        "no-use-before-define": ["error", { functions: false, variables: false }],
+      },
+    },
+  ],
   settings: jsPluginSettings,
 })

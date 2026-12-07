@@ -21,7 +21,7 @@ export interface BookingFormValues {
   description: string
 }
 
-export type NightState = "free" | "booked" | "pending"
+type NightState = "free" | "booked" | "pending"
 
 export interface NightSets {
   blocked: Set<string>
@@ -376,7 +376,7 @@ export function buildNightPrices(
   return new Map(priced.map((night) => [night.date, night.price_cents]))
 }
 
-export type DayCellState =
+type DayCellState =
   | { kind: "blank" }
   | { kind: "held"; booked: boolean; background: string | undefined }
   | {
