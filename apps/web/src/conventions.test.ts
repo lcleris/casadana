@@ -42,7 +42,7 @@ const OFF_SCALE_TEXT: Exceptions = {
   "apps/web/src/components/sections/villa-hero.tsx":
     "Licence number and font-sans price suffix are undecided (GAPS.md: price suffix)",
   "apps/web/src/components/sections/villa/villa-gallery-bento.tsx":
-    "32px placeholder glyph for a missing photo is decorative, not text",
+    "Photo tiles are full-bleed image hit areas, not a button style",
   "apps/web/src/components/sections/villa/villa-local-area.tsx":
     "Stat value sizes are undecided (GAPS.md: stat values)",
   "apps/web/src/components/sections/villa/villa-review-form.tsx":
@@ -53,17 +53,13 @@ const OFF_SCALE_TEXT: Exceptions = {
 
 const RAW_CONTROL: Exceptions = {
   "apps/web/src/components/sections/villa/villa-booking-calendar.tsx":
-    "Day cells are grid hit areas; round month arrows have no Button variant (GAPS.md)",
-  "apps/web/src/components/sections/villa/villa-booking-fields.tsx":
-    "Round 28px guest steppers have no Button variant yet (GAPS.md: round icon)",
+    "Day cells are grid hit areas carrying price and range fills, not a button style",
   "apps/web/src/components/sections/villa/villa-booking.tsx":
     "Date trigger is a full-width field row, not a button style",
   "apps/web/src/components/sections/villa/villa-gallery-bento.tsx":
-    "Photo tiles are image hit areas; pill CTA has no Button variant (GAPS.md: pills)",
+    "Photo tiles are full-bleed image hit areas, not a button style",
   "apps/web/src/components/sections/villa/villa-lightbox.tsx":
-    "Photo tiles and category chips; chips have no Button variant (GAPS.md: pills)",
-  "apps/web/src/components/sections/villa/villa-photo-viewer.tsx":
-    "44px controls on the dark viewer have no Button variant (GAPS.md: round icon)",
+    "Photo tiles are full-bleed image hit areas, not a button style",
 }
 
 function offendersOf(pattern: RegExp, exceptions: Exceptions, files: Array<string>) {

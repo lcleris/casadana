@@ -1,6 +1,7 @@
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import { useMemo } from "react"
 
+import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import { m } from "@/paraglide/messages"
 
@@ -21,27 +22,29 @@ interface MonthNavProps {
 function MonthNav({ viewMonth, onViewMonthChange }: MonthNavProps) {
   return (
     <div className="mb-3 flex items-center justify-between">
-      <button
+      <Button
+        variant="round"
+        size="round-sm"
         type="button"
         onClick={() => {
           onViewMonthChange(new Date(viewMonth.getFullYear(), viewMonth.getMonth() - 1, 1))
         }}
         aria-label={m.villa_booking_prev_month()}
-        className="border-outline-variant text-primary inline-flex h-7 w-7 items-center justify-center rounded-full border"
       >
-        <ChevronLeft size={14} />
-      </button>
+        <ChevronLeft />
+      </Button>
       <h4 className="font-display text-primary text-title-sm italic">{fmtMonth(viewMonth)}</h4>
-      <button
+      <Button
+        variant="round"
+        size="round-sm"
         type="button"
         onClick={() => {
           onViewMonthChange(new Date(viewMonth.getFullYear(), viewMonth.getMonth() + 1, 1))
         }}
         aria-label={m.villa_booking_next_month()}
-        className="border-outline-variant text-primary inline-flex h-7 w-7 items-center justify-center rounded-full border"
       >
-        <ChevronRight size={14} />
-      </button>
+        <ChevronRight />
+      </Button>
     </div>
   )
 }

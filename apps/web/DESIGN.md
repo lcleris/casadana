@@ -120,11 +120,20 @@ components:
     padding: "18px 28px"
   button-editorial-outline-hover:
     backgroundColor: "{colors.surface-container-low}"
-  button-nav-reserve:
-    textColor: "{colors.on-primary}"
-    backgroundColor: "{colors.primary}"
+  button-pill:
+    textColor: "{colors.primary}"
+    typography: "{typography.label}"
     rounded: "{rounded.full}"
-    padding: "10px 16px"
+    padding: "10px 18px"
+  button-pill-hover:
+    backgroundColor: "{colors.primary}"
+    textColor: "{colors.on-primary}"
+  button-round:
+    textColor: "{colors.primary}"
+    rounded: "{rounded.full}"
+    size: "28px"
+  button-round-hover:
+    backgroundColor: "{colors.surface-container-low}"
   button-admin-default:
     backgroundColor: "{colors.primary}"
     textColor: "{colors.on-primary}"
@@ -332,12 +341,16 @@ Every button is `Button` from `components/ui/button.tsx`, or `buttonVariants(...
 | Editorial on Sand | `variant="editorial"` plus `className="bg-secondary-fixed text-on-secondary-container hover:bg-background"` | The sister-villa block only |
 | Admin default | `variant="default"` | 8px radius, 32px (`default`), 28px (`sm`), 24px (`xs`), 36px (`lg`), 14px Inter medium |
 | Admin outline | `variant="outline"` | Hairline on paper, hover Paper; dialog Cancel buttons |
+| Round icon (public) | `variant="round" size="round-sm"` | 28px paper circle, hairline border, navy 14px icon, hover Paper Low, 44px tap area. Calendar arrows, guest steppers |
+| Round icon on dark | `variant="round-inverse" size="round-lg"` | 44px circle on the photo viewer and lightbox, translucent border, light tint on hover |
+| Pill (public) | `variant="pill" size="pill"` | Full radius, `text-label` mono uppercase, 10px x 18px, hairline border, hover Harbour Navy fill. Nav Reserve, gallery "all photos" |
+| Pill on dark | `variant="pill-inverse" size="pill"` | Lightbox category chips. `aria-pressed` gives the solid light fill of the selected chip |
 | Admin delete icon | `variant="ghost-destructive" size="icon-sm"` | Driftwood icon, Brick container on hover |
 | Other variants | `secondary`, `ghost`, `destructive`, `link` | shadcn defaults on the palette |
 
-All variants share a 3px navy/50 focus ring, a 1px press nudge (`active:translate-y-px`) and 50% disabled opacity (60% for editorial).
+Admin and editorial variants share a 3px navy/50 focus ring. The round and pill variants, and every public hit area such as a photo tile, use a 2px outline in the current text colour at a 2px offset (`focus-visible:outline-current`), which reads on paper and on the dark viewer. All variants share a 1px press nudge (`active:translate-y-px`) and 50% disabled opacity (60% for editorial).
 
-Not variants yet (see `GAPS.md`): the nav "Reserve" pill (mono `text-label`, `border-current` over the hero, solid navy once scrolled), the 28px round paper icon button (calendar arrows, guest steppers; the FAQ plus fills navy and turns 45 degrees when open), the 44px controls on the dark photo viewer, and the lightbox category chips.
+The FAQ plus is a `<summary>` marker, not a button. It keeps its own 28px circle that fills navy and turns 45 degrees when open.
 
 ### Chips and Badges
 - **Category chip:** pill, Sand background, Burnt Sand text, mono 11px uppercase 0.22em, 6px x 14px.

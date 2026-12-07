@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router"
 import { ArrowRight } from "lucide-react"
 import { useSyncExternalStore } from "react"
 
+import { buttonVariants } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import { m } from "@/paraglide/messages"
 
@@ -87,12 +88,15 @@ export default function Navbar() {
             to="/villa/$villaId"
             params={{ villaId: "casadana" }}
             className={cn(
-              "inline-flex items-center gap-2 rounded-full border px-4 py-2.5 font-mono text-label uppercase transition-all md:px-4.5",
-              isScrolled ? "bg-primary text-on-primary border-primary" : "border-current",
+              buttonVariants({ variant: "pill", size: "pill" }),
+              "gap-2",
+              isScrolled
+                ? "border-primary bg-primary text-on-primary"
+                : "border-current text-current",
             )}
           >
             {m.nav_reserve()}
-            <ArrowRight size={10} />
+            <ArrowRight className="size-2.5" />
           </Link>
         </div>
       </div>

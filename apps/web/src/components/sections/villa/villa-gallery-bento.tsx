@@ -1,6 +1,7 @@
 import { ArrowRight, ArrowUpRight } from "lucide-react"
 import { useMemo, useState } from "react"
 
+import { Button } from "@/components/ui/button"
 import type { GalleryCategory } from "@/constants/gallery-categories.const"
 import type { BentoTile, VillaData } from "@/constants/villas.const"
 import { cn } from "@/lib/utils"
@@ -152,7 +153,7 @@ export default function VillaGalleryBento({ data, onOpenAll }: VillaGalleryBento
                   openTile(tile)
                 }}
                 className={cn(
-                  "group focus-visible:outline-primary relative cursor-zoom-in overflow-hidden text-left focus-visible:outline-2 focus-visible:outline-offset-2",
+                  "group relative cursor-zoom-in overflow-hidden text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current",
                   spanClass,
                 )}
               >
@@ -164,14 +165,10 @@ export default function VillaGalleryBento({ data, onOpenAll }: VillaGalleryBento
         </div>
 
         <div className="mt-8 flex justify-end">
-          <button
-            type="button"
-            onClick={onOpenAll}
-            className="border-outline text-primary hover:bg-primary hover:text-on-primary hover:border-primary text-label inline-flex items-center gap-3 rounded-full border px-6 py-3.5 font-mono uppercase transition-colors"
-          >
+          <Button variant="pill" size="pill" type="button" onClick={onOpenAll}>
             {data.totalLabel}
-            <ArrowRight size={12} />
-          </button>
+            <ArrowRight />
+          </Button>
         </div>
       </div>
 
