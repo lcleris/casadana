@@ -30,3 +30,16 @@ export function formatDayTime(timestamp: string): string {
 export function formatStayPhrase(checkIn: string, checkOut: string): string {
   return `du ${formatStay(checkIn, checkOut).replace(/\s*–\s*/u, " au ")}`
 }
+
+const DAY_MS = 86_400_000
+
+/** Whole nights between two calendar days, or null when either is not a date. */
+export function nightCount(checkIn: string, checkOut: string): number | null {
+  const start = parse(checkIn)
+  const end = parse(checkOut)
+  return start && end ? Math.round((end.getTime() - start.getTime()) / DAY_MS) : null
+}
+
+export function formatNights(nights: number): string {
+  return `${nights} ${nights === 1 ? "nuit" : "nuits"}`
+}

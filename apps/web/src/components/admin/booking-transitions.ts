@@ -18,6 +18,8 @@ export interface Confirmation {
 
 interface Transition {
   label: string
+  /** The button's accessible name, which says whose booking it acts on. */
+  name: (booking: Stay) => string
   done: (booking: Stay) => string
   /**
    * Only for transitions the owners cannot take back. Approving is e-mailed
@@ -32,14 +34,17 @@ const stay = (b: Stay) => `Séjour ${formatStayPhrase(b.check_in, b.check_out)}.
 export const TRANSITIONS: Record<TransitionTarget, Transition> = {
   approved: {
     label: "Approuver",
+    name: (b) => `Approuver la demande de ${b.guest_name}`,
     done: (b) => `Demande de ${b.guest_name} approuvée`,
   },
   paid: {
     label: "Marquer payée",
+    name: (b) => `Marquer payée la réservation de ${b.guest_name}`,
     done: (b) => `Réservation de ${b.guest_name} marquée payée`,
   },
   rejected: {
     label: "Refuser",
+    name: (b) => `Refuser la demande de ${b.guest_name}`,
     done: (b) => `Demande de ${b.guest_name} refusée`,
     confirm: (b) => ({
       question: `Refuser la demande de ${b.guest_name} ?`,
@@ -49,6 +54,7 @@ export const TRANSITIONS: Record<TransitionTarget, Transition> = {
   },
   cancelled: {
     label: "Annuler le séjour",
+    name: (b) => `Annuler le séjour de ${b.guest_name}`,
     done: (b) => `Séjour de ${b.guest_name} annulé`,
     confirm: (b) => ({
       question: `Annuler le séjour de ${b.guest_name} ?`,

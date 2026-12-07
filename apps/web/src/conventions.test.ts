@@ -37,8 +37,6 @@ type Exceptions = Record<string, string>
 const OFF_SCALE_TEXT: Exceptions = {
   "apps/web/src/components/admin/history/history-table.tsx":
     "Mono timestamps in tables have no admin role yet (GAPS.md: admin numerals)",
-  "apps/web/src/components/admin/reservation-table.tsx":
-    "Mono amounts in tables have no admin role yet (GAPS.md: admin numerals)",
   "apps/web/src/components/sections/villa-hero.tsx":
     "Licence number and font-sans price suffix are undecided (GAPS.md: price suffix)",
   "apps/web/src/components/sections/villa/villa-gallery-bento.tsx":
