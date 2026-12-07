@@ -23,7 +23,7 @@ export function seasonDatesError(start: string, end: string): string | undefined
   return end >= start ? undefined : "La date de fin ne peut pas être avant la date de début."
 }
 
-/** A number field that can be blank, negative or text on a text-like input. */
+/** A blank field reads as 0, like the money fields do when saved. */
 export function amountError(value: string, min: number): string | undefined {
   const amount = Number(value)
   if (!Number.isFinite(amount)) {
