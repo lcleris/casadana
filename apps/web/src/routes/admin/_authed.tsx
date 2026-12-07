@@ -17,7 +17,7 @@ export const Route = createFileRoute("/admin/_authed")({
 
 function AuthedAdminLayout() {
   return (
-    <div className="grid min-h-screen grid-cols-[236px_1fr]">
+    <div data-agent-hidden className="grid min-h-screen grid-cols-[236px_1fr]">
       <AdminSidebar />
       <main className="min-w-0 px-10 py-8">
         <Outlet />

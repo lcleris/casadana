@@ -108,6 +108,14 @@ describe("oxlint", () => {
   })
 })
 
+describe("agents", () => {
+  test("the back-office stays out of reach of a visitor's browser agent", () => {
+    const layouts = [...new Bun.Glob("apps/web/src/routes/admin/*.tsx").scanSync({ cwd: root })]
+    expect(layouts.length).toBeGreaterThan(0)
+    expect(layouts.filter((file) => !read(file).includes("data-agent-hidden"))).toEqual([])
+  })
+})
+
 describe("agent docs", () => {
   test("only name paths that exist", () => {
     const pathLike = /`(?<path>(?:apps|packages|docs|scripts)\/[^\s*<>`]+|[A-Z]+\.md)`/gu

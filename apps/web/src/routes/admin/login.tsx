@@ -59,7 +59,10 @@ function AdminLoginPage() {
   }
 
   return (
-    <div className="bg-primary flex min-h-screen items-center justify-center px-4">
+    <div
+      data-agent-hidden
+      className="bg-primary flex min-h-screen items-center justify-center px-4"
+    >
       <form
         onSubmit={(event) => {
           void handleSubmit(onSubmit)(event)
