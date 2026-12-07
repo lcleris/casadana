@@ -4,8 +4,9 @@ import { useEffect, useEffectEvent, useRef, useState } from "react"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { NumberInput } from "@/components/ui/number-input"
 
-import { centsToEuroInput, euroInputToCents } from "./money"
+import { centsToEuros, eurosToCents } from "./money"
 
 // Retouching a rule usually means changing several fields in a row: rename it,
 // move both dates, set the price. Sending each one the moment it commits turned
@@ -23,7 +24,7 @@ interface RuleRowProps {
 // Once a save lands the refetched rule is the truth, so the input picks up the
 // new value, unless the user has edited it since the last sync: a background
 // refetch would otherwise wipe what they are typing.
-function useSyncedInput(serverValue: string) {
+function useSyncedInput<T>(serverValue: T) {
   const [value, setValue] = useState(serverValue)
   const [synced, setSynced] = useState(serverValue)
   if (serverValue !== synced) {
@@ -37,7 +38,7 @@ export function RuleRow({ rule, onSave, onDelete }: RuleRowProps) {
   const [label, setLabel] = useSyncedInput(rule.label)
   const [startDate, setStartDate] = useSyncedInput(rule.start_date)
   const [endDate, setEndDate] = useSyncedInput(rule.end_date)
-  const [price, setPrice] = useSyncedInput(centsToEuroInput(rule.price_cents))
+  const [price, setPrice] = useSyncedInput<number | null>(centsToEuros(rule.price_cents))
 
   const pending = useRef<PatchSeasonRuleRequest>({})
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -87,9 +88,9 @@ export function RuleRow({ rule, onSave, onDelete }: RuleRowProps) {
     }
   }
 
-  const commitPrice = () => {
-    const cents = euroInputToCents(price)
-    setPrice(centsToEuroInput(cents))
+  const commitPrice = (euros: number | null) => {
+    const cents = eurosToCents(euros)
+    setPrice(centsToEuros(cents))
     if (cents !== rule.price_cents) {
       queue({ price_cents: cents })
     }
@@ -143,15 +144,13 @@ export function RuleRow({ rule, onSave, onDelete }: RuleRowProps) {
           commitEndDate(e.target.value)
         }}
       />
-      <Input
-        type="number"
+      <NumberInput
         min={0}
+        step={0.01}
         aria-label="Prix par nuit en euros"
         value={price}
-        onChange={(e) => {
-          setPrice(e.target.value)
-        }}
-        onBlur={commitPrice}
+        onValueChange={setPrice}
+        onValueCommit={commitPrice}
       />
       <Button
         type="button"

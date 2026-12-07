@@ -2,7 +2,7 @@ import type { ReviewCategoryRatings } from "@casa-dana/contract/reviews"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { Plus } from "lucide-react"
 import { useState } from "react"
-import { useForm, useWatch } from "react-hook-form"
+import { Controller, useForm, useWatch } from "react-hook-form"
 
 import { Button, buttonVariants } from "@/components/ui/button"
 import {
@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/dialog"
 import { Field, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import { NumberInput } from "@/components/ui/number-input"
 import { StarRating } from "@/components/ui/rating"
 import { Textarea } from "@/components/ui/textarea"
 import { toast } from "@/components/ui/toast"
@@ -35,9 +36,9 @@ interface AddReviewFormValues {
   rating: number
   body: string
   source: string
-  // Held as strings so a blank input stays blank instead of collapsing to 0,
-  // which the API rejects — scores have to be 1-5 or absent.
-  categories: Record<CategoryKey, string>
+  // Null while blank, so an empty input stays absent instead of collapsing to
+  // 0, which the API rejects — scores have to be 1-5 or absent.
+  categories: Record<CategoryKey, number | null>
 }
 
 const DEFAULT_VALUES: AddReviewFormValues = {
@@ -46,15 +47,17 @@ const DEFAULT_VALUES: AddReviewFormValues = {
   rating: 5,
   body: "",
   source: "",
-  categories: { cleanliness: "", comfort: "", location: "", host: "", value: "" },
+  categories: { cleanliness: null, comfort: null, location: null, host: null, value: null },
 }
 
 /** Undefined when nothing was scored, so the key is left off the payload entirely. */
-function toCategoryRatings(values: Record<CategoryKey, string>): ReviewCategoryRatings | undefined {
+function toCategoryRatings(
+  values: Record<CategoryKey, number | null>,
+): ReviewCategoryRatings | undefined {
   const scored: ReviewCategoryRatings = {}
   for (const { key } of CATEGORY_FIELDS) {
-    const score = Number(values[key])
-    if (values[key].trim() !== "" && Number.isFinite(score)) {
+    const score = values[key]
+    if (score !== null) {
       scored[key] = score
     }
   }
@@ -158,13 +161,24 @@ export default function AddReviewDialog({ property }: AddReviewDialogProps) {
                   <FieldLabel className="text-on-surface-variant text-admin-meta font-semibold">
                     {label}
                   </FieldLabel>
-                  <Input
-                    type="number"
-                    min={1}
-                    max={5}
-                    step={1}
-                    placeholder="1-5"
-                    {...register(`categories.${key}`)}
+                  <Controller
+                    control={control}
+                    name={`categories.${key}`}
+                    render={({ field }) => (
+                      <NumberInput
+                        min={1}
+                        max={5}
+                        step={1}
+                        placeholder="1-5"
+                        value={field.value}
+                        onValueChange={(value) => {
+                          field.onChange(value)
+                        }}
+                        onBlur={() => {
+                          field.onBlur()
+                        }}
+                      />
+                    )}
                   />
                 </Field>
               ))}

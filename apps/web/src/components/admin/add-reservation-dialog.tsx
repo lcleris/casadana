@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/dialog"
 import { Field, FieldError, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import { NumberInput } from "@/components/ui/number-input"
 import {
   Select,
   SelectContent,
@@ -28,7 +29,7 @@ interface AddReservationFormValues {
   guestPhone: string
   checkIn: string
   checkOut: string
-  adults: number
+  adults: number | null
   source: "direct" | "airbnb" | "booking_com"
 }
 
@@ -89,7 +90,11 @@ export default function AddReservationDialog({ property }: AddReservationDialogP
     }),
   )
 
-  const onSubmit = (values: AddReservationFormValues) => {
+  const onSubmit = ({ adults, ...values }: AddReservationFormValues) => {
+    // The required rule keeps an empty count from getting here; this narrows it.
+    if (adults === null) {
+      return
+    }
     createBooking({
       villa_slug: property,
       guest_name: values.guestName,
@@ -97,7 +102,7 @@ export default function AddReservationDialog({ property }: AddReservationDialogP
       guest_phone: values.guestPhone,
       check_in: values.checkIn,
       check_out: values.checkOut,
-      adults: values.adults,
+      adults,
       children: 0,
       source: values.source,
     })
@@ -140,11 +145,23 @@ export default function AddReservationDialog({ property }: AddReservationDialogP
           <div className="grid grid-cols-2 gap-3">
             <Field>
               <FieldLabel>Voyageurs</FieldLabel>
-              <Input
-                type="number"
-                min={1}
-                max={10}
-                {...register("adults", { required: true, valueAsNumber: true })}
+              <Controller
+                control={control}
+                name="adults"
+                rules={{ required: true }}
+                render={({ field }) => (
+                  <NumberInput
+                    min={1}
+                    max={10}
+                    value={field.value}
+                    onValueChange={(value) => {
+                      field.onChange(value)
+                    }}
+                    onBlur={() => {
+                      field.onBlur()
+                    }}
+                  />
+                )}
               />
             </Field>
             <Field>
