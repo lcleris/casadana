@@ -1,14 +1,12 @@
 {
   "$schema": "./node_modules/oxfmt/configuration_schema.json",
   "ignorePatterns": [
-    ".agents/**",
-    ".claude/skills/**",
     "docs/**",
     "**/*.md",
     "apps/api/**",
     "apps/web/src/routeTree.gen.ts",
-    ".fallowrc.json",
-    "oxlint-suppressions.json"
+    "apps/web/project.inlang/.meta.json",
+    ".fallowrc.json"
   ],
   "semi": false,
   "tabWidth": 2,

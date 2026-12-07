@@ -27,9 +27,7 @@ function useSyncedInput(serverValue: string) {
   const [synced, setSynced] = useState(serverValue)
   if (serverValue !== synced) {
     setSynced(serverValue)
-    if (value === synced) {
-      setValue(serverValue)
-    }
+    setValue(value === synced ? serverValue : value)
   }
   return [value, setValue] as const
 }

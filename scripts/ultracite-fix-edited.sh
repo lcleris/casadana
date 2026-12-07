@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Claude Code PostToolUse hook: format and auto-fix the file an agent just wrote.
-# Runs from the repo root so oxlint picks up oxlint-suppressions.json. Findings
-# the fix cannot clear go to stderr with exit 2, which Claude reads and fixes.
+# Runs from the repo root so oxlint picks up its config. Findings the fix cannot
+# clear go to stderr with exit 2, which Claude reads and fixes.
 set -uo pipefail
 
 file=$(jq -r '.tool_input.file_path // empty')

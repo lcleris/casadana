@@ -11,22 +11,21 @@ export default defineConfig({
   extends: [core, react, tanstack, reactDoctor, tanstackJsPlugins],
   ignorePatterns: [
     ...(core.ignorePatterns ?? []),
-    ".agents/**",
-    ".claude/skills/**",
     "apps/api/**",
     "apps/web/src/routeTree.gen.ts",
     "apps/web/src/paraglide/**",
     // shadcn primitives, owned by its CLI (components.json -> aliases.ui).
     "apps/web/src/components/ui/**",
   ],
-  jsPlugins: reactDoctor.jsPlugins,
+  jsPlugins: [...reactDoctor.jsPlugins, "./apps/web/lint/casadana.ts"],
   options: {
     reportUnusedDisableDirectives: "error",
     typeAware: true,
   },
   rules: {
-    // CONTRIBUTING.md: `Array<T>`, never `T[]`.
     "typescript/array-type": ["error", { default: "generic" }],
+    "casadana/handler-arrows": "error",
+    "casadana/no-nested-if": "error",
     // The 10-11px uppercase mono labels are the editorial design, not body text.
     "react-doctor/no-tiny-text": "off",
     // House style: named functions and components are declarations.
