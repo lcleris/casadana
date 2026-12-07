@@ -66,7 +66,7 @@ function AdminLoginPage() {
         }}
         className="bg-surface shadow-editorial w-full max-w-sm rounded-xl p-10"
       >
-        <p className="text-on-surface-variant text-label mb-1.5 font-mono uppercase">
+        <p className="text-on-surface-variant text-admin-caps mb-1.5 font-semibold uppercase">
           Casa DaNa &amp; CasAy
         </p>
         <h1 className="text-on-surface text-admin-display mb-6 font-bold">Accès administrateur</h1>

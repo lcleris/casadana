@@ -289,9 +289,9 @@ Every size below is a `--text-*` role in `src/globals.css`, used as a class (`te
 | Admin title | `text-admin-title` | 14.5px, with `font-semibold` | Admin card titles |
 | Admin | `text-admin` | 13.5px | Admin body, table cells, form text |
 | Admin meta | `text-admin-meta` | 12.5px | Card subtitles, field labels (`font-semibold`), secondary lines |
-| Admin caps | `text-admin-caps` | 10.5px, 0.08em | Table headers and stat labels, with `font-semibold uppercase` |
+| Admin caps | `text-admin-caps` | 10.5px, 0.08em | Table headers and stat labels, the login eyebrow and the sidebar subline, with `font-semibold uppercase` |
 
-The primitives in `components/ui` and every admin file use these roles only. Tailwind's built-in sizes (`text-sm`, `text-2xl`…) fail the "typography" test in `conventions.test.ts`, except the 16px mobile size on inputs, which stops iOS zooming on focus.
+The primitives in `components/ui` and every admin file use these roles only. Tailwind's built-in sizes (`text-sm`, `text-2xl`…) fail the "typography" test in `conventions.test.ts`, except the 16px mobile size on inputs, which stops iOS zooming on focus. The admin also never uses the public roles (`text-label`, `text-small`…), which the same test checks.
 
 ### Named Rules
 **The Closed Scale Rule.** Text sizes and caps tracking come from the roles above. `text-[Npx]` and positive `tracking-[…em]` fail `bun run test` (`src/conventions.test.ts`, "typography") outside the exception table in that file. No role fits? Add a line to `GAPS.md`; do not add a literal.
@@ -382,6 +382,7 @@ Every form control comes from `components/ui`: `Field` with `FieldLabel` and `Fi
 ### Navigation
 - **Public navbar:** fixed and blurred (`backdrop-blur-md`). Over the hero: 18% paper wash, white text. After 50px of scroll: 95% Warm Paper, navy text, navy shadow, vertical padding 20px to 16px; all over 300ms. Links are mono 11px uppercase 0.22em at 90% opacity with a 1px underline that scales in from the left on hover (300ms). Brand is italic Fraunces 22px over a 9px mono subline.
 - **Admin sidebar:** 236px navy column; links are 13.5px/500 at 75% opacity with a 16px icon, 6px radius; hover fills Night Harbour; the active link inverts to white with navy text.
+- **Property switch:** ui-sdk segmented control, 32px like the default Button so it sits level with a page action: a 2px Paper Mid track, 28px items in `text-admin` medium, and a navy indicator that slides between them.
 - **Footer:** navy, 96px top padding, four columns from `lg` (1.6fr/1fr/1fr/1fr), mono column titles, `slate-300` links that turn Sand (`secondary-fixed`) on hover.
 
 ### Overlays
