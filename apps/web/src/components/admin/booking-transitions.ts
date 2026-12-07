@@ -19,7 +19,11 @@ export interface Confirmation {
 interface Transition {
   label: string
   done: (booking: Stay) => string
-  /** Only for transitions the guest is e-mailed about and the owners cannot take back. */
+  /**
+   * Only for transitions the owners cannot take back. Approving is e-mailed
+   * too but stays one click: it is the routine answer, and a mistake is fixed
+   * by cancelling.
+   */
   confirm?: (booking: Stay) => Confirmation
 }
 

@@ -53,10 +53,17 @@ export default function ReviewTable({ reviews, property }: ReviewTableProps) {
     })
   }
 
+  // Built from the mutation's variables rather than in a per-call onSuccess,
+  // which TanStack drops when another mutate starts on the same hook first.
   const { mutate: patchReview } = useMutation(
     orpc.reviews.patch.mutationOptions({
-      onSuccess: () => {
+      onSuccess: (_data, variables) => {
         invalidateReviews()
+        if (variables.featured === undefined) {
+          toast("Statut de l'avis mis à jour")
+        } else {
+          toast(variables.featured ? "Avis mis en avant" : "Avis retiré de la mise en avant")
+        }
       },
       onError: () => {
         toast("Impossible de mettre à jour l'avis")
@@ -76,28 +83,12 @@ export default function ReviewTable({ reviews, property }: ReviewTableProps) {
     }),
   )
 
-  // The per-call onSuccess runs on top of the hook's own, which does the
-  // invalidating — only the wording differs between the two patches.
   const handleFeatured = (r: Review, featured: boolean) => {
-    patchReview(
-      { id: r.id, featured },
-      {
-        onSuccess: () => {
-          toast(featured ? "Avis mis en avant" : "Avis retiré de la mise en avant")
-        },
-      },
-    )
+    patchReview({ id: r.id, featured })
   }
 
   const handleStatus = (r: Review, status: ReviewStatus) => {
-    patchReview(
-      { id: r.id, status },
-      {
-        onSuccess: () => {
-          toast("Statut de l'avis mis à jour")
-        },
-      },
-    )
+    patchReview({ id: r.id, status })
   }
 
   const handleDelete = (r: Review) => {

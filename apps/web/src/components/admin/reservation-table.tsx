@@ -1,5 +1,6 @@
 import type { BookingResponse, BookingStatus } from "@casa-dana/contract/bookings"
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { useMutation, useMutationState, useQuery, useQueryClient } from "@tanstack/react-query"
+import type { MutationKey } from "@tanstack/react-query"
 import { Trash2 } from "lucide-react"
 import { useState } from "react"
 
@@ -29,6 +30,18 @@ const STATUS_BADGE_CLASSES: Record<BookingStatus, string> = {
   paid: "bg-primary text-on-primary",
   rejected: "bg-error-container text-on-error-container",
   cancelled: "bg-surface-container-high text-on-surface-variant",
+}
+
+// A row is locked while its own request is in flight, so a double click cannot
+// send the same change twice.
+function usePendingIds(mutationKey: MutationKey): Array<string> {
+  return useMutationState({
+    filters: { mutationKey, status: "pending" },
+    select: ({ state: { variables } }) =>
+      typeof variables === "object" && variables !== null && "id" in variables
+        ? String(variables.id)
+        : "",
+  })
 }
 
 interface PendingAction {
@@ -79,9 +92,18 @@ export default function ReservationTable({ bookings, property }: ReservationTabl
         other.id !== b.id && datesOverlap(b.check_in, b.check_out, other.check_in, other.check_out),
     )
 
+  // The toasts name the guest, so they are built here from the mutation's
+  // variables rather than in a per-call onSuccess: TanStack drops that one when
+  // another mutate starts on the same hook before the first settles.
+  const guestOf = (id: string) => bookings.find((b) => b.id === id)
+
   const { mutate: patchStatus } = useMutation(
     orpc.bookings.patch.mutationOptions({
-      onSuccess: () => {
+      onSuccess: (_data, { id, status }) => {
+        const booking = guestOf(id)
+        if (booking !== undefined) {
+          toast(TRANSITIONS[status].done(booking))
+        }
         void queryClient.invalidateQueries({ queryKey: bookingsQueryKey })
       },
       onError: () => {
@@ -92,7 +114,11 @@ export default function ReservationTable({ bookings, property }: ReservationTabl
 
   const { mutate: deleteBooking } = useMutation(
     orpc.bookings.delete.mutationOptions({
-      onSuccess: () => {
+      onSuccess: (_data, { id }) => {
+        const booking = guestOf(id)
+        if (booking !== undefined) {
+          toast(`Réservation de ${booking.guest_name} supprimée`)
+        }
         void queryClient.invalidateQueries({ queryKey: bookingsQueryKey })
       },
       onError: () => {
@@ -101,26 +127,17 @@ export default function ReservationTable({ bookings, property }: ReservationTabl
     }),
   )
 
+  const busyIds = new Set([
+    ...usePendingIds(orpc.bookings.patch.mutationKey()),
+    ...usePendingIds(orpc.bookings.delete.mutationKey()),
+  ])
+
   const run = ({ booking, target }: PendingAction) => {
     if (target === "delete") {
-      deleteBooking(
-        { id: booking.id },
-        {
-          onSuccess: () => {
-            toast(`Réservation de ${booking.guest_name} supprimée`)
-          },
-        },
-      )
-      return
+      deleteBooking({ id: booking.id })
+    } else {
+      patchStatus({ id: booking.id, status: target })
     }
-    patchStatus(
-      { id: booking.id, status: target },
-      {
-        onSuccess: () => {
-          toast(TRANSITIONS[target].done(booking))
-        },
-      },
-    )
   }
 
   const request = (action: PendingAction) => {
@@ -193,7 +210,7 @@ export default function ReservationTable({ bookings, property }: ReservationTabl
                         type="button"
                         variant="outline"
                         size="xs"
-                        disabled={disabled}
+                        disabled={disabled || busyIds.has(b.id)}
                         title={
                           disabled
                             ? "Ces dates chevauchent une réservation déjà confirmée."
@@ -215,6 +232,7 @@ export default function ReservationTable({ bookings, property }: ReservationTabl
                   onClick={() => {
                     request({ booking: b, target: "delete" })
                   }}
+                  disabled={busyIds.has(b.id)}
                   aria-label={`Supprimer la réservation de ${b.guest_name}`}
                   variant="ghost-destructive"
                   size="icon-sm"

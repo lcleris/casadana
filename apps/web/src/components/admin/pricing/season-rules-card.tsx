@@ -112,7 +112,11 @@ export default function SeasonRulesCard({ property }: SeasonRulesCardProps) {
 
   const { mutate: deleteRule } = useMutation(
     orpc.pricing.deleteSeasonRule.mutationOptions({
-      onSuccess: () => {
+      onSuccess: (_data, { id }) => {
+        const rule = query.data?.rules.find((r) => r.id === id)
+        if (rule !== undefined) {
+          toast(`Règle « ${rule.label} » supprimée`)
+        }
         void queryClient.invalidateQueries({ queryKey: rulesQueryKey })
       },
       onError: () => {
@@ -166,15 +170,7 @@ export default function SeasonRulesCard({ property }: SeasonRulesCardProps) {
         confirmLabel="Supprimer la règle"
         onConfirm={() => {
           if (pendingDelete !== null) {
-            const { id, label } = pendingDelete
-            deleteRule(
-              { id },
-              {
-                onSuccess: () => {
-                  toast(`Règle « ${label} » supprimée`)
-                },
-              },
-            )
+            deleteRule({ id: pendingDelete.id })
           }
         }}
         onOpenChange={(open) => {
