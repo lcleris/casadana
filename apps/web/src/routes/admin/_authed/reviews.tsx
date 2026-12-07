@@ -6,20 +6,17 @@ import RatingBreakdownCard from "@/components/admin/reviews/rating-breakdown-car
 import ReviewTable from "@/components/admin/reviews/review-table"
 import { AdminCard } from "@/components/admin/ui/admin-card"
 import { Pager } from "@/components/admin/ui/pager"
+import { PROPERTY_LABELS, isProperty } from "@/components/admin/ui/property"
+import type { Property } from "@/components/admin/ui/property"
+import { PropertySwitch } from "@/components/admin/ui/property-switch"
 import { StatRow, StatTile } from "@/components/admin/ui/stat-tile"
 import { orpc } from "@/lib/orpc"
 
-const PROPERTIES = ["casadana", "casacasay"] as const
-type Property = (typeof PROPERTIES)[number]
 const PAGE_SIZE = 8
 
 interface ReviewsSearch {
   property: Property
   page: number
-}
-
-function isProperty(value: unknown): value is Property {
-  return typeof value === "string" && (PROPERTIES as ReadonlyArray<string>).includes(value)
 }
 
 function validateReviewsSearch(search: Record<string, unknown>): ReviewsSearch {
@@ -32,11 +29,6 @@ export const Route = createFileRoute("/admin/_authed/reviews")({
   validateSearch: validateReviewsSearch,
   component: ReviewsPage,
 })
-
-const PROPERTY_LABELS: Record<Property, string> = {
-  casadana: "Casa DaNa",
-  casacasay: "Casa CasAy",
-}
 
 // Deleting the last row of the last page would otherwise strand the URL on a
 // page that no longer exists. Waiting for the fetch is the point: until it
@@ -88,29 +80,12 @@ function ReviewsPage() {
       <div className="mb-7 flex flex-wrap items-baseline justify-between gap-4">
         <div>
           <h2 className="text-on-surface text-2xl font-bold">Avis</h2>
-          <p className="text-on-surface-variant mt-1 text-[13.5px]">
+          <p className="text-on-surface-variant text-admin mt-1">
             Témoignages des voyageurs et notes affichées pour {PROPERTY_LABELS[property]}.
           </p>
         </div>
         <div className="flex items-center gap-3">
-          <div className="bg-surface-container flex gap-1 rounded-lg p-1">
-            {PROPERTIES.map((p) => (
-              <button
-                key={p}
-                type="button"
-                onClick={() => {
-                  switchProperty(p)
-                }}
-                className={
-                  p === property
-                    ? "bg-primary text-on-primary rounded-md px-3 py-1.5 text-[13px] font-medium"
-                    : "text-on-surface-variant rounded-md px-3 py-1.5 text-[13px] font-medium"
-                }
-              >
-                {PROPERTY_LABELS[p]}
-              </button>
-            ))}
-          </div>
+          <PropertySwitch value={property} onChange={switchProperty} />
           <AddReviewDialog property={property} />
         </div>
       </div>

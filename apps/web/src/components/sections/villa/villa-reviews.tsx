@@ -31,7 +31,7 @@ interface Bar {
 
 function Stars({ count }: { count: number }) {
   return (
-    <span className="text-secondary text-[13px] tracking-[2px]">
+    <span className="text-secondary text-small tracking-[2px]">
       {"★".repeat(count)}
       {"☆".repeat(Math.max(0, 5 - count))}
     </span>
@@ -60,7 +60,7 @@ function ReviewsSummary({ meta, barLabels }: { meta: ReviewMeta; barLabels: Arra
     <aside className="md:sticky md:top-28">
       <div className="font-display text-primary text-[88px] leading-none font-light italic md:text-[120px]">
         {score.toFixed(2)}
-        <small className="text-on-surface-variant ml-1 font-sans text-[16px] not-italic md:text-[22px]">
+        <small className="text-on-surface-variant text-body ml-1 font-sans not-italic md:text-[22px]">
           /5
         </small>
       </div>
@@ -68,14 +68,14 @@ function ReviewsSummary({ meta, barLabels }: { meta: ReviewMeta; barLabels: Arra
         {"★".repeat(filledStars)}
         {"☆".repeat(5 - filledStars)}
       </div>
-      <div className="text-on-surface-variant mb-7 font-mono text-[11px] tracking-[0.18em] uppercase">
+      <div className="text-on-surface-variant text-label mb-7 font-mono uppercase">
         {m.villa_reviews_based_on({ count: meta.display_count })}
       </div>
       <div className="grid max-w-[320px] gap-3.5">
         {bars.map((b) => (
           <div
             key={b.label}
-            className="text-on-surface-variant grid items-center gap-3 font-mono text-[10.5px] tracking-[0.12em] uppercase"
+            className="text-on-surface-variant text-label grid items-center gap-3 font-mono uppercase"
             style={{ gridTemplateColumns: "100px 1fr 32px" }}
           >
             <span>{b.label}</span>
@@ -116,26 +116,26 @@ function ReviewCards({ reviews }: { reviews: Array<Review> }) {
         >
           <div className="flex flex-col items-start justify-between gap-3 md:flex-row md:items-center md:gap-4">
             <div className="flex items-center gap-4">
-              <div className="bg-secondary-fixed text-on-secondary-container font-display inline-flex h-11 w-11 items-center justify-center rounded-full text-[18px] font-medium italic">
+              <div className="bg-secondary-fixed text-on-secondary-container font-display text-title-sm inline-flex h-11 w-11 items-center justify-center rounded-full font-medium italic">
                 {rev.initial}
               </div>
               <div>
-                <div className="font-display text-primary text-[18px] italic">{rev.name}</div>
-                <div className="text-on-surface-variant mt-0.5 font-mono text-[10px] tracking-[0.15em] uppercase">
+                <div className="font-display text-primary text-title-sm italic">{rev.name}</div>
+                <div className="text-on-surface-variant text-label-sm mt-0.5 font-mono uppercase">
                   {rev.meta}
                 </div>
               </div>
             </div>
             <Stars count={rev.stars} />
           </div>
-          <p className="font-display text-on-surface relative text-[20px] leading-snug font-light italic md:text-[22px]">
+          <p className="font-display text-on-surface text-title-sm md:text-title relative leading-snug font-light italic">
             <span className="text-secondary -mt-1 mr-1.5 inline-block align-top text-5xl leading-none">
               “
             </span>
             {rev.quote}
           </p>
           {rev.source && (
-            <div className="text-on-surface-variant font-mono text-[10.5px] tracking-[0.18em] uppercase">
+            <div className="text-on-surface-variant text-label font-mono uppercase">
               {rev.source}
             </div>
           )}
@@ -186,7 +186,7 @@ export default function VillaReviews({ villaSlug, data }: VillaReviewsProps) {
       <div className="mx-auto max-w-[1440px] px-6 md:px-10">
         <div className="mb-12 grid items-end gap-6 md:mb-16 md:grid-cols-[auto_1fr] md:gap-10">
           <div>
-            <span className="text-secondary inline-flex items-center gap-3 font-mono text-[11px] tracking-[0.22em] uppercase before:block before:h-px before:w-6 before:bg-current">
+            <span className="text-secondary text-label inline-flex items-center gap-3 font-mono uppercase before:block before:h-px before:w-6 before:bg-current">
               {data.chapter}
             </span>
             <h2 className="font-display text-primary mt-4 text-[clamp(40px,5.4vw,72px)] leading-none font-light tracking-[-0.025em]">
@@ -194,7 +194,7 @@ export default function VillaReviews({ villaSlug, data }: VillaReviewsProps) {
               <em className="italic-display block">{data.titleItalic}</em>
             </h2>
           </div>
-          <p className="text-on-surface-variant max-w-[44ch] justify-self-start text-[15px] leading-relaxed md:justify-self-end md:text-right">
+          <p className="text-on-surface-variant text-body max-w-[44ch] justify-self-start leading-relaxed md:justify-self-end md:text-right">
             {description}
           </p>
         </div>

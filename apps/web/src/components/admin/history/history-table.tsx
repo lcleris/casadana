@@ -33,10 +33,10 @@ function formatWhen(timestamp: string): string {
 
 export default function HistoryTable({ events }: { events: Array<HistoryEvent> }) {
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full min-w-[720px] border-collapse text-[13px]">
+    <div className="relative overflow-x-auto">
+      <table className="text-admin w-full min-w-[720px] border-collapse">
         <thead>
-          <tr className="border-outline-variant bg-surface-container-low text-on-surface-variant border-b text-left text-[10.5px] font-semibold tracking-[0.08em] uppercase">
+          <tr className="border-outline-variant bg-surface-container-low text-on-surface-variant text-admin-caps border-b text-left font-semibold uppercase">
             <th className="px-5 py-2.5">Quand</th>
             <th className="px-5 py-2.5">Type</th>
             <th className="px-5 py-2.5">Événement</th>
@@ -52,7 +52,7 @@ export default function HistoryTable({ events }: { events: Array<HistoryEvent> }
                   {formatWhen(event.created_at)}
                 </td>
                 <td className="px-5 py-3">
-                  <span className="bg-surface-container-high text-on-surface-variant inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11.5px] font-semibold capitalize">
+                  <span className="bg-surface-container-high text-on-surface-variant text-admin-meta inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-semibold capitalize">
                     <Icon className="size-3.5 shrink-0" />
                     {TYPE_LABELS[event.type] ?? event.type}
                   </span>

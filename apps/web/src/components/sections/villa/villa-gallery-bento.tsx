@@ -39,7 +39,7 @@ function PlaceholderArt({ label }: { label: string }) {
         style={{ color: "oklch(35% 0.07 230)" }}
       >
         <span className="text-[32px] leading-none">{label}</span>
-        <span className="mt-2 font-mono text-[10px] tracking-[0.22em] uppercase not-italic opacity-70">
+        <span className="text-label-sm mt-2 font-mono uppercase not-italic opacity-70">
           {m.villa_gallery_photo_coming_soon()}
         </span>
       </div>
@@ -74,7 +74,7 @@ export default function VillaGalleryBento({ data, onOpenAll }: VillaGalleryBento
       <div className="mx-auto max-w-[1440px] px-6 md:px-10">
         <div className="mb-12 grid items-end gap-6 md:mb-16 md:grid-cols-[auto_1fr] md:gap-10">
           <div>
-            <span className="text-secondary inline-flex items-center gap-3 font-mono text-[11px] tracking-[0.22em] uppercase before:block before:h-px before:w-6 before:bg-current">
+            <span className="text-secondary text-label inline-flex items-center gap-3 font-mono uppercase before:block before:h-px before:w-6 before:bg-current">
               {data.chapter}
             </span>
             <h2 className="font-display text-primary mt-4 text-[clamp(40px,5.4vw,72px)] leading-none font-light tracking-[-0.025em]">
@@ -82,7 +82,7 @@ export default function VillaGalleryBento({ data, onOpenAll }: VillaGalleryBento
               {data.titleTail}
             </h2>
           </div>
-          <p className="text-on-surface-variant max-w-[44ch] justify-self-start text-[15px] leading-relaxed md:justify-self-end md:text-right">
+          <p className="text-on-surface-variant text-body max-w-[44ch] justify-self-start leading-relaxed md:justify-self-end md:text-right">
             {data.description}
           </p>
         </div>
@@ -114,10 +114,8 @@ export default function VillaGalleryBento({ data, onOpenAll }: VillaGalleryBento
               <div className="relative z-10 flex h-full flex-col justify-end p-5 text-white">
                 <div className="flex items-end justify-between gap-4">
                   <div>
-                    <div className="font-mono text-[10.5px] tracking-[0.22em] uppercase opacity-85">
-                      {tile.index}
-                    </div>
-                    <div className="font-display mt-1.5 text-[26px] leading-tight italic md:text-[28px]">
+                    <div className="text-label font-mono uppercase opacity-85">{tile.index}</div>
+                    <div className="font-display text-title-lg mt-1.5 leading-tight italic">
                       {tile.caption}
                     </div>
                   </div>
@@ -169,7 +167,7 @@ export default function VillaGalleryBento({ data, onOpenAll }: VillaGalleryBento
           <button
             type="button"
             onClick={onOpenAll}
-            className="border-outline text-primary hover:bg-primary hover:text-on-primary hover:border-primary inline-flex items-center gap-3 rounded-full border px-6 py-3.5 font-mono text-[11px] tracking-[0.22em] uppercase transition-colors"
+            className="border-outline text-primary hover:bg-primary hover:text-on-primary hover:border-primary text-label inline-flex items-center gap-3 rounded-full border px-6 py-3.5 font-mono uppercase transition-colors"
           >
             {data.totalLabel}
             <ArrowRight size={12} />

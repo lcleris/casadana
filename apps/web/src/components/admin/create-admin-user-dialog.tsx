@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { useForm } from "react-hook-form"
 
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import {
   Dialog,
   DialogClose,
@@ -61,7 +61,7 @@ export default function CreateAdminUserDialog() {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={<Button type="button" />}>Ajouter un administrateur</DialogTrigger>
+      <DialogTrigger className={buttonVariants()}>Ajouter un administrateur</DialogTrigger>
       <DialogContent>
         <DialogTitle>Ajouter un administrateur</DialogTitle>
         <form
@@ -91,7 +91,7 @@ export default function CreateAdminUserDialog() {
             <FieldError errors={[errors.password]} />
           </Field>
           <div className="mt-2 flex justify-end gap-2.5">
-            <DialogClose render={<Button type="button" variant="outline" />}>Annuler</DialogClose>
+            <DialogClose className={buttonVariants({ variant: "outline" })}>Annuler</DialogClose>
             <Button type="submit" disabled={isPending}>
               {isPending ? "Ajout…" : "Ajouter un administrateur"}
             </Button>

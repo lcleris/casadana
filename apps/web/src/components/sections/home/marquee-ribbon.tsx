@@ -19,7 +19,7 @@ export default function MarqueeRibbon() {
         {[...phrases, ...phrases].map((phrase, index) => (
           <span
             key={`${phrase}-${index}`}
-            className="font-display inline-flex items-center gap-16 text-xl font-light italic md:text-[26px]"
+            className="font-display md:text-title-lg inline-flex items-center gap-16 text-xl font-light italic"
           >
             {phrase}
             <span className="text-secondary-fixed text-sm opacity-75">✦</span>

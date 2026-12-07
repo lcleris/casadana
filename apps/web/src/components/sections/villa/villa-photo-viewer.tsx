@@ -2,13 +2,7 @@ import { ChevronLeft, ChevronRight, X } from "lucide-react"
 import { useRef } from "react"
 import { preload } from "react-dom"
 
-import {
-  Dialog,
-  DialogBackdrop,
-  DialogPopup,
-  DialogPortal,
-  DialogTitle,
-} from "@/components/ui/dialog"
+import { Dialog, DialogBackdrop, DialogPopup, DialogTitle } from "@/components/ui/dialog"
 import { m } from "@/paraglide/messages"
 
 const ARROW_STEP: Record<string, number | undefined> = { ArrowLeft: -1, ArrowRight: 1 }
@@ -116,87 +110,81 @@ export default function VillaPhotoViewer({
         }
       }}
     >
-      <DialogPortal>
-        <DialogBackdrop
-          forceRender
-          className="bg-inverse-surface/95 z-[200] opacity-100 backdrop-blur-md transition-opacity duration-300 data-[ending-style]:opacity-0 data-[starting-style]:opacity-0"
-        />
-        <DialogPopup
-          aria-modal="true"
-          className="text-inverse-on-surface fixed inset-0 z-[200] flex flex-col opacity-100 transition-opacity duration-300 outline-none data-[ending-style]:opacity-0 data-[starting-style]:opacity-0"
-          onKeyDown={handleKeyDown}
-          onTouchStart={handleTouchStart}
-          onTouchEnd={handleTouchEnd}
-        >
-          <header className="border-outline-variant/25 relative z-10 flex items-center justify-between gap-4 border-b px-5 py-4 md:px-10">
-            <DialogTitle className="sr-only">{current?.label}</DialogTitle>
-            <span className="text-inverse-on-surface/55 font-mono text-[10.5px] tracking-[0.22em] uppercase tabular-nums">
-              {hasSiblings
-                ? `${String(currentIndex + 1).padStart(2, "0")} / ${String(total).padStart(2, "0")}`
-                : m.gallery_title()}
-            </span>
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label={m.gallery_close()}
-              className={CONTROL_CLASS}
-            >
-              <X size={18} />
-            </button>
-          </header>
-
-          {/* Clicking the empty area around the photo closes the viewer. */}
-          <div
-            role="presentation"
-            className="relative flex flex-1 items-center justify-center overflow-hidden p-4 md:px-20 md:py-10"
-            onClick={(event) => {
-              if (event.target === event.currentTarget) {
-                onClose()
-              }
-            }}
+      <DialogBackdrop className="bg-inverse-surface/95 opacity-100 backdrop-blur-md transition-opacity duration-300 data-[ending-style]:opacity-0 data-[starting-style]:opacity-0" />
+      <DialogPopup
+        className="text-inverse-on-surface fixed inset-0 flex size-full max-h-none max-w-none flex-col bg-transparent opacity-100 transition-opacity duration-300 outline-none data-[ending-style]:opacity-0 data-[starting-style]:opacity-0"
+        onKeyDown={handleKeyDown}
+        onTouchStart={handleTouchStart}
+        onTouchEnd={handleTouchEnd}
+      >
+        <header className="border-outline-variant/25 relative z-10 flex items-center justify-between gap-4 border-b px-5 py-4 md:px-10">
+          <DialogTitle className="sr-only">{current?.label}</DialogTitle>
+          <span className="text-inverse-on-surface/55 text-label font-mono uppercase tabular-nums">
+            {hasSiblings
+              ? `${String(currentIndex + 1).padStart(2, "0")} / ${String(total).padStart(2, "0")}`
+              : m.gallery_title()}
+          </span>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label={m.gallery_close()}
+            className={CONTROL_CLASS}
           >
-            {current && (
-              <img
-                key={current.src}
-                src={current.src}
-                alt={current.label}
-                className="border-outline-variant/20 max-h-full max-w-full border object-contain"
-              />
-            )}
+            <X size={18} />
+          </button>
+        </header>
 
-            {hasSiblings && (
-              <>
-                <button
-                  type="button"
-                  onClick={() => {
-                    go(-1)
-                  }}
-                  aria-label={m.villa_photo_viewer_previous()}
-                  className={`${CONTROL_CLASS} bg-inverse-surface/50 absolute top-1/2 left-3 -translate-y-1/2 md:left-6`}
-                >
-                  <ChevronLeft size={20} />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    go(1)
-                  }}
-                  aria-label={m.villa_photo_viewer_next()}
-                  className={`${CONTROL_CLASS} bg-inverse-surface/50 absolute top-1/2 right-3 -translate-y-1/2 md:right-6`}
-                >
-                  <ChevronRight size={20} />
-                </button>
-              </>
-            )}
-          </div>
+        {/* Clicking the empty area around the photo closes the viewer. */}
+        <div
+          role="presentation"
+          className="relative flex flex-1 items-center justify-center overflow-hidden p-4 md:px-20 md:py-10"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) {
+              onClose()
+            }
+          }}
+        >
+          {current && (
+            <img
+              key={current.src}
+              src={current.src}
+              alt={current.label}
+              className="border-outline-variant/20 max-h-full max-w-full border object-contain"
+            />
+          )}
 
-          <footer className="border-outline-variant/25 relative z-10 flex items-center justify-center border-t px-5 py-4 md:px-10">
-            <span className="font-display text-inverse-on-surface/90 truncate text-[18px] italic md:text-[20px]">
-              {current?.label}
-            </span>
-          </footer>
-        </DialogPopup>
-      </DialogPortal>
+          {hasSiblings && (
+            <>
+              <button
+                type="button"
+                onClick={() => {
+                  go(-1)
+                }}
+                aria-label={m.villa_photo_viewer_previous()}
+                className={`${CONTROL_CLASS} bg-inverse-surface/50 absolute top-1/2 left-3 -translate-y-1/2 md:left-6`}
+              >
+                <ChevronLeft size={20} />
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  go(1)
+                }}
+                aria-label={m.villa_photo_viewer_next()}
+                className={`${CONTROL_CLASS} bg-inverse-surface/50 absolute top-1/2 right-3 -translate-y-1/2 md:right-6`}
+              >
+                <ChevronRight size={20} />
+              </button>
+            </>
+          )}
+        </div>
+
+        <footer className="border-outline-variant/25 relative z-10 flex items-center justify-center border-t px-5 py-4 md:px-10">
+          <span className="font-display text-inverse-on-surface/90 text-title-sm md:text-title truncate italic">
+            {current?.label}
+          </span>
+        </footer>
+      </DialogPopup>
     </Dialog>
   )
 }

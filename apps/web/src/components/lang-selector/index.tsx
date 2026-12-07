@@ -4,10 +4,11 @@ import SpanishFlag from "@/assets/shared/spain.png"
 import {
   Select,
   SelectContent,
-  SelectGroup,
   SelectItem,
+  SelectItemIcon,
   SelectTrigger,
   SelectValue,
+  SelectValueIcon,
 } from "@/components/ui/select"
 import { getLocale, isLocale, setLocale } from "@/paraglide/runtime"
 import type { Locale } from "@/paraglide/runtime"
@@ -39,19 +40,18 @@ export function LangSelector() {
       }}
     >
       <SelectTrigger className="w-fit border-none">
-        <SelectValue>
-          <img src={availableLanguages[language]} alt={language} className="h-6 w-8" />
-        </SelectValue>
+        <SelectValueIcon />
+        <SelectValue className="sr-only" />
       </SelectTrigger>
       <SelectContent align="end" className="border-none bg-white/30 backdrop-blur-2xl">
-        <SelectGroup>
-          {LOCALES.map((lang) => (
-            <SelectItem key={lang} className="flex items-center space-x-2" value={lang}>
-              <img src={availableLanguages[lang]} alt={LANGUAGES[lang]} className="h-6 w-8" />
-              <span>{LANGUAGES[lang]}</span>
-            </SelectItem>
-          ))}
-        </SelectGroup>
+        {LOCALES.map((lang) => (
+          <SelectItem key={lang} value={lang}>
+            <SelectItemIcon>
+              <img src={availableLanguages[lang]} alt="" className="h-6 w-8" />
+            </SelectItemIcon>
+            {LANGUAGES[lang]}
+          </SelectItem>
+        ))}
       </SelectContent>
     </Select>
   )

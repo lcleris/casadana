@@ -4,7 +4,7 @@ import { Plus } from "lucide-react"
 import { useState } from "react"
 import { useForm, useWatch } from "react-hook-form"
 
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import {
   Dialog,
   DialogClose,
@@ -120,7 +120,7 @@ export default function AddReviewDialog({ property }: AddReviewDialogProps) {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={<Button type="button" />}>
+      <DialogTrigger className={buttonVariants()}>
         <Plus />
         Ajouter un avis
       </DialogTrigger>
@@ -173,7 +173,7 @@ export default function AddReviewDialog({ property }: AddReviewDialogProps) {
                 <div key={key} className="flex flex-col gap-1">
                   <label
                     htmlFor={`reviewCategory-${key}`}
-                    className="text-on-surface-variant text-[11.5px] font-semibold"
+                    className="text-on-surface-variant text-admin-meta font-semibold"
                   >
                     {label}
                   </label>
@@ -199,7 +199,7 @@ export default function AddReviewDialog({ property }: AddReviewDialogProps) {
             <Input id="reviewSource" placeholder="via Airbnb · Couple" {...register("source")} />
           </Field>
           <div className="mt-2 flex justify-end gap-2.5">
-            <DialogClose render={<Button type="button" variant="outline" />}>Annuler</DialogClose>
+            <DialogClose className={buttonVariants({ variant: "outline" })}>Annuler</DialogClose>
             <Button type="submit" disabled={isPending}>
               {isPending ? "Enregistrement…" : "Enregistrer l'avis"}
             </Button>

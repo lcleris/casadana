@@ -77,7 +77,7 @@ interface StarPickerProps {
 }
 
 function StarPicker({ value, describeStar, size, onChange }: StarPickerProps) {
-  const glyphSize = size === "lg" ? "text-[26px]" : "text-[15px]"
+  const glyphSize = size === "lg" ? "text-[26px]" : "text-body"
   return (
     <div className="flex items-center gap-0.5">
       {STARS.map((n) => (
@@ -102,11 +102,10 @@ function StarPicker({ value, describeStar, size, onChange }: StarPickerProps) {
   )
 }
 
-const fieldLabelClassName =
-  "text-on-surface-variant block font-mono text-[10px] tracking-[0.22em] uppercase"
+const fieldLabelClassName = "text-on-surface-variant block font-mono text-label-sm uppercase"
 
 const inputClassName =
-  "text-primary placeholder:text-on-surface-variant/50 mt-1 h-auto w-full rounded-none border-0 bg-transparent px-0 py-0 text-[15px] shadow-none focus-visible:border-0 focus-visible:ring-0 md:text-[15px]"
+  "text-primary placeholder:text-on-surface-variant/50 mt-1 h-auto w-full rounded-none border-0 bg-transparent px-0 py-0 text-body shadow-none focus-visible:border-0 focus-visible:ring-0"
 
 export default function VillaReviewForm({ villaSlug, barLabels }: VillaReviewFormProps) {
   const { toast } = useToast()
@@ -166,10 +165,10 @@ export default function VillaReviewForm({ villaSlug, barLabels }: VillaReviewFor
   if (submitted) {
     return (
       <div className={cn(panelClassName, "text-center")}>
-        <h3 className="font-display text-primary text-[28px] font-light italic">
+        <h3 className="font-display text-primary text-title-lg font-light italic">
           {m.villa_reviews_form_success_title()}
         </h3>
-        <p className="text-on-surface-variant mx-auto mt-3 max-w-[42ch] text-[15px] leading-relaxed">
+        <p className="text-on-surface-variant text-body mx-auto mt-3 max-w-[42ch] leading-relaxed">
           {m.villa_reviews_form_success_body()}
         </p>
       </div>
@@ -178,13 +177,13 @@ export default function VillaReviewForm({ villaSlug, barLabels }: VillaReviewFor
 
   return (
     <div className={panelClassName}>
-      <span className="text-secondary inline-flex items-center gap-3 font-mono text-[11px] tracking-[0.22em] uppercase before:block before:h-px before:w-6 before:bg-current">
+      <span className="text-secondary text-label inline-flex items-center gap-3 font-mono uppercase before:block before:h-px before:w-6 before:bg-current">
         {m.villa_reviews_form_chapter()}
       </span>
-      <h3 className="font-display text-primary mt-3 text-[26px] leading-none font-light md:text-[32px]">
+      <h3 className="font-display text-primary text-title-lg mt-3 leading-none font-light md:text-[32px]">
         <em className="italic-display">{m.villa_reviews_form_title()}</em>
       </h3>
-      <p className="text-on-surface-variant mt-3 max-w-[52ch] text-[14.5px] leading-relaxed">
+      <p className="text-on-surface-variant text-body mt-3 max-w-[52ch] leading-relaxed">
         {m.villa_reviews_form_intro()}
       </p>
 
@@ -229,7 +228,7 @@ export default function VillaReviewForm({ villaSlug, barLabels }: VillaReviewFor
               maxLength={2000}
               aria-invalid={errors.body ? true : undefined}
               placeholder={m.villa_reviews_form_body_placeholder()}
-              className="text-primary placeholder:text-on-surface-variant/50 mt-1 min-h-[84px] w-full resize-none rounded-none border-0 bg-transparent px-0 py-0 text-[15px] leading-relaxed shadow-none focus-visible:border-0 focus-visible:ring-0 md:text-[15px]"
+              className="text-primary placeholder:text-on-surface-variant/50 text-body mt-1 min-h-[84px] w-full resize-none rounded-none border-0 bg-transparent px-0 py-0 leading-relaxed shadow-none focus-visible:border-0 focus-visible:ring-0"
               {...register("body", { required: true, validate: (v) => v.trim().length > 0 })}
             />
           </label>
@@ -239,7 +238,7 @@ export default function VillaReviewForm({ villaSlug, barLabels }: VillaReviewFor
           <legend className={cn(fieldLabelClassName, "mb-1")}>
             {m.villa_reviews_form_categories_label()}
           </legend>
-          <p className="text-on-surface-variant/70 mb-3 text-[13px]">
+          <p className="text-on-surface-variant/70 text-small mb-3">
             {m.villa_reviews_form_categories_hint()}
           </p>
           <div className="grid max-w-[400px] gap-2.5">
@@ -247,7 +246,7 @@ export default function VillaReviewForm({ villaSlug, barLabels }: VillaReviewFor
               const label = barLabels[i] ?? key
               return (
                 <div key={key} className="flex items-center justify-between gap-4">
-                  <span className="text-on-surface-variant font-mono text-[10.5px] tracking-[0.12em] uppercase">
+                  <span className="text-on-surface-variant text-label font-mono uppercase">
                     {label}
                   </span>
                   <StarPicker
@@ -267,7 +266,7 @@ export default function VillaReviewForm({ villaSlug, barLabels }: VillaReviewFor
         </fieldset>
 
         {(errors.authorName !== undefined || errors.body !== undefined) && (
-          <p role="alert" className="text-error mt-4 text-[13px]">
+          <p role="alert" className="text-error text-small mt-4">
             {m.villa_reviews_form_required()}
           </p>
         )}
@@ -275,7 +274,7 @@ export default function VillaReviewForm({ villaSlug, barLabels }: VillaReviewFor
         {topLevelError !== null && (
           <p
             role="alert"
-            className="border-error/30 bg-error-container/20 text-error mt-4 border px-3 py-2 text-[13px]"
+            className="border-error/30 bg-error-container/20 text-error text-small mt-4 border px-3 py-2"
           >
             {topLevelError}
           </p>
@@ -284,7 +283,9 @@ export default function VillaReviewForm({ villaSlug, barLabels }: VillaReviewFor
         <Button
           type="submit"
           disabled={isPending}
-          className="bg-primary text-on-primary hover:bg-primary-container mt-6 inline-flex h-auto w-full items-center justify-center gap-3 rounded-none px-6 py-[18px] font-mono text-[11px] tracking-[0.28em] uppercase disabled:opacity-60 md:w-auto"
+          variant="editorial"
+          size="editorial"
+          className="mt-6 w-full md:w-auto"
         >
           {isPending ? m.villa_reviews_form_sending() : m.villa_reviews_form_submit()}
           {!isPending && <ArrowRight size={12} />}

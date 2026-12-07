@@ -19,9 +19,9 @@ export function AdminCard({ title, sub, action, flush, className, children }: Ad
     <div className={cn("border-outline-variant bg-surface rounded-lg border", className)}>
       <div className="border-outline-variant flex flex-wrap items-center justify-between gap-3 border-b px-5 py-4">
         <div>
-          <h3 className="text-on-surface text-[14.5px] font-semibold">{title}</h3>
+          <h3 className="text-on-surface text-admin-title font-semibold">{title}</h3>
           {sub !== undefined && sub !== "" && (
-            <p className="text-on-surface-variant mt-0.5 text-[12.5px]">{sub}</p>
+            <p className="text-on-surface-variant text-admin-meta mt-0.5">{sub}</p>
           )}
         </div>
         {action}

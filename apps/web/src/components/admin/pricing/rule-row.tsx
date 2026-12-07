@@ -2,6 +2,7 @@ import type { PatchSeasonRuleRequest, SeasonRule } from "@casa-dana/contract/pri
 import { Trash2 } from "lucide-react"
 import { useEffect, useEffectEvent, useRef, useState } from "react"
 
+import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 
 import { centsToEuroInput, euroInputToCents } from "./money"
@@ -152,14 +153,16 @@ export function RuleRow({ rule, onSave, onDelete }: RuleRowProps) {
         }}
         onBlur={commitPrice}
       />
-      <button
+      <Button
         type="button"
         onClick={handleDelete}
         aria-label="Supprimer la règle"
-        className="text-on-surface-variant hover:bg-error-container hover:text-on-error-container justify-self-start rounded-md p-1.5"
+        variant="ghost-destructive"
+        size="icon-sm"
+        className="justify-self-start"
       >
         <Trash2 className="size-3.5" />
-      </button>
+      </Button>
     </div>
   )
 }

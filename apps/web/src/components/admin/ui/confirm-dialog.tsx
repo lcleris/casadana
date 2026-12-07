@@ -1,4 +1,4 @@
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import { Dialog, DialogClose, DialogContent, DialogTitle } from "@/components/ui/dialog"
 
 interface ConfirmDialogProps {
@@ -19,7 +19,7 @@ export function ConfirmDialog({ open, question, onConfirm, onOpenChange }: Confi
       <DialogContent>
         <DialogTitle>{question}</DialogTitle>
         <div className="mt-2 flex justify-end gap-2.5">
-          <DialogClose render={<Button type="button" variant="outline" />}>Annuler</DialogClose>
+          <DialogClose className={buttonVariants({ variant: "outline" })}>Annuler</DialogClose>
           <Button type="button" variant="destructive" onClick={handleConfirm}>
             Confirmer
           </Button>

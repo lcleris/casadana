@@ -9,11 +9,10 @@ import { m } from "@/paraglide/messages"
 import { EMAIL_PATTERN, NOT_PHONE_CHAR, PHONE_PATTERN } from "./villa-booking-utils"
 import type { BookingFormValues } from "./villa-booking-utils"
 
-const LABEL_CLASS =
-  "text-on-surface-variant block font-mono text-[10px] tracking-[0.22em] uppercase"
+const LABEL_CLASS = "text-on-surface-variant block font-mono text-label-sm uppercase"
 const ROW_CLASS = "border-outline-variant block border-b px-4 py-3"
 const INPUT_CLASS =
-  "text-primary placeholder:text-on-surface-variant/50 mt-1 h-auto w-full rounded-none border-0 bg-transparent px-0 py-0 text-[15px] shadow-none focus-visible:border-0 focus-visible:ring-0 md:text-[15px]"
+  "text-primary placeholder:text-on-surface-variant/50 mt-1 h-auto w-full rounded-none border-0 bg-transparent px-0 py-0 text-body shadow-none focus-visible:border-0 focus-visible:ring-0"
 const STEP_BUTTON_CLASS =
   "border-outline-variant text-primary hover:bg-surface-container-low inline-flex h-7 w-7 items-center justify-center rounded-full border"
 
@@ -30,7 +29,7 @@ export function GuestsField({ control, guests, maxGuests }: GuestsFieldProps) {
       name="guests"
       render={({ field }) => (
         <div className="border-outline-variant flex items-center justify-between border border-t-0 bg-white px-4 py-3.5">
-          <span className="text-on-surface-variant font-mono text-[10px] tracking-[0.22em] uppercase">
+          <span className="text-on-surface-variant text-label-sm font-mono uppercase">
             {m.villa_booking_guests_label()}
           </span>
           <span className="inline-flex items-center gap-2">
@@ -44,7 +43,7 @@ export function GuestsField({ control, guests, maxGuests }: GuestsFieldProps) {
             >
               <Minus size={12} />
             </button>
-            <span className="font-display text-primary text-[17px] italic">
+            <span className="font-display text-primary text-title-sm italic">
               {guests}{" "}
               {guests === 1 ? m.villa_booking_guest_singular() : m.villa_booking_guest_plural()}
             </span>
@@ -114,7 +113,7 @@ export function ContactFields({ register }: ContactFieldsProps) {
         <Textarea
           placeholder={m.villa_booking_stay_about_placeholder()}
           rows={3}
-          className="text-primary placeholder:text-on-surface-variant/50 mt-1 min-h-0 w-full resize-none rounded-none border-0 bg-transparent px-0 py-0 text-[15px] leading-relaxed shadow-none focus-visible:border-0 focus-visible:ring-0 md:text-[15px]"
+          className="text-primary placeholder:text-on-surface-variant/50 text-body mt-1 min-h-0 w-full resize-none rounded-none border-0 bg-transparent px-0 py-0 leading-relaxed shadow-none focus-visible:border-0 focus-visible:ring-0"
           {...register("description")}
         />
       </label>

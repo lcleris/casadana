@@ -24,7 +24,7 @@ export function Pager({ page, maxPage, onPageChange }: PagerProps) {
       >
         ‹ Précédent
       </Button>
-      <span className="text-on-surface-variant text-[12.5px]">
+      <span className="text-on-surface-variant text-admin-meta">
         Page {page} sur {maxPage}
       </span>
       <Button
