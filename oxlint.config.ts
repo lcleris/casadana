@@ -11,30 +11,21 @@ export default defineConfig({
   extends: [core, react, tanstack, reactDoctor, tanstackJsPlugins],
   ignorePatterns: [
     ...(core.ignorePatterns ?? []),
-    ".agents/**",
-    ".claude/skills/**",
     "apps/api/**",
     "apps/web/src/routeTree.gen.ts",
     "apps/web/src/paraglide/**",
-    "packages/api/src/generated/**",
     // shadcn primitives, owned by its CLI (components.json -> aliases.ui).
     "apps/web/src/components/ui/**",
   ],
-  jsPlugins: reactDoctor.jsPlugins,
+  jsPlugins: [...reactDoctor.jsPlugins, "./apps/web/lint/casadana.ts"],
   options: {
     reportUnusedDisableDirectives: "error",
     typeAware: true,
   },
-  overrides: [
-    {
-      // The orval client's package entry. It goes away with the oRPC migration.
-      files: ["packages/api/src/index.ts"],
-      rules: { "oxc/no-barrel-file": "off" },
-    },
-  ],
   rules: {
-    // CONTRIBUTING.md: `Array<T>`, never `T[]`.
     "typescript/array-type": ["error", { default: "generic" }],
+    "casadana/handler-arrows": "error",
+    "casadana/no-nested-if": "error",
     // The 10-11px uppercase mono labels are the editorial design, not body text.
     "react-doctor/no-tiny-text": "off",
     // House style: named functions and components are declarations.
@@ -47,5 +38,15 @@ export default defineConfig({
       },
     ],
   },
+  overrides: [
+    {
+      // TanStack idiom: `Route` first, its `component` declared below.
+      // Function declarations are hoisted, so the early reference is safe.
+      files: ["apps/web/src/routes/**/*.tsx"],
+      rules: {
+        "no-use-before-define": ["error", { functions: false, variables: false }],
+      },
+    },
+  ],
   settings: jsPluginSettings,
 })

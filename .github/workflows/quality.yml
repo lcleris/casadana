@@ -11,6 +11,18 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # develop deploys to demo, main to prod: main only takes what demo has run.
+  branch-flow:
+    if: github.base_ref == 'main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: PRs into main come from develop
+        run: |
+          if [ "${{ github.head_ref }}" != develop ]; then
+            echo "::error::Open the PR against develop; main only merges develop."
+            exit 1
+          fi
+
   web:
     runs-on: ubuntu-latest
     steps:
@@ -30,6 +42,18 @@ jobs:
 
       - name: Unit tests
         run: bun run test
+
+      # The Go API serves contract.json at /api/docs: it must match the contract.
+      - name: OpenAPI spec is up to date
+        run: |
+          bun run --cwd packages/contract generate
+          git diff --exit-code apps/api/internal/openapi/contract.json
+
+      # vite build regenerates the TanStack route tree: it must be committed as built.
+      - name: Route tree is up to date
+        run: |
+          bun run --cwd apps/web build
+          git diff --exit-code apps/web/src/routeTree.gen.ts
 
       - name: Dead code
         run: bun run dead-code:ci
@@ -53,8 +77,30 @@ jobs:
           go-version-file: apps/api/go.mod
           cache-dependency-path: apps/api/go.sum
 
+      # Generated code is never edited by hand: regenerating must change nothing.
+      - name: Generated Go is up to date
+        run: |
+          go generate ./internal/contractapi
+          go run github.com/sqlc-dev/sqlc/cmd/sqlc@v1.31.1 diff
+          git diff --exit-code internal/contractapi
+
       - run: go vet -tags integration ./...
 
       # The integration tag pulls in the Postgres suites (testcontainers); the
       # runner's Docker daemon starts the containers.
       - run: go test -tags integration ./...
+
+  # TLA+ model of the booking lifecycle (apps/api/internal/booking/tla). Only
+  # Sequential gates: the concurrent configs still fail on the known findings
+  # F1 and F2 until the database enforces them.
+  booking-model:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - run: apps/api/internal/booking/tla/run.sh Sequential

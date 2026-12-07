@@ -9,7 +9,7 @@ import { usePublishedRating } from "@/lib/use-published-rating"
 import { cn } from "@/lib/utils"
 import { m } from "@/paraglide/messages"
 
-export interface GalleryImage {
+interface GalleryImage {
   src: string
   alt: string
   label: string

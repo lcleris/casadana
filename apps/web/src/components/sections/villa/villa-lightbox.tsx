@@ -65,7 +65,7 @@ function LightboxGrid({ tiles }: { tiles: Array<GalleryEntry> }) {
               />
               <span
                 className="absolute bottom-3.5 left-4 font-mono text-[10.5px] tracking-[0.18em] text-white uppercase"
-                style={{ textShadow: "0 2px 8px rgba(0,0,0,0.5)" }}
+                style={{ textShadow: "0 2px 8px oklch(0% 0 0 / 0.5)" }}
               >
                 {img.label}
               </span>

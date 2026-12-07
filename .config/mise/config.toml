@@ -1,6 +1,6 @@
 [tools]
 bun = "1"
-go = "1.26"
+go = "1.27"
 node = "latest"
 
 [tasks.dev-api]
@@ -63,7 +63,6 @@ run = "docker compose -f .docker/docker-compose.yml down -v --rmi all"
 [tasks.format]
 description = "Format with oxfmt web app"
 run = "bun --cwd apps/web fmt"
-
 
 [tasks.shad]
 description = "invoke Shadcn to install new components or update existing ones"

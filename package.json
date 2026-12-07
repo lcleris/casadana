@@ -12,22 +12,20 @@
     "fmt:check": "oxfmt --check",
     "lint": "bun run --cwd apps/web paraglide && oxlint",
     "lint:fix": "oxlint --fix",
-    "lint:suppress": "oxlint --suppress-all",
-    "lint:prune": "oxlint --prune-suppressions",
     "doctor": "cd apps/web && bunx react-doctor@latest --yes --no-supply-chain .",
-    "typecheck": "bun run --cwd apps/web paraglide && tsc -p apps/web/tsconfig.json && tsc -p packages/api/tsconfig.json",
+    "typecheck": "bun run --cwd apps/web paraglide && tsc -p apps/web/tsconfig.json && tsc -p packages/contract/tsconfig.json",
     "test": "bun test",
     "dead-code": "fallow dead-code",
     "dead-code:ci": "fallow dead-code --fail-on-issues",
     "fallow:audit": "fallow audit"
   },
   "devDependencies": {
-    "fallow": "^3.34.1",
-    "oxfmt": "^0.74.0",
-    "oxlint": "^1.89.0",
-    "oxlint-plugin-react-doctor": "^0.9.18",
-    "oxlint-tsgolint": "^7.0.2004",
+    "fallow": "^3.54.0",
+    "oxfmt": "^0.82.0",
+    "oxlint": "^1.97.0",
+    "oxlint-plugin-react-doctor": "^0.9.23",
+    "oxlint-tsgolint": "^7.0.2009",
     "typescript": "^7.0.2",
-    "ultracite": "^8.0.1"
+    "ultracite": "^8.3.2"
   }
 }

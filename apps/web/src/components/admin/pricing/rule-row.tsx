@@ -1,4 +1,4 @@
-import type { PatchSeasonRuleRequest, SeasonRule } from "@casa-dana/api"
+import type { PatchSeasonRuleRequest, SeasonRule } from "@casa-dana/contract/pricing"
 import { Trash2 } from "lucide-react"
 import { useEffect, useEffectEvent, useRef, useState } from "react"
 
@@ -27,9 +27,7 @@ function useSyncedInput(serverValue: string) {
   const [synced, setSynced] = useState(serverValue)
   if (serverValue !== synced) {
     setSynced(serverValue)
-    if (value === synced) {
-      setValue(serverValue)
-    }
+    setValue(value === synced ? serverValue : value)
   }
   return [value, setValue] as const
 }

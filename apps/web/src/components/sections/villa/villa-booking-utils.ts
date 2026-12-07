@@ -21,7 +21,7 @@ export interface BookingFormValues {
   description: string
 }
 
-export type NightState = "free" | "booked" | "pending"
+type NightState = "free" | "booked" | "pending"
 
 export interface NightSets {
   blocked: Set<string>
@@ -304,16 +304,6 @@ export function parseValidationMessage(message: string): Array<ValidationError> 
     .filter((e) => e !== undefined)
 }
 
-const TOP_LEVEL_ERRORS: Record<string, () => string> = {
-  DATES_CONFLICT: m.villa_booking_error_dates_conflict,
-  UNKNOWN_VILLA: m.villa_booking_error_unknown_villa,
-}
-
-export function topLevelErrorMessage(code: string): string {
-  const message = TOP_LEVEL_ERRORS[code] ?? m.villa_booking_error_generic
-  return message()
-}
-
 interface PriceSummaryInput {
   checkIn: Date
   stayEnd: Date
@@ -386,7 +376,7 @@ export function buildNightPrices(
   return new Map(priced.map((night) => [night.date, night.price_cents]))
 }
 
-export type DayCellState =
+type DayCellState =
   | { kind: "blank" }
   | { kind: "held"; booked: boolean; background: string | undefined }
   | {
