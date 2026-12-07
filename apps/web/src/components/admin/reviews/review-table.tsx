@@ -62,7 +62,7 @@ export default function ReviewTable({ reviews, property }: ReviewTableProps) {
         if (variables.featured === undefined) {
           toast("Statut de l'avis mis à jour")
         } else {
-          toast(variables.featured ? "Avis mis en avant" : "Avis retiré de la mise en avant")
+          toast(variables.featured ? "Avis affiché en premier" : "Avis remis à sa place")
         }
       },
       onError: () => {
@@ -113,7 +113,7 @@ export default function ReviewTable({ reviews, property }: ReviewTableProps) {
             <th className="px-5 py-2.5">Voyageur</th>
             <th className="px-5 py-2.5">Note</th>
             <th className="px-5 py-2.5">Commentaire</th>
-            <th className="px-5 py-2.5">Mis en avant</th>
+            <th className="px-5 py-2.5">Affiché en premier</th>
             <th className="px-5 py-2.5">Statut</th>
             <th className="px-5 py-2.5">
               <span className="sr-only">Actions</span>
@@ -142,18 +142,25 @@ export default function ReviewTable({ reviews, property }: ReviewTableProps) {
                 <div className="flex items-center gap-2 max-md:min-h-11">
                   <Switch
                     checked={r.featured}
+                    disabled={r.status !== "approved"}
                     onCheckedChange={(next) => {
                       handleFeatured(r, next)
                     }}
-                    aria-label={`Mettre en avant l'avis de ${r.author_name}`}
+                    aria-label={`Afficher en premier l'avis de ${r.author_name}`}
+                    aria-describedby={r.status === "approved" ? undefined : `${r.id}-hint`}
                   />
                   <span
                     aria-hidden="true"
                     className="text-on-surface-variant text-admin-meta md:hidden"
                   >
-                    Mis en avant
+                    Affiché en premier
                   </span>
                 </div>
+                {r.status !== "approved" && (
+                  <p id={`${r.id}-hint`} className="text-on-surface-variant text-admin-meta mt-1">
+                    Publiez l&apos;avis pour le mettre en premier.
+                  </p>
+                )}
               </td>
               <td className="px-5 py-3 align-top max-md:p-0">
                 <Select
