@@ -139,6 +139,9 @@ export default function ReservationTable({
               <div className="flex flex-1 flex-wrap gap-2">{transitionButtons(b, "h-11 px-4")}</div>
               {deleteButton(b, "size-11")}
             </div>
+            {b.status === "pending" && !requestsAbove && approvalBlocked(b) && (
+              <p className="text-error text-admin-meta mt-2">{CONFLICT_HINT}</p>
+            )}
           </li>
         ))}
       </ul>

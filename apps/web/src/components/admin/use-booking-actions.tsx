@@ -81,12 +81,12 @@ export function useBookingActions(property: Property, bookings: Array<BookingRes
 
   const { mutate: patchStatus } = useMutation(
     orpc.bookings.patch.mutationOptions({
-      onSuccess: (_data, { id, status }) => {
+      onSuccess: async (_data, { id, status }) => {
         const booking = guestOf(id)
         if (booking !== undefined) {
           toast(TRANSITIONS[status].done(booking))
         }
-        void queryClient.invalidateQueries({ queryKey: bookingsQueryKey })
+        await queryClient.invalidateQueries({ queryKey: bookingsQueryKey })
       },
       onError: () => {
         toast("Impossible de mettre à jour le statut")
@@ -96,12 +96,12 @@ export function useBookingActions(property: Property, bookings: Array<BookingRes
 
   const { mutate: deleteBooking } = useMutation(
     orpc.bookings.delete.mutationOptions({
-      onSuccess: (_data, { id }) => {
+      onSuccess: async (_data, { id }) => {
         const booking = guestOf(id)
         if (booking !== undefined) {
           toast(`Réservation de ${booking.guest_name} supprimée`)
         }
-        void queryClient.invalidateQueries({ queryKey: bookingsQueryKey })
+        await queryClient.invalidateQueries({ queryKey: bookingsQueryKey })
       },
       onError: () => {
         toast("Impossible de supprimer la réservation")
