@@ -96,7 +96,7 @@ export function RuleRow({ rule, onSave, onDelete }: RuleRowProps) {
   }
 
   const commitPrice = () => {
-    const error = amountError(price, 0)
+    const error = amountError(price, false)
     setPriceError(error)
     if (error !== undefined) {
       delete pending.current.price_cents

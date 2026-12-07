@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input"
 import { toast } from "@/components/ui/toast"
 import { orpc } from "@/lib/orpc"
 
-import { amountError } from "../validation"
+import { amountError, nightsError } from "../validation"
 import { DEFAULT_MIN_NIGHTS, defaultBasePriceCents } from "./defaults"
 import type { Property } from "./defaults"
 import { centsToEuroInput, euroInputToCents } from "./money"
@@ -50,14 +50,14 @@ interface BasePricingDraft {
 interface BasePricingFieldSpec {
   key: keyof BasePricingForm
   label: string
-  min: number
+  error: (value: string) => string | undefined
 }
 
 const FIELDS: Array<BasePricingFieldSpec> = [
-  { key: "basePrice", label: "Prix de base par nuit (€)", min: 0 },
-  { key: "minNights", label: "Nuits minimum", min: 1 },
-  { key: "cleaningFee", label: "Frais de ménage (€)", min: 0 },
-  { key: "conciergeFee", label: "Frais de conciergerie (€)", min: 0 },
+  { key: "basePrice", label: "Prix de base par nuit (€)", error: (v) => amountError(v, false) },
+  { key: "minNights", label: "Nuits minimum", error: nightsError },
+  { key: "cleaningFee", label: "Frais de ménage (€)", error: (v) => amountError(v, true) },
+  { key: "conciergeFee", label: "Frais de conciergerie (€)", error: (v) => amountError(v, true) },
 ]
 
 type BasePricingErrors = Partial<Record<keyof BasePricingForm, string>>
@@ -73,11 +73,11 @@ function BasePricingFields({
 }) {
   return (
     <FieldGrid>
-      {FIELDS.map(({ key, label, min }) => (
+      {FIELDS.map(({ key, label }) => (
         <AdminField key={key} label={label} error={errors[key]}>
           <Input
             type="number"
-            min={min}
+            min={0}
             value={form[key]}
             onChange={(e) => {
               setField(key, e.target.value)
@@ -138,22 +138,17 @@ export default function BasePricingCard({ property }: BasePricingCardProps) {
 
   const handleSave = () => {
     const found: BasePricingErrors = {}
-    for (const { key, min } of FIELDS) {
-      found[key] = amountError(form[key], min)
+    for (const { key, error } of FIELDS) {
+      found[key] = error(form[key])
     }
     if (Object.values(found).some((message) => message !== undefined)) {
       setErrors(found)
       return
     }
-    const minNights = Math.trunc(Number(form.minNights))
     saveSettings({
       slug: property,
       base_price_cents: euroInputToCents(form.basePrice),
-      // The field opens pre-filled, but it can still be cleared by hand and
-      // the PUT schema rejects anything below 1 — floor it here.
-      min_nights: Number.isFinite(minNights)
-        ? Math.max(DEFAULT_MIN_NIGHTS, minNights)
-        : DEFAULT_MIN_NIGHTS,
+      min_nights: Number(form.minNights),
       cleaning_fee_cents: euroInputToCents(form.cleaningFee),
       concierge_fee_cents: euroInputToCents(form.conciergeFee),
     })

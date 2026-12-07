@@ -22,7 +22,7 @@ import {
 import { toast } from "@/components/ui/toast"
 import { apiErrorCode, orpc } from "@/lib/orpc"
 
-import { REQUIRED, emailError, stayDatesError } from "./validation"
+import { REQUIRED, emailError, pastArrivalError, stayDatesError, utcToday } from "./validation"
 
 interface AddReservationFormValues {
   guestName: string
@@ -138,7 +138,14 @@ export default function AddReservationDialog({ property }: AddReservationDialogP
           <div className="grid grid-cols-2 gap-3">
             <Field invalid={Boolean(errors.checkIn?.message)}>
               <FieldLabel>Arrivée</FieldLabel>
-              <Input type="date" {...register("checkIn", { required: REQUIRED })} />
+              <Input
+                type="date"
+                {...register("checkIn", {
+                  required: REQUIRED,
+                  validate: (checkIn) => pastArrivalError(checkIn, utcToday()),
+                  deps: "checkOut",
+                })}
+              />
               <FieldError>{errors.checkIn?.message}</FieldError>
             </Field>
             <Field invalid={Boolean(errors.checkOut?.message)}>
