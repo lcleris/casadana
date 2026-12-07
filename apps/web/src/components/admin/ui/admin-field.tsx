@@ -17,8 +17,8 @@ interface AdminFieldProps {
 
 export function AdminField({ label, span2, children }: AdminFieldProps) {
   return (
-    <Field className={cn("gap-1.5", span2 === true && "sm:col-span-2")}>
-      <FieldLabel className="text-on-surface-variant text-xs font-semibold">{label}</FieldLabel>
+    <Field className={cn(span2 === true && "sm:col-span-2")}>
+      <FieldLabel>{label}</FieldLabel>
       {children}
     </Field>
   )

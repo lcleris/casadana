@@ -69,20 +69,20 @@ function AdminLoginPage() {
         <p className="text-on-surface-variant text-label mb-1.5 font-mono uppercase">
           Casa DaNa &amp; CasAy
         </p>
-        <h1 className="text-on-surface mb-6 text-xl font-bold">Accès administrateur</h1>
+        <h1 className="text-on-surface text-admin-display mb-6 font-bold">Accès administrateur</h1>
 
         <Field className="mb-3">
           <FieldLabel>E-mail</FieldLabel>
           <Input type="email" autoComplete="username" {...register("email", { required: true })} />
         </Field>
-        <Field invalid={Boolean(errors.password?.message)} className="mb-1">
+        <Field invalid={Boolean(errors.password?.message)} className="mb-5">
           <FieldLabel>Mot de passe</FieldLabel>
           <Input
             type="password"
             autoComplete="current-password"
             {...register("password", { required: true })}
           />
-          <FieldError className="mb-2 min-h-4">{errors.password?.message}</FieldError>
+          <FieldError>{errors.password?.message}</FieldError>
         </Field>
 
         <Button type="submit" disabled={isPending} className="w-full justify-center">

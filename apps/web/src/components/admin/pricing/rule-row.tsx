@@ -4,6 +4,7 @@ import { useEffect, useEffectEvent, useRef, useState } from "react"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { cn } from "@/lib/utils"
 
 import { centsToEuroInput, euroInputToCents } from "./money"
 
@@ -32,6 +33,9 @@ function useSyncedInput(serverValue: string) {
   }
   return [value, setValue] as const
 }
+
+// Shared with the header row in season-rules-card.tsx so the labels line up.
+export const RULE_COLUMNS = "sm:grid-cols-[1.4fr_1fr_1fr_0.8fr_2rem]"
 
 export function RuleRow({ rule, onSave, onDelete }: RuleRowProps) {
   const [label, setLabel] = useSyncedInput(rule.label)
@@ -118,7 +122,7 @@ export function RuleRow({ rule, onSave, onDelete }: RuleRowProps) {
   }
 
   return (
-    <div className="grid grid-cols-1 items-center gap-3 sm:grid-cols-[1.4fr_1fr_1fr_0.8fr_auto]">
+    <div className={cn("grid grid-cols-1 items-center gap-3", RULE_COLUMNS)}>
       <Input
         aria-label="Nom de la règle"
         value={label}

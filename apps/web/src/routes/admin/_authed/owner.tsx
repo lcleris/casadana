@@ -3,6 +3,7 @@ import { createFileRoute } from "@tanstack/react-router"
 import AdminUsersTable from "@/components/admin/admin-users-table"
 import CreateAdminUserDialog from "@/components/admin/create-admin-user-dialog"
 import { AdminCard } from "@/components/admin/ui/admin-card"
+import { AdminPageHeader } from "@/components/admin/ui/admin-page-header"
 
 export const Route = createFileRoute("/admin/_authed/owner")({
   component: OwnerPage,
@@ -11,16 +12,16 @@ export const Route = createFileRoute("/admin/_authed/owner")({
 function OwnerPage() {
   return (
     <div>
-      <div className="mb-7 flex flex-wrap items-baseline justify-between gap-4">
-        <div>
-          <h2 className="text-on-surface text-2xl font-bold">Propriétaire et accès</h2>
-          <p className="text-on-surface-variant text-admin mt-1">
+      <AdminPageHeader
+        title="Propriétaire et accès"
+        description={
+          <>
             Comptes administrateurs ayant accès aux deux propriétés. Les coordonnées de l&apos;hôte
             et les informations de paiement ne sont pas encore gérées ici.
-          </p>
-        </div>
-        <CreateAdminUserDialog />
-      </div>
+          </>
+        }
+        actions={<CreateAdminUserDialog />}
+      />
 
       <AdminCard title="Administrateurs" flush>
         <AdminUsersTable />

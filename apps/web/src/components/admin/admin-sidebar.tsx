@@ -40,7 +40,7 @@ export default function AdminSidebar() {
   return (
     <aside className="bg-primary text-on-primary sticky top-0 flex h-dvh flex-col gap-6 self-start p-4">
       <div className="px-2">
-        <p className="text-sm font-bold">Casa Admin</p>
+        <p className="text-admin-title font-bold">Casa Admin</p>
         <p className="text-on-primary/60 text-micro tracking-label mt-1 font-mono uppercase">
           Interne · non public
         </p>

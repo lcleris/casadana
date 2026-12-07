@@ -3,15 +3,14 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { Trash2 } from "lucide-react"
 import { useState } from "react"
 
+import { formatDay } from "@/components/admin/dates"
 import { ConfirmDialog } from "@/components/admin/ui/confirm-dialog"
 import { Button } from "@/components/ui/button"
 import { toast } from "@/components/ui/toast"
 import { orpc } from "@/lib/orpc"
 
 function formatCreatedAt(createdAt: string | undefined): string {
-  return createdAt !== undefined && createdAt !== ""
-    ? new Date(createdAt).toLocaleDateString("fr-FR")
-    : "—"
+  return createdAt !== undefined && createdAt !== "" ? formatDay(createdAt) : "—"
 }
 
 interface UserRowProps {

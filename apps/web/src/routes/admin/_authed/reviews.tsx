@@ -5,6 +5,7 @@ import AddReviewDialog from "@/components/admin/reviews/add-review-dialog"
 import RatingBreakdownCard from "@/components/admin/reviews/rating-breakdown-card"
 import ReviewTable from "@/components/admin/reviews/review-table"
 import { AdminCard } from "@/components/admin/ui/admin-card"
+import { AdminPageHeader } from "@/components/admin/ui/admin-page-header"
 import { Pager } from "@/components/admin/ui/pager"
 import { PROPERTY_LABELS, isProperty } from "@/components/admin/ui/property"
 import type { Property } from "@/components/admin/ui/property"
@@ -77,18 +78,18 @@ function ReviewsPage() {
   return (
     <div>
       <ClampPage loaded={data !== undefined} page={page} maxPage={maxPage} />
-      <div className="mb-7 flex flex-wrap items-baseline justify-between gap-4">
-        <div>
-          <h2 className="text-on-surface text-2xl font-bold">Avis</h2>
-          <p className="text-on-surface-variant text-admin mt-1">
-            Témoignages des voyageurs et notes affichées pour {PROPERTY_LABELS[property]}.
-          </p>
-        </div>
-        <div className="flex items-center gap-3">
-          <PropertySwitch value={property} onChange={switchProperty} />
-          <AddReviewDialog property={property} />
-        </div>
-      </div>
+      <AdminPageHeader
+        title="Avis"
+        description={
+          <>Témoignages des voyageurs et notes affichées pour {PROPERTY_LABELS[property]}.</>
+        }
+        actions={
+          <>
+            <PropertySwitch value={property} onChange={switchProperty} />
+            <AddReviewDialog property={property} />
+          </>
+        }
+      />
 
       <StatRow>
         <StatTile label="Note moyenne" value={average} />

@@ -4,6 +4,7 @@ import type { ComponentProps } from "react"
 
 import HistoryTable from "@/components/admin/history/history-table"
 import { AdminCard } from "@/components/admin/ui/admin-card"
+import { AdminPageHeader } from "@/components/admin/ui/admin-page-header"
 import { EmptyState } from "@/components/admin/ui/empty-state"
 import { Pager } from "@/components/admin/ui/pager"
 import { isProperty } from "@/components/admin/ui/property"
@@ -74,15 +75,11 @@ function HistoryPage() {
 
   return (
     <div>
-      <div className="mb-7 flex flex-wrap items-baseline justify-between gap-4">
-        <div>
-          <h2 className="text-on-surface text-2xl font-bold">Historique</h2>
-          <p className="text-on-surface-variant text-admin mt-1">
-            Journal de toutes les modifications faites dans ce tableau de bord.
-          </p>
-        </div>
-        <PropertySwitch value={property} onChange={switchProperty} />
-      </div>
+      <AdminPageHeader
+        title="Historique"
+        description={<>Journal de toutes les modifications faites dans ce tableau de bord.</>}
+        actions={<PropertySwitch value={property} onChange={switchProperty} />}
+      />
 
       <StatRow>
         <StatTile label="Total des événements" value={data?.total ?? 0} />
