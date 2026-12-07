@@ -11,8 +11,7 @@ import { CONFLICT_HINT, useBookingActions } from "@/components/admin/use-booking
 import { Button } from "@/components/ui/button"
 import { orpc } from "@/lib/orpc"
 
-// The API's page size ceiling: more waiting requests than this would be a
-// backlog no one is answering.
+// The API's page size ceiling.
 const MAX_LISTED = 100
 
 export default function PendingRequests({ property }: { property: Property }) {
@@ -88,6 +87,12 @@ export default function PendingRequests({ property }: { property: Property }) {
                 </li>
               )
             })}
+            {query.data !== undefined && query.data.total > bookings.length && (
+              <li className="text-on-surface-variant text-admin-meta px-5 py-3 max-md:px-4">
+                {bookings.length} demandes affichées sur {query.data.total}. Le filtre « En attente
+                » les montre toutes.
+              </li>
+            )}
           </ul>
         )}
       </QueryBody>

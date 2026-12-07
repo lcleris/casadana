@@ -49,6 +49,7 @@ export function DraftRuleRow({ initialPrice, saving, onSave, onDiscard }: DraftR
       <div className={cn("grid grid-cols-1 items-center gap-3", RULE_COLUMNS)}>
         <Input
           aria-label="Nom de la règle"
+          autoFocus
           placeholder="Ex. Vacances de Pâques"
           value={label}
           onChange={(e) => {

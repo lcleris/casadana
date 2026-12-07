@@ -62,7 +62,7 @@ export default function ReviewTable({ reviews, property }: ReviewTableProps) {
         if (variables.featured === undefined) {
           toast("Statut de l'avis mis à jour")
         } else {
-          toast(variables.featured ? "Avis affiché en premier" : "Avis remis à sa place")
+          toast(variables.featured ? "Avis affiché en premier" : "Avis retiré du haut de la liste")
         }
       },
       onError: () => {
@@ -142,7 +142,7 @@ export default function ReviewTable({ reviews, property }: ReviewTableProps) {
                 <div className="flex items-center gap-2 max-md:min-h-11">
                   <Switch
                     checked={r.featured}
-                    disabled={r.status !== "approved"}
+                    disabled={r.status !== "approved" && !r.featured}
                     onCheckedChange={(next) => {
                       handleFeatured(r, next)
                     }}
@@ -156,7 +156,7 @@ export default function ReviewTable({ reviews, property }: ReviewTableProps) {
                     Affiché en premier
                   </span>
                 </div>
-                {r.status !== "approved" && (
+                {r.status !== "approved" && !r.featured && (
                   <p id={`${r.id}-hint`} className="text-on-surface-variant text-admin-meta mt-1">
                     Publiez l&apos;avis pour le mettre en premier.
                   </p>
