@@ -10,6 +10,7 @@ import { Pager } from "@/components/admin/ui/pager"
 import { PROPERTY_LABELS, isProperty } from "@/components/admin/ui/property"
 import type { Property } from "@/components/admin/ui/property"
 import { PropertySwitch } from "@/components/admin/ui/property-switch"
+import { QueryBody } from "@/components/admin/ui/query-body"
 import { StatRow, StatTile } from "@/components/admin/ui/stat-tile"
 import { orpc } from "@/lib/orpc"
 
@@ -56,9 +57,8 @@ function ReviewsPage() {
 
   // The admin endpoint returns every review for the villa in one go, so the
   // counts and the pagination below are both derived client-side.
-  const { data } = useQuery(
-    orpc.reviews.listAdmin.queryOptions({ input: { villa_slug: property } }),
-  )
+  const query = useQuery(orpc.reviews.listAdmin.queryOptions({ input: { villa_slug: property } }))
+  const { data } = query
   const reviews = data?.reviews ?? []
 
   // Read from the meta rather than averaging the rows: the published figure
@@ -93,16 +93,18 @@ function ReviewsPage() {
 
       <StatRow>
         <StatTile label="Note moyenne" value={average} />
-        <StatTile label="Total des avis" value={total} />
-        <StatTile label="Publiés" value={published} />
-        <StatTile label="Mis en avant" value={featured} />
+        <StatTile label="Total des avis" value={data ? total : "—"} />
+        <StatTile label="Publiés" value={data ? published : "—"} />
+        <StatTile label="Mis en avant" value={data ? featured : "—"} />
       </StatRow>
 
       <div className="flex flex-col gap-5">
         <RatingBreakdownCard property={property} />
 
         <AdminCard title="Avis individuels" flush>
-          <ReviewTable reviews={visible} property={property} />
+          <QueryBody query={query} subject="les avis">
+            <ReviewTable reviews={visible} property={property} />
+          </QueryBody>
           <Pager page={currentPage} maxPage={maxPage} onPageChange={goToPage} />
         </AdminCard>
       </div>

@@ -11,6 +11,7 @@ import { Pager } from "@/components/admin/ui/pager"
 import { PROPERTY_LABELS, isProperty } from "@/components/admin/ui/property"
 import type { Property } from "@/components/admin/ui/property"
 import { PropertySwitch } from "@/components/admin/ui/property-switch"
+import { QueryBody } from "@/components/admin/ui/query-body"
 import { StatTile } from "@/components/admin/ui/stat-tile"
 import { orpc } from "@/lib/orpc"
 
@@ -43,12 +44,13 @@ function ReservationsPage() {
   const { property, status, page } = Route.useSearch()
   const navigate = useNavigate({ from: Route.fullPath })
 
-  const { data } = useQuery(
+  const query = useQuery(
     orpc.bookings.list.queryOptions({
       input: { villa_slug: property, status, page, limit: PAGE_SIZE },
       placeholderData: keepPreviousData,
     }),
   )
+  const { data } = query
   const { data: totalsAll } = useQuery(
     orpc.bookings.list.queryOptions({ input: { villa_slug: property, limit: 1 } }),
   )
@@ -77,14 +79,16 @@ function ReservationsPage() {
       />
 
       <div className="mb-5 grid grid-cols-2 gap-4 md:grid-cols-6">
-        <StatTile label="Total" value={totalsAll?.total ?? 0} />
+        <StatTile label="Total" value={totalsAll?.total ?? "—"} />
         {STATUSES.map((s) => (
-          <StatTile key={s} label={BOOKING_STATUS_LABELS[s]} value={statusTotals[s] ?? 0} />
+          <StatTile key={s} label={BOOKING_STATUS_LABELS[s]} value={statusTotals[s] ?? "—"} />
         ))}
       </div>
 
       <AdminCard title="Toutes les réservations" flush>
-        <ReservationTable bookings={data?.bookings ?? []} property={property} />
+        <QueryBody query={query} subject="les réservations">
+          <ReservationTable bookings={data?.bookings ?? []} property={property} />
+        </QueryBody>
         <Pager page={page} maxPage={maxPage} onPageChange={goToPage} />
       </AdminCard>
     </div>

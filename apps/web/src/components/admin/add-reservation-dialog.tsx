@@ -22,6 +22,8 @@ import {
 import { toast } from "@/components/ui/toast"
 import { apiErrorCode, orpc } from "@/lib/orpc"
 
+import { REQUIRED, emailError, pastArrivalError, stayDatesError, utcToday } from "./validation"
+
 interface AddReservationFormValues {
   guestName: string
   guestEmail: string
@@ -112,40 +114,66 @@ export default function AddReservationDialog({ property }: AddReservationDialogP
           onSubmit={(e) => {
             void handleSubmit(onSubmit)(e)
           }}
+          noValidate
           className="flex flex-col gap-3"
         >
-          <Field>
+          <Field invalid={Boolean(errors.guestName?.message)}>
             <FieldLabel>Nom du voyageur</FieldLabel>
-            <Input {...register("guestName", { required: true })} />
+            <Input {...register("guestName", { required: REQUIRED })} />
+            <FieldError>{errors.guestName?.message}</FieldError>
           </Field>
-          <Field>
+          <Field invalid={Boolean(errors.guestEmail?.message)}>
             <FieldLabel>E-mail</FieldLabel>
-            <Input type="email" {...register("guestEmail", { required: true })} />
+            <Input
+              type="email"
+              {...register("guestEmail", { required: REQUIRED, validate: emailError })}
+            />
+            <FieldError>{errors.guestEmail?.message}</FieldError>
           </Field>
-          <Field>
+          <Field invalid={Boolean(errors.guestPhone?.message)}>
             <FieldLabel>Téléphone</FieldLabel>
-            <Input {...register("guestPhone", { required: true })} />
+            <Input {...register("guestPhone", { required: REQUIRED })} />
+            <FieldError>{errors.guestPhone?.message}</FieldError>
           </Field>
           <div className="grid grid-cols-2 gap-3">
-            <Field>
+            <Field invalid={Boolean(errors.checkIn?.message)}>
               <FieldLabel>Arrivée</FieldLabel>
-              <Input type="date" {...register("checkIn", { required: true })} />
+              <Input
+                type="date"
+                {...register("checkIn", {
+                  required: REQUIRED,
+                  validate: (checkIn) => pastArrivalError(checkIn, utcToday()),
+                  deps: "checkOut",
+                })}
+              />
+              <FieldError>{errors.checkIn?.message}</FieldError>
             </Field>
             <Field invalid={Boolean(errors.checkOut?.message)}>
               <FieldLabel>Départ</FieldLabel>
-              <Input type="date" {...register("checkOut", { required: true })} />
+              <Input
+                type="date"
+                {...register("checkOut", {
+                  required: REQUIRED,
+                  validate: (checkOut, { checkIn }) => stayDatesError(checkIn, checkOut),
+                })}
+              />
               <FieldError>{errors.checkOut?.message}</FieldError>
             </Field>
           </div>
           <div className="grid grid-cols-2 gap-3">
-            <Field>
+            <Field invalid={Boolean(errors.adults?.message)}>
               <FieldLabel>Voyageurs</FieldLabel>
               <Input
                 type="number"
-                min={1}
-                max={10}
-                {...register("adults", { required: true, valueAsNumber: true })}
+                {...register("adults", {
+                  valueAsNumber: true,
+                  validate: (adults) =>
+                    Number.isInteger(adults) && adults >= 1 && adults <= 10
+                      ? true
+                      : "Indiquez entre 1 et 10 voyageurs.",
+                })}
               />
+              <FieldError>{errors.adults?.message}</FieldError>
             </Field>
             <Field>
               <FieldLabel>Source</FieldLabel>

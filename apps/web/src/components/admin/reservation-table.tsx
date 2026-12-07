@@ -1,13 +1,16 @@
-import type {
-  BookingResponse,
-  BookingStatus,
-  PatchBookingRequest,
-} from "@casa-dana/contract/bookings"
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import type { BookingResponse, BookingStatus } from "@casa-dana/contract/bookings"
+import { useMutation, useMutationState, useQuery, useQueryClient } from "@tanstack/react-query"
+import type { MutationKey } from "@tanstack/react-query"
 import { Trash2 } from "lucide-react"
 import { useState } from "react"
 
 import { BOOKING_SOURCE_LABELS, BOOKING_STATUS_LABELS } from "@/components/admin/booking-status"
+import {
+  NEXT_TRANSITIONS,
+  TRANSITIONS,
+  deleteConfirmation,
+} from "@/components/admin/booking-transitions"
+import type { Confirmation, TransitionTarget } from "@/components/admin/booking-transitions"
 import { formatStay } from "@/components/admin/dates"
 import { ConfirmDialog } from "@/components/admin/ui/confirm-dialog"
 import { Button } from "@/components/ui/button"
@@ -21,30 +24,33 @@ function datesOverlap(aIn: string, aOut: string, bIn: string, bOut: string): boo
   return aIn < bOut && aOut > bIn
 }
 
-const NEXT_STATUSES: Record<
-  BookingStatus,
-  Array<{ status: PatchBookingRequest["status"]; label: string }>
-> = {
-  pending: [
-    { status: "approved", label: "Approuver" },
-    { status: "rejected", label: "Refuser" },
-    { status: "cancelled", label: "Annuler" },
-  ],
-  approved: [
-    { status: "paid", label: "Marquer payée" },
-    { status: "cancelled", label: "Annuler" },
-  ],
-  paid: [{ status: "cancelled", label: "Annuler" }],
-  rejected: [],
-  cancelled: [],
-}
-
 const STATUS_BADGE_CLASSES: Record<BookingStatus, string> = {
   pending: "bg-secondary-container text-on-secondary-container",
   approved: "bg-primary-container text-on-primary",
   paid: "bg-primary text-on-primary",
   rejected: "bg-error-container text-on-error-container",
   cancelled: "bg-surface-container-high text-on-surface-variant",
+}
+
+// A row is locked while its own request is in flight, so a double click cannot
+// send the same change twice.
+function usePendingIds(mutationKey: MutationKey): Array<string> {
+  return useMutationState({
+    filters: { mutationKey, status: "pending" },
+    select: ({ state: { variables } }) =>
+      typeof variables === "object" && variables !== null && "id" in variables
+        ? String(variables.id)
+        : "",
+  })
+}
+
+interface PendingAction {
+  booking: BookingResponse
+  target: TransitionTarget | "delete"
+}
+
+function confirmationFor({ booking, target }: PendingAction): Confirmation | undefined {
+  return target === "delete" ? deleteConfirmation(booking) : TRANSITIONS[target].confirm?.(booking)
 }
 
 interface ReservationTableProps {
@@ -54,7 +60,7 @@ interface ReservationTableProps {
 
 export default function ReservationTable({ bookings, property }: ReservationTableProps) {
   const queryClient = useQueryClient()
-  const [pendingDelete, setPendingDelete] = useState<string | null>(null)
+  const [pendingAction, setPendingAction] = useState<PendingAction | null>(null)
   // Invalidate at the endpoint prefix (not the exact page/limit key) so this
   // also refreshes the stat row's separate limit:1 queries, not just this page.
   const bookingsQueryKey = orpc.bookings.list.key()
@@ -86,11 +92,19 @@ export default function ReservationTable({ bookings, property }: ReservationTabl
         other.id !== b.id && datesOverlap(b.check_in, b.check_out, other.check_in, other.check_out),
     )
 
+  // The toasts name the guest, so they are built here from the mutation's
+  // variables rather than in a per-call onSuccess: TanStack drops that one when
+  // another mutate starts on the same hook before the first settles.
+  const guestOf = (id: string) => bookings.find((b) => b.id === id)
+
   const { mutate: patchStatus } = useMutation(
     orpc.bookings.patch.mutationOptions({
-      onSuccess: () => {
+      onSuccess: (_data, { id, status }) => {
+        const booking = guestOf(id)
+        if (booking !== undefined) {
+          toast(TRANSITIONS[status].done(booking))
+        }
         void queryClient.invalidateQueries({ queryKey: bookingsQueryKey })
-        toast("Statut mis à jour")
       },
       onError: () => {
         toast("Impossible de mettre à jour le statut")
@@ -100,9 +114,12 @@ export default function ReservationTable({ bookings, property }: ReservationTabl
 
   const { mutate: deleteBooking } = useMutation(
     orpc.bookings.delete.mutationOptions({
-      onSuccess: () => {
+      onSuccess: (_data, { id }) => {
+        const booking = guestOf(id)
+        if (booking !== undefined) {
+          toast(`Réservation de ${booking.guest_name} supprimée`)
+        }
         void queryClient.invalidateQueries({ queryKey: bookingsQueryKey })
-        toast("Réservation supprimée")
       },
       onError: () => {
         toast("Impossible de supprimer la réservation")
@@ -110,15 +127,28 @@ export default function ReservationTable({ bookings, property }: ReservationTabl
     }),
   )
 
-  const handleDelete = (id: string) => {
-    setPendingDelete(id)
-  }
+  const busyIds = new Set([
+    ...usePendingIds(orpc.bookings.patch.mutationKey()),
+    ...usePendingIds(orpc.bookings.delete.mutationKey()),
+  ])
 
-  const confirmDelete = () => {
-    if (pendingDelete !== null) {
-      deleteBooking({ id: pendingDelete })
+  const run = ({ booking, target }: PendingAction) => {
+    if (target === "delete") {
+      deleteBooking({ id: booking.id })
+    } else {
+      patchStatus({ id: booking.id, status: target })
     }
   }
+
+  const request = (action: PendingAction) => {
+    if (confirmationFor(action) === undefined) {
+      run(action)
+    } else {
+      setPendingAction(action)
+    }
+  }
+
+  const confirmation = pendingAction === null ? undefined : confirmationFor(pendingAction)
 
   if (bookings.length === 0) {
     return (
@@ -172,7 +202,7 @@ export default function ReservationTable({ bookings, property }: ReservationTabl
               </td>
               <td className="px-5 py-3">
                 <div className="flex flex-wrap items-center justify-end gap-1.5">
-                  {NEXT_STATUSES[b.status].map(({ status: next, label }) => {
+                  {NEXT_TRANSITIONS[b.status].map((next) => {
                     const disabled = next === "approved" && conflictingApproval(b)
                     return (
                       <Button
@@ -180,17 +210,17 @@ export default function ReservationTable({ bookings, property }: ReservationTabl
                         type="button"
                         variant="outline"
                         size="xs"
-                        disabled={disabled}
+                        disabled={disabled || busyIds.has(b.id)}
                         title={
                           disabled
                             ? "Ces dates chevauchent une réservation déjà confirmée."
                             : undefined
                         }
                         onClick={() => {
-                          patchStatus({ id: b.id, status: next })
+                          request({ booking: b, target: next })
                         }}
                       >
-                        {label}
+                        {TRANSITIONS[next].label}
                       </Button>
                     )
                   })}
@@ -200,9 +230,10 @@ export default function ReservationTable({ bookings, property }: ReservationTabl
                 <Button
                   type="button"
                   onClick={() => {
-                    handleDelete(b.id)
+                    request({ booking: b, target: "delete" })
                   }}
-                  aria-label="Supprimer la réservation"
+                  disabled={busyIds.has(b.id)}
+                  aria-label={`Supprimer la réservation de ${b.guest_name}`}
                   variant="ghost-destructive"
                   size="icon-sm"
                 >
@@ -214,12 +245,18 @@ export default function ReservationTable({ bookings, property }: ReservationTabl
         </tbody>
       </table>
       <ConfirmDialog
-        open={pendingDelete !== null}
-        question="Supprimer cette réservation ?"
-        onConfirm={confirmDelete}
+        open={confirmation !== undefined}
+        question={confirmation?.question ?? ""}
+        body={confirmation?.body}
+        confirmLabel={confirmation?.confirmLabel}
+        onConfirm={() => {
+          if (pendingAction !== null) {
+            run(pendingAction)
+          }
+        }}
         onOpenChange={(open) => {
           if (!open) {
-            setPendingDelete(null)
+            setPendingAction(null)
           }
         }}
       />

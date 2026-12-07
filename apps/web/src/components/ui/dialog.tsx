@@ -1,6 +1,7 @@
 import {
   DialogBackdrop as DialogBackdropPrimitive,
   DialogContent as DialogContentPrimitive,
+  DialogDescription as DialogDescriptionPrimitive,
   DialogTitle as DialogTitlePrimitive,
 } from "@ui-sdk/react/dialog"
 import type * as React from "react"
@@ -57,4 +58,16 @@ function DialogTitle({ className, ...props }: React.ComponentProps<typeof Dialog
   )
 }
 
-export { DialogBackdrop, DialogPopup, DialogContent, DialogTitle }
+function DialogDescription({
+  className,
+  ...props
+}: React.ComponentProps<typeof DialogDescriptionPrimitive>) {
+  return (
+    <DialogDescriptionPrimitive
+      className={cn("mb-4 text-admin text-on-surface-variant", className)}
+      {...props}
+    />
+  )
+}
+
+export { DialogBackdrop, DialogPopup, DialogContent, DialogDescription, DialogTitle }

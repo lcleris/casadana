@@ -1,6 +1,5 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { createFileRoute, useNavigate } from "@tanstack/react-router"
-import type { ComponentProps } from "react"
 
 import HistoryTable from "@/components/admin/history/history-table"
 import { AdminCard } from "@/components/admin/ui/admin-card"
@@ -10,6 +9,7 @@ import { Pager } from "@/components/admin/ui/pager"
 import { isProperty } from "@/components/admin/ui/property"
 import type { Property } from "@/components/admin/ui/property"
 import { PropertySwitch } from "@/components/admin/ui/property-switch"
+import { QueryBody } from "@/components/admin/ui/query-body"
 import { StatRow, StatTile } from "@/components/admin/ui/stat-tile"
 import { orpc } from "@/lib/orpc"
 
@@ -33,35 +33,17 @@ export const Route = createFileRoute("/admin/_authed/history")({
   component: HistoryPage,
 })
 
-interface HistoryBodyProps {
-  isError: boolean
-  isPending: boolean
-  events: ComponentProps<typeof HistoryTable>["events"]
-}
-
-function HistoryBody({ isError, isPending, events }: HistoryBodyProps) {
-  if (isError) {
-    return <EmptyState message="Impossible de charger le journal d'activité." />
-  }
-  if (isPending) {
-    return <EmptyState message="Chargement de l'activité…" />
-  }
-  if (events.length === 0) {
-    return <EmptyState message="Aucune activité pour le moment." />
-  }
-  return <HistoryTable events={events} />
-}
-
 function HistoryPage() {
   const { property, page } = Route.useSearch()
   const navigate = useNavigate({ from: Route.fullPath })
 
-  const { data, isPending, isError } = useQuery(
+  const query = useQuery(
     orpc.history.list.queryOptions({
       input: { villa_slug: property, page, limit: PAGE_SIZE },
       placeholderData: keepPreviousData,
     }),
   )
+  const { data } = query
   const events = data?.events ?? []
   const maxPage = data ? Math.max(1, Math.ceil(data.total / PAGE_SIZE)) : 1
 
@@ -82,7 +64,7 @@ function HistoryPage() {
       />
 
       <StatRow>
-        <StatTile label="Total des événements" value={data?.total ?? 0} />
+        <StatTile label="Total des événements" value={data?.total ?? "—"} />
       </StatRow>
 
       <AdminCard
@@ -90,7 +72,13 @@ function HistoryPage() {
         sub="Du plus récent au plus ancien — chaque changement de réservation, tarif, avis ou propriétaire."
         flush
       >
-        <HistoryBody isError={isError} isPending={isPending} events={events} />
+        <QueryBody query={query} subject="le journal d'activité">
+          {events.length === 0 ? (
+            <EmptyState message="Aucune activité pour le moment." />
+          ) : (
+            <HistoryTable events={events} />
+          )}
+        </QueryBody>
         <Pager page={page} maxPage={maxPage} onPageChange={goToPage} />
       </AdminCard>
     </div>
