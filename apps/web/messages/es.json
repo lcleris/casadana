@@ -250,6 +250,7 @@
   "villa_booking_cleaning_fee": "Gastos de limpieza",
   "villa_booking_concierge_fee": "Gastos de conserjería",
   "villa_booking_no_charge_note": "Aún no se ha realizado ningún cargo · Confirmación en 48 horas",
+  "villa_booking_agent_confirm": "Envía tu solicitud de reserva al anfitrión con tu nombre, correo y teléfono. No se realiza ningún cargo.",
   "villa_booking_night_booked": "Ya reservada",
   "villa_booking_night_pending": "Pendiente de confirmación",
   "villa_booking_departure_only": "Solo salida — el siguiente huésped llega por la tarde",

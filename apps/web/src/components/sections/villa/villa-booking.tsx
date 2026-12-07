@@ -58,7 +58,7 @@ function DateTrigger({ field, label, value, className, onOpen }: DateTriggerProp
         className,
       )}
     >
-      <span className={TRIGGER_LABEL_CLASS}>{label}</span>
+      <span className={TRIGGER_LABEL_CLASS}>{label}</span>{" "}
       <span className={TRIGGER_VALUE_CLASS}>{value}</span>
     </PopoverTrigger>
   )
@@ -253,31 +253,34 @@ export default function VillaBooking({ villaSlug, booking }: VillaBookingProps) 
             />
             <PopoverContent
               inline
+              keepMounted
               aria-label={
                 activeField === "out" ? m.villa_booking_check_out() : m.villa_booking_check_in()
               }
               initialFocus='[data-slot="calendar-day"][tabindex="0"]'
               className="border-outline-variant editorial-shadow absolute top-[calc(100%+8px)] right-0 left-0 z-30 border bg-white p-5"
             >
-              <VillaBookingCalendar
-                viewMonth={viewMonth}
-                onViewMonthChange={setViewMonth}
-                today={today}
-                checkIn={checkIn}
-                checkOut={checkOut}
-                stayFrom={activeField === "out" ? checkIn : null}
-                nightSets={nightSets}
-                priceCentsFor={priceCentsFor}
-                onArrivalPick={(date) => {
-                  setValue("checkIn", date, { shouldDirty: true })
-                  setValue("checkOut", null, { shouldDirty: true })
-                }}
-                onStayPick={(arrival, departure) => {
-                  setValue("checkIn", arrival, { shouldDirty: true })
-                  setValue("checkOut", departure, { shouldDirty: true })
-                  setActiveField(null)
-                }}
-              />
+              {activeField !== null && (
+                <VillaBookingCalendar
+                  viewMonth={viewMonth}
+                  onViewMonthChange={setViewMonth}
+                  today={today}
+                  checkIn={checkIn}
+                  checkOut={checkOut}
+                  stayFrom={activeField === "out" ? checkIn : null}
+                  nightSets={nightSets}
+                  priceCentsFor={priceCentsFor}
+                  onArrivalPick={(date) => {
+                    setValue("checkIn", date, { shouldDirty: true })
+                    setValue("checkOut", null, { shouldDirty: true })
+                  }}
+                  onStayPick={(arrival, departure) => {
+                    setValue("checkIn", arrival, { shouldDirty: true })
+                    setValue("checkOut", departure, { shouldDirty: true })
+                    setActiveField(null)
+                  }}
+                />
+              )}
             </PopoverContent>
           </div>
         </Popover>
@@ -294,6 +297,7 @@ export default function VillaBooking({ villaSlug, booking }: VillaBookingProps) 
 
         <Button
           type="submit"
+          data-agent-confirm={m.villa_booking_agent_confirm()}
           disabled={isPending || blockReason !== null}
           variant="editorial"
           size="editorial"
