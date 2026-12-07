@@ -11,9 +11,7 @@ interface FooterLink {
 function FooterColumn({ title, links }: { title: string; links: Array<FooterLink> }) {
   return (
     <div>
-      <h5 className="mb-4 font-mono text-[11px] font-medium tracking-[0.22em] text-white uppercase">
-        {title}
-      </h5>
+      <h5 className="text-label mb-4 font-mono font-medium text-white uppercase">{title}</h5>
       <ul className="grid gap-2.5">
         {/* Keyed on the label, not the href: two entries can point at the same
             place ("Book direct" and "Long stays" both go to #book), and sharing
@@ -40,7 +38,7 @@ function FooterBrand(): ReactNode {
     <div className="md:col-span-2 lg:col-span-1">
       <div className="font-display text-3xl text-white italic">
         {m.nav_brand_main()}
-        <small className="mt-2 block font-mono text-[10px] tracking-[0.32em] text-slate-300 uppercase not-italic">
+        <small className="text-label-sm mt-2 block font-mono text-slate-300 uppercase not-italic">
           {m.nav_brand_sub()}
         </small>
       </div>
@@ -91,7 +89,7 @@ export default function Footer() {
           <FooterColumn title={m.footer_col_follow()} links={FOLLOW_LINKS} />
         </div>
 
-        <div className="flex flex-col gap-4 pt-8 font-mono text-[10.5px] tracking-[0.22em] uppercase md:flex-row md:justify-between">
+        <div className="text-label flex flex-col gap-4 pt-8 font-mono uppercase md:flex-row md:justify-between">
           <span>{m.footer_copyright()}</span>
           <span>
             {m.footer_built_with_care()} ·{" "}

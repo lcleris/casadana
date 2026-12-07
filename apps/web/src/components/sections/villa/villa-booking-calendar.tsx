@@ -31,7 +31,7 @@ function MonthNav({ viewMonth, onViewMonthChange }: MonthNavProps) {
       >
         <ChevronLeft size={14} />
       </button>
-      <h4 className="font-display text-primary text-[17px] italic">{fmtMonth(viewMonth)}</h4>
+      <h4 className="font-display text-primary text-title-sm italic">{fmtMonth(viewMonth)}</h4>
       <button
         type="button"
         onClick={() => {
@@ -48,7 +48,7 @@ function MonthNav({ viewMonth, onViewMonthChange }: MonthNavProps) {
 
 function Legend() {
   return (
-    <ul className="text-on-surface-variant mt-4 flex flex-wrap gap-x-4 gap-y-2 font-mono text-[9.5px] tracking-[0.12em] uppercase">
+    <ul className="text-on-surface-variant text-micro tracking-label mt-4 flex flex-wrap gap-x-4 gap-y-2 font-mono uppercase">
       <li className="inline-flex items-center gap-2">
         <span
           aria-hidden
@@ -108,7 +108,7 @@ const FILL_CLASS = {
 
 function DayPrice({ priceCents }: { priceCents: number }) {
   return (
-    <span className="text-on-surface-variant font-mono text-[9px] leading-none">
+    <span className="text-on-surface-variant text-micro font-mono leading-none">
       €{Math.round(priceCents / 100)}
     </span>
   )
@@ -136,7 +136,7 @@ function DayButton({ day, state, priceCents, onPick, onHover }: DayButtonProps) 
       }}
       style={{ backgroundImage: state.background }}
       className={cn(
-        "text-on-surface flex min-h-[42px] items-center justify-center text-[13px] transition-colors",
+        "text-on-surface flex min-h-[42px] items-center justify-center text-small transition-colors",
         FILL_CLASS[state.fill],
       )}
     >
@@ -169,7 +169,7 @@ function HeldDay({
       title={booked ? m.villa_booking_night_booked() : m.villa_booking_night_pending()}
       style={{ backgroundImage: background }}
       className={cn(
-        "flex min-h-[42px] cursor-not-allowed items-center justify-center text-[13px]",
+        "flex min-h-[42px] cursor-not-allowed items-center justify-center text-small",
         booked
           ? "text-on-surface-variant/50 line-through"
           : "text-secondary decoration-secondary/60 underline decoration-dashed decoration-2 underline-offset-4",
@@ -184,7 +184,7 @@ function DayCell({ cell, priceCentsFor, onPick, onHover, ...rest }: DayCellProps
   const state = dayCellState({ date: cell.date, ...rest })
   if (state.kind === "blank") {
     return (
-      <span className="text-outline-variant flex min-h-[42px] cursor-default items-center justify-center text-[13px]">
+      <span className="text-outline-variant text-small flex min-h-[42px] cursor-default items-center justify-center">
         {cell.d}
       </span>
     )
@@ -237,7 +237,7 @@ export function VillaBookingCalendar({
         {getDaysOfWeek().map((d) => (
           <div
             key={d}
-            className="text-on-surface-variant py-2 text-center font-mono text-[9.5px] tracking-[0.15em] uppercase"
+            className="text-on-surface-variant text-micro tracking-label py-2 text-center font-mono uppercase"
           >
             {d}
           </div>

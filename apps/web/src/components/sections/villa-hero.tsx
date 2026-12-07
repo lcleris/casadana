@@ -27,7 +27,7 @@ interface BandCell extends Stat {
 // The licence's top margin is larger than the editorial one so that the two
 // sit on a shared baseline despite the ten-point difference in body size.
 const BAND_VALUE_CLASS: Record<BandCellKind, string> = {
-  editorial: "font-display mt-1.5 text-xl italic md:text-[22px]",
+  editorial: "font-display mt-1.5 text-xl italic md:text-title",
   licence: "mt-[13px] font-mono text-[12px] tracking-[0.02em] tabular-nums",
 }
 
@@ -98,9 +98,7 @@ function HeroBand({ cells }: { cells: Array<BandCell> }) {
     >
       {cells.map((cell, i) => (
         <div key={cell.label} className={bandCellClass(i, cells.length)}>
-          <div className="font-mono text-[10px] tracking-[0.22em] text-white/70 uppercase">
-            {cell.label}
-          </div>
+          <div className="text-label-sm font-mono text-white/70 uppercase">{cell.label}</div>
           <div className={BAND_VALUE_CLASS[cell.kind]}>{cell.value}</div>
         </div>
       ))}
@@ -161,10 +159,7 @@ export default function VillaHero({
         <div>
           <div className="mb-7 flex flex-wrap items-baseline gap-x-4 gap-y-2">
             {eyebrow.map((line) => (
-              <span
-                key={line}
-                className="font-mono text-[11px] tracking-[0.22em] text-white/85 uppercase"
-              >
+              <span key={line} className="text-label font-mono text-white/85 uppercase">
                 {line}
               </span>
             ))}
@@ -186,7 +181,7 @@ export default function VillaHero({
         <HeroBand cells={cells} />
 
         <div className="flex flex-col items-start justify-between gap-4 py-7 md:flex-row md:items-center md:py-8">
-          <div className="font-display text-[26px] italic md:text-[28px]">
+          <div className="font-display text-title-lg italic">
             €{amount}
             <small className="ml-1 font-sans text-[12px] tracking-[0.05em] text-white/75 not-italic">
               {priceLabel}
@@ -194,7 +189,7 @@ export default function VillaHero({
           </div>
           <a
             href="#about"
-            className="inline-flex items-center gap-3 font-mono text-[11px] tracking-[0.22em] uppercase"
+            className="text-label inline-flex items-center gap-3 font-mono uppercase"
           >
             <span>{m.villa_hero_scroll()}</span>
             <span className="relative h-px w-16 overflow-hidden bg-white/40">

@@ -14,7 +14,7 @@ const BREAKDOWN_FIELDS = [
 
 function CategoryBar({ label, score }: { label: string; score: number | null }) {
   return (
-    <div className="grid grid-cols-[100px_1fr_auto] items-center gap-3 text-[12.5px]">
+    <div className="text-admin-meta grid grid-cols-[100px_1fr_auto] items-center gap-3">
       <span className="text-on-surface-variant font-semibold">{label}</span>
       {score === null ? (
         <span className="text-on-surface-variant/70 col-span-2 italic">Pas encore noté</span>
@@ -54,7 +54,7 @@ export default function RatingBreakdownCard({ property }: RatingBreakdownCardPro
             {/* display_avg reads 0 with nothing approved, so the count is what tells
                 an empty villa apart from a genuine average. */}
             {meta.display_count === 0 ? (
-              <p className="text-on-surface-variant text-[13.5px]">
+              <p className="text-on-surface-variant text-admin">
                 Aucun avis publié pour le moment.
               </p>
             ) : (
@@ -63,7 +63,7 @@ export default function RatingBreakdownCard({ property }: RatingBreakdownCardPro
                   {meta.display_avg.toFixed(2)}
                   <span className="text-on-surface-variant ml-1 text-base font-normal">/5</span>
                 </p>
-                <p className="text-on-surface-variant mt-1.5 text-[12.5px]">
+                <p className="text-on-surface-variant text-admin-meta mt-1.5">
                   Sur {meta.display_count} avis publié{meta.display_count === 1 ? "" : "s"}
                 </p>
               </>

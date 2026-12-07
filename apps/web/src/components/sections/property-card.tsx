@@ -3,6 +3,7 @@ import { ArrowRight } from "lucide-react"
 import { DynamicIcon } from "lucide-react/dynamic"
 import type { IconName } from "lucide-react/dynamic"
 
+import { buttonVariants } from "@/components/ui/button"
 import type { GalleryCategory } from "@/constants/gallery-categories.const"
 import { useBaseNightlyEuros } from "@/lib/use-base-nightly-euros"
 import { usePublishedRating } from "@/lib/use-published-rating"
@@ -56,7 +57,7 @@ function PropertyImage({
           className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
         />
       </Link>
-      <div className="bg-background text-primary editorial-shadow absolute top-6 left-6 px-4 py-2.5 font-mono text-[10.5px] tracking-[0.22em] uppercase">
+      <div className="bg-background text-primary editorial-shadow text-label absolute top-6 left-6 px-4 py-2.5 font-mono uppercase">
         {badge}
       </div>
     </div>
@@ -69,7 +70,7 @@ function PropertyFeatures({ features }: { features: PropertyCardProps["features"
       {features.map((feature) => (
         <div
           key={feature.label}
-          className="flex items-center gap-2.5 font-mono text-[11px] tracking-[0.18em] uppercase"
+          className="text-label flex items-center gap-2.5 font-mono uppercase"
         >
           <DynamicIcon name={feature.icon} size={16} strokeWidth={1.5} className="text-secondary" />
           {feature.label}
@@ -92,15 +93,15 @@ function PropertyMeta({ villaId, price }: Pick<PropertyCardProps, "price"> & { v
 
   return (
     <div className="flex flex-col items-start justify-between gap-3 md:flex-row md:items-baseline">
-      <div className="font-display text-primary text-[26px] italic">
+      <div className="font-display text-primary text-title-lg italic">
         {m.prop_price_from()} {price.currency}
         {amount}
-        <small className="text-on-surface-variant ml-1 font-sans text-[13px] not-italic">
+        <small className="text-on-surface-variant text-small ml-1 font-sans not-italic">
           {m.prop_price_per_night()}
         </small>
       </div>
       {rating && (
-        <div className="text-on-surface-variant font-mono text-[11px] tracking-[0.15em]">
+        <div className="text-on-surface-variant text-label font-mono">
           <span className="text-secondary mr-1 tracking-[2px]">
             {"★".repeat(rating.filledStars)}
             {"☆".repeat(5 - rating.filledStars)}
@@ -144,7 +145,7 @@ export default function PropertyCard({
           </div>
 
           <div className={cn("order-2 space-y-6", isLeft ? "md:pl-8" : "md:order-1 md:pr-8")}>
-            <span className="bg-secondary-container text-on-secondary-container inline-block rounded-full px-3.5 py-1.5 font-mono text-[11px] tracking-[0.22em] uppercase">
+            <span className="bg-secondary-container text-on-secondary-container text-label inline-block rounded-full px-3.5 py-1.5 font-mono uppercase">
               {category}
             </span>
 
@@ -158,7 +159,7 @@ export default function PropertyCard({
               {lead}
             </p>
 
-            <div className="text-on-surface-variant grid max-w-[50ch] gap-3.5 text-[15.5px] leading-relaxed">
+            <div className="text-on-surface-variant text-body grid max-w-[50ch] gap-3.5 leading-relaxed">
               {description.map((paragraph) => (
                 <p key={paragraph}>{paragraph}</p>
               ))}
@@ -171,7 +172,7 @@ export default function PropertyCard({
             <Link
               to="/villa/$villaId"
               params={{ villaId: id }}
-              className="bg-primary text-on-primary hover:bg-primary-container inline-flex items-center gap-3 px-7 py-[18px] font-mono text-[11px] tracking-[0.28em] uppercase transition-colors"
+              className={buttonVariants({ variant: "editorial", size: "editorial" })}
             >
               {exploreLabel}
               <ArrowRight size={14} />

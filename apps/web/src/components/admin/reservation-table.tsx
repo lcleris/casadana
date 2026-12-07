@@ -122,7 +122,7 @@ export default function ReservationTable({ bookings, property }: ReservationTabl
 
   if (bookings.length === 0) {
     return (
-      <div className="text-on-surface-variant px-5 py-10 text-center text-[13.5px]">
+      <div className="text-on-surface-variant text-admin px-5 py-10 text-center">
         Aucune réservation pour le moment — les demandes « Demander à réserver » envoyées depuis le
         site public arriveront ici.
       </div>
@@ -131,9 +131,9 @@ export default function ReservationTable({ bookings, property }: ReservationTabl
 
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[720px] border-collapse text-[13px]">
+      <table className="text-admin w-full min-w-[720px] border-collapse">
         <thead>
-          <tr className="border-outline-variant bg-surface-container-low text-on-surface-variant border-b text-left text-[10.5px] font-semibold tracking-[0.08em] uppercase">
+          <tr className="border-outline-variant bg-surface-container-low text-on-surface-variant text-admin-caps border-b text-left font-semibold uppercase">
             <th className="px-5 py-2.5">Voyageur</th>
             <th className="px-5 py-2.5">Dates</th>
             <th className="px-5 py-2.5">Voyageurs</th>
@@ -163,7 +163,7 @@ export default function ReservationTable({ bookings, property }: ReservationTabl
               <td className="px-5 py-3">
                 <div className="flex flex-wrap items-center gap-1.5">
                   <span
-                    className={`inline-flex items-center rounded-full px-2.5 py-1 text-[11.5px] font-semibold ${STATUS_BADGE_CLASSES[b.status]}`}
+                    className={`text-admin-meta inline-flex items-center rounded-full px-2.5 py-1 font-semibold ${STATUS_BADGE_CLASSES[b.status]}`}
                   >
                     {BOOKING_STATUS_LABELS[b.status] ?? b.status}
                   </span>
@@ -192,16 +192,17 @@ export default function ReservationTable({ bookings, property }: ReservationTabl
                 </div>
               </td>
               <td className="px-5 py-3">
-                <button
+                <Button
                   type="button"
                   onClick={() => {
                     handleDelete(b.id)
                   }}
                   aria-label="Supprimer la réservation"
-                  className="text-on-surface-variant hover:bg-error-container hover:text-on-error-container rounded-md p-1.5"
+                  variant="ghost-destructive"
+                  size="icon-sm"
                 >
                   <Trash2 className="size-3.5" />
-                </button>
+                </Button>
               </td>
             </tr>
           ))}

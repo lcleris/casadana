@@ -56,7 +56,7 @@ export default function VillaExperiences({ data }: VillaExperiencesProps) {
       <div className="mx-auto max-w-[1440px] px-6 md:px-10">
         <div className="mb-12 grid items-end gap-6 md:mb-16 md:grid-cols-[auto_1fr] md:gap-10">
           <div>
-            <span className="text-secondary-fixed inline-flex items-center gap-3 font-mono text-[11px] tracking-[0.22em] uppercase before:block before:h-px before:w-6 before:bg-current">
+            <span className="text-secondary-fixed text-label inline-flex items-center gap-3 font-mono uppercase before:block before:h-px before:w-6 before:bg-current">
               {data.chapter}
             </span>
             <h2 className="font-display mt-4 text-[clamp(40px,5.4vw,72px)] leading-none font-light tracking-[-0.025em] text-white">
@@ -64,7 +64,7 @@ export default function VillaExperiences({ data }: VillaExperiencesProps) {
               <em className="italic-display text-secondary-fixed block">{data.titleItalic}</em>
             </h2>
           </div>
-          <p className="max-w-[44ch] justify-self-start text-[15px] leading-relaxed text-white/70 md:justify-self-end md:text-right">
+          <p className="text-body max-w-[44ch] justify-self-start leading-relaxed text-white/70 md:justify-self-end md:text-right">
             {data.description}
           </p>
         </div>
@@ -79,24 +79,20 @@ export default function VillaExperiences({ data }: VillaExperiencesProps) {
                 borderColor: "oklch(36% 0.07 257)",
               }}
             >
-              <span className="absolute top-6 right-6 font-mono text-[10px] tracking-[0.15em] uppercase opacity-50">
+              <span className="text-label-sm absolute top-6 right-6 font-mono uppercase opacity-50">
                 {entry.tag}
               </span>
               <div>
-                <div className="text-secondary-fixed font-mono text-[10.5px] tracking-[0.22em]">
-                  {entry.number}
-                </div>
+                <div className="text-secondary-fixed text-label font-mono">{entry.number}</div>
                 <div className="text-secondary-fixed my-5 flex h-[52px] w-[52px] items-center justify-center rounded-full border border-white/30">
                   <ExperienceIcon icon={entry.icon} />
                 </div>
-                <h3 className="font-display mb-2.5 text-[28px] leading-tight font-normal tracking-[-0.01em] italic">
+                <h3 className="font-display text-title-lg mb-2.5 leading-tight font-normal tracking-[-0.01em] italic">
                   {entry.title}
                 </h3>
-                <p className="text-[13.5px] leading-relaxed text-white/75">{entry.description}</p>
+                <p className="text-body leading-relaxed text-white/75">{entry.description}</p>
               </div>
-              <div className="text-secondary-fixed mt-6 font-mono text-[10.5px] tracking-[0.22em]">
-                {entry.location}
-              </div>
+              <div className="text-secondary-fixed text-label mt-6 font-mono">{entry.location}</div>
             </article>
           ))}
         </div>

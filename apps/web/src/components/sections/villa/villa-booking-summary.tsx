@@ -22,7 +22,7 @@ export function VillaBookingSummary({
   total,
 }: VillaBookingSummaryProps) {
   return (
-    <div className="border-outline-variant mt-6 grid gap-3 border-t pt-5 text-[13.5px]">
+    <div className="border-outline-variant text-body mt-6 grid gap-3 border-t pt-5">
       {priceBreakdown.length > 1 ? (
         priceBreakdown.map(({ priceCents, count }) => (
           <div key={priceCents} className="text-on-surface-variant flex justify-between">
@@ -56,7 +56,7 @@ export function VillaBookingSummary({
           <span>€{conciergeFee.toLocaleString()}</span>
         </div>
       )}
-      <div className="font-display text-primary border-outline-variant mt-1 flex justify-between border-t pt-3.5 text-[22px] italic">
+      <div className="font-display text-primary border-outline-variant text-title mt-1 flex justify-between border-t pt-3.5 italic">
         <span>{m.villa_booking_total()}</span>
         <span>€{total.toLocaleString()}</span>
       </div>

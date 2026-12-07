@@ -36,9 +36,8 @@ type ActiveField = "in" | "out" | null
 
 const PANEL_CLASS =
   "bg-background border-outline-variant editorial-shadow border p-6 md:sticky md:top-28 md:p-8"
-const TRIGGER_LABEL_CLASS =
-  "text-on-surface-variant block font-mono text-[10px] tracking-[0.22em] uppercase"
-const TRIGGER_VALUE_CLASS = "font-display text-primary mt-1 block text-[17px] italic"
+const TRIGGER_LABEL_CLASS = "text-on-surface-variant block font-mono text-label-sm uppercase"
+const TRIGGER_VALUE_CLASS = "font-display text-primary mt-1 block text-title-sm italic"
 
 interface DateTriggerProps {
   label: string
@@ -73,8 +72,8 @@ interface RatingStripProps {
 
 function RatingStrip({ filledStars, score, count }: RatingStripProps) {
   return (
-    <div className="border-outline-variant mb-6 flex flex-col gap-1 border-b pb-6 font-mono text-[11px] tracking-[0.1em]">
-      <span className="text-secondary text-[13px] tracking-[2px]">
+    <div className="border-outline-variant text-label mb-6 flex flex-col gap-1 border-b pb-6 font-mono">
+      <span className="text-secondary text-small tracking-[2px]">
         {"★".repeat(filledStars)}
         {"☆".repeat(5 - filledStars)}
       </span>
@@ -256,12 +255,10 @@ export default function VillaBooking({ villaSlug, booking }: VillaBookingProps) 
     return (
       <aside id="book" className={PANEL_CLASS}>
         <div className="text-center">
-          <h3 className="font-display text-primary text-[28px] italic">
+          <h3 className="font-display text-primary text-title-lg italic">
             {m.villa_booking_success_title()}
           </h3>
-          <p className="text-on-surface-variant mt-3 text-[15px]">
-            {m.villa_booking_success_body()}
-          </p>
+          <p className="text-on-surface-variant text-body mt-3">{m.villa_booking_success_body()}</p>
         </div>
       </aside>
     )
@@ -330,7 +327,7 @@ export default function VillaBooking({ villaSlug, booking }: VillaBookingProps) 
         <ContactFields register={register} />
 
         {topLevelError !== null && (
-          <p className="border-error/30 bg-error-container/20 text-error mt-3 border px-3 py-2 text-[13px]">
+          <p className="border-error/30 bg-error-container/20 text-error text-small mt-3 border px-3 py-2">
             {topLevelError}
           </p>
         )}
@@ -338,20 +335,23 @@ export default function VillaBooking({ villaSlug, booking }: VillaBookingProps) 
         <Button
           type="submit"
           disabled={isPending || blockReason !== null}
-          className="bg-primary text-on-primary hover:bg-primary-container mt-4 inline-flex h-auto w-full items-center justify-center gap-3 rounded-none px-6 py-[18px] font-mono text-[11px] tracking-[0.28em] uppercase disabled:opacity-60"
+          variant="editorial"
+          size="editorial"
+          className="mt-4 w-full"
         >
           {isPending ? m.villa_booking_request_sending() : m.villa_booking_request_book()}
           {!isPending && <ArrowRight size={12} />}
         </Button>
         {blockReason !== null && (
-          <output className="text-on-surface-variant mt-2 block text-center text-[12.5px]">
+          <output className="text-on-surface-variant text-small mt-2 block text-center">
             {blockReason}
           </output>
         )}
         <Button
           type="button"
-          variant="outline"
-          className="text-primary border-outline-variant hover:bg-surface-container-low mt-2.5 h-auto w-full rounded-none border px-6 py-4 font-mono text-[11px] tracking-[0.28em] uppercase"
+          variant="editorial-outline"
+          size="editorial"
+          className="mt-2.5 w-full"
         >
           {m.villa_booking_contact_host()}
         </Button>

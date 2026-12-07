@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { useForm } from "react-hook-form"
 
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import {
   Dialog,
   DialogClose,
@@ -92,7 +92,7 @@ export default function AddReservationDialog({ property }: AddReservationDialogP
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={<Button type="button" />}>Ajouter une réservation</DialogTrigger>
+      <DialogTrigger className={buttonVariants()}>Ajouter une réservation</DialogTrigger>
       <DialogContent>
         <DialogTitle>Ajouter une réservation</DialogTitle>
         <form
@@ -149,7 +149,7 @@ export default function AddReservationDialog({ property }: AddReservationDialogP
             </Field>
           </div>
           <div className="mt-2 flex justify-end gap-2.5">
-            <DialogClose render={<Button type="button" variant="outline" />}>Annuler</DialogClose>
+            <DialogClose className={buttonVariants({ variant: "outline" })}>Annuler</DialogClose>
             <Button type="submit" disabled={isPending}>
               {isPending ? "Enregistrement…" : "Enregistrer la réservation"}
             </Button>

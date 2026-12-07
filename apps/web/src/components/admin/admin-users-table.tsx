@@ -4,6 +4,7 @@ import { Trash2 } from "lucide-react"
 import { useState } from "react"
 
 import { ConfirmDialog } from "@/components/admin/ui/confirm-dialog"
+import { Button } from "@/components/ui/button"
 import { useToast } from "@/components/ui/toast"
 import { orpc } from "@/lib/orpc"
 
@@ -31,7 +32,7 @@ function UserRow({ user, isSelf, onDelete }: UserRowProps) {
       </td>
       <td className="px-5 py-3">
         {!isSelf && (
-          <button
+          <Button
             type="button"
             onClick={() => {
               if (user.id !== undefined && user.id !== "") {
@@ -39,10 +40,11 @@ function UserRow({ user, isSelf, onDelete }: UserRowProps) {
               }
             }}
             aria-label="Supprimer l'administrateur"
-            className="text-on-surface-variant hover:bg-error-container hover:text-on-error-container rounded-md p-1.5"
+            variant="ghost-destructive"
+            size="icon-sm"
           >
             <Trash2 className="size-3.5" />
-          </button>
+          </Button>
         )}
       </td>
     </tr>
@@ -81,7 +83,7 @@ export default function AdminUsersTable() {
 
   if (users.length === 0) {
     return (
-      <div className="text-on-surface-variant px-5 py-10 text-center text-[13.5px]">
+      <div className="text-on-surface-variant text-admin px-5 py-10 text-center">
         Aucun compte administrateur pour le moment.
       </div>
     )
@@ -89,9 +91,9 @@ export default function AdminUsersTable() {
 
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[480px] border-collapse text-[13px]">
+      <table className="text-admin w-full min-w-[480px] border-collapse">
         <thead>
-          <tr className="border-outline-variant bg-surface-container-low text-on-surface-variant border-b text-left text-[10.5px] font-semibold tracking-[0.08em] uppercase">
+          <tr className="border-outline-variant bg-surface-container-low text-on-surface-variant text-admin-caps border-b text-left font-semibold uppercase">
             <th className="px-5 py-2.5">E-mail</th>
             <th className="px-5 py-2.5">Ajouté le</th>
             <th className="px-5 py-2.5">

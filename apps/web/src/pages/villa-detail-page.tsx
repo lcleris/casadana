@@ -66,7 +66,7 @@ export default function VillaDetailPage() {
   if (!villa) {
     return (
       <section className="mx-auto max-w-[1440px] px-6 py-32 md:px-10">
-        <span className="text-secondary inline-flex items-center gap-3 font-mono text-[11px] tracking-[0.22em] uppercase before:block before:h-px before:w-6 before:bg-current">
+        <span className="text-secondary text-label inline-flex items-center gap-3 font-mono uppercase before:block before:h-px before:w-6 before:bg-current">
           {m.villa_not_found_index()}
         </span>
         <h1 className="font-display text-primary mt-4 text-[clamp(40px,5vw,64px)] font-light italic">

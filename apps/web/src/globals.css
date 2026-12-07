@@ -1,5 +1,5 @@
+@import "@ui-sdk/core/layer.css";
 @import "tailwindcss";
-@import "@fontsource-variable/geist";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -58,7 +58,7 @@
   --color-outline: oklch(55.5% 0.03 60);
   --color-outline-variant: oklch(79.5% 0.02 60);
 
-  /* shadcn/base-ui token aliases.
+  /* shadcn token aliases.
      components/ui/* is written against shadcn naming; the palette above is
      Material 3. Without these the classes resolve to nothing and text falls
      back to the body colour (e.g. black labels on bg-primary buttons). */
@@ -84,6 +84,30 @@
   --font-headline: "Fraunces", "Noto Serif", Georgia, serif;
   --font-label: "Inter", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  /* Type roles (DESIGN.md > Typography). A role carries its size and, for
+     caps roles, its tracking; family and case stay classes (font-mono uppercase).
+     Keep in step with TEXT_ROLES in src/lib/utils.ts. */
+  --text-micro: 9px;
+  --text-label-sm: 10px;
+  --text-label-sm--letter-spacing: 0.22em;
+  --text-label: 11px;
+  --text-label--letter-spacing: 0.22em;
+  --text-button: 11px;
+  --text-button--letter-spacing: 0.28em;
+  --text-small: 13px;
+  --text-body: 15px;
+  --text-lead: 20px;
+  --text-title-sm: 18px;
+  --text-title: 22px;
+  --text-title-lg: 28px;
+  --text-admin-caps: 10.5px;
+  --text-admin-caps--letter-spacing: 0.08em;
+  --text-admin-meta: 12.5px;
+  --text-admin: 13.5px;
+  --text-admin-title: 14.5px;
+
+  --tracking-label: 0.22em;
 
   --shadow-editorial:
     0 30px 60px -25px oklch(23.6% 0.108 253 / 0.18), 0 8px 24px -12px oklch(23.6% 0.108 253 / 0.1);
@@ -146,11 +170,5 @@
   100% {
     transform: scaleX(0);
     transform-origin: right;
-  }
-}
-
-@supports (font-variation-settings: normal) {
-  :root {
-    --font-geist-sans: "Geist Variable";
   }
 }

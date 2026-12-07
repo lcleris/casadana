@@ -7,6 +7,7 @@ import { REVIEW_STATUS_LABELS, REVIEW_STATUSES } from "@/components/admin/review
 import { ConfirmDialog } from "@/components/admin/ui/confirm-dialog"
 import { EmptyState } from "@/components/admin/ui/empty-state"
 import { Toggle } from "@/components/admin/ui/toggle"
+import { Button } from "@/components/ui/button"
 import { useToast } from "@/components/ui/toast"
 import { orpc } from "@/lib/orpc"
 
@@ -107,9 +108,9 @@ export default function ReviewTable({ reviews, property }: ReviewTableProps) {
 
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[720px] border-collapse text-[13px]">
+      <table className="text-admin w-full min-w-[720px] border-collapse">
         <thead>
-          <tr className="border-outline-variant bg-surface-container-low text-on-surface-variant border-b text-left text-[10.5px] font-semibold tracking-[0.08em] uppercase">
+          <tr className="border-outline-variant bg-surface-container-low text-on-surface-variant text-admin-caps border-b text-left font-semibold uppercase">
             <th className="px-5 py-2.5">Voyageur</th>
             <th className="px-5 py-2.5">Note</th>
             <th className="px-5 py-2.5">Commentaire</th>
@@ -125,12 +126,14 @@ export default function ReviewTable({ reviews, property }: ReviewTableProps) {
             <tr key={r.id} className="border-outline-variant border-b last:border-0">
               <td className="px-5 py-3 align-top">
                 <p className="text-on-surface font-semibold">{r.author_name}</p>
-                {r.meta && <p className="text-on-surface-variant mt-0.5 text-[11.5px]">{r.meta}</p>}
+                {r.meta && (
+                  <p className="text-on-surface-variant text-admin-meta mt-0.5">{r.meta}</p>
+                )}
               </td>
               <td className="px-5 py-3 align-top">
                 <Stars rating={r.rating} />
               </td>
-              <td className="text-on-surface-variant max-w-[340px] px-5 py-3 align-top text-[12.5px]">
+              <td className="text-on-surface-variant text-admin-meta max-w-[340px] px-5 py-3 align-top">
                 <p className="line-clamp-3">{r.body}</p>
               </td>
               <td className="px-5 py-3 align-top">
@@ -152,7 +155,7 @@ export default function ReviewTable({ reviews, property }: ReviewTableProps) {
                       handleStatus(r, status)
                     }
                   }}
-                  className="border-outline-variant text-on-surface h-8 rounded-lg border bg-transparent px-2.5 text-[12.5px]"
+                  className="border-outline-variant text-on-surface text-admin-meta h-8 rounded-lg border bg-transparent px-2.5"
                 >
                   {REVIEW_STATUSES.map((s) => (
                     <option key={s} value={s}>
@@ -162,16 +165,17 @@ export default function ReviewTable({ reviews, property }: ReviewTableProps) {
                 </select>
               </td>
               <td className="px-5 py-3 align-top">
-                <button
+                <Button
                   type="button"
                   onClick={() => {
                     handleDelete(r)
                   }}
                   aria-label={`Supprimer l'avis de ${r.author_name}`}
-                  className="text-on-surface-variant hover:bg-error-container hover:text-on-error-container rounded-md p-1.5"
+                  variant="ghost-destructive"
+                  size="icon-sm"
                 >
                   <Trash2 className="size-3.5" />
-                </button>
+                </Button>
               </td>
             </tr>
           ))}
