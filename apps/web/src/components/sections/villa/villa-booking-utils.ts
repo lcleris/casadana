@@ -28,12 +28,6 @@ export interface NightSets {
   pending: Set<string>
 }
 
-export interface CalendarCell {
-  key: string
-  d: number
-  date: Date | null
-}
-
 export const getDaysOfWeek = () => [
   m.villa_booking_day_mo(),
   m.villa_booking_day_tu(),
@@ -129,7 +123,7 @@ function nightState(sets: NightSets, date: Date): NightState {
   return sets.pending.has(key) ? "pending" : "free"
 }
 
-export function isUnavailable(sets: NightSets, date: Date): boolean {
+function isUnavailable(sets: NightSets, date: Date): boolean {
   return nightState(sets, date) !== "free"
 }
 
@@ -137,13 +131,40 @@ export function isUnavailable(sets: NightSets, date: Date): boolean {
 // departure. The departure day is left out on purpose — check-out is in the
 // morning and check-in in the afternoon, so one guest can leave on the day
 // the next one arrives.
-export function isStayFree(sets: NightSets, from: Date, to: Date): boolean {
+function isStayFree(sets: NightSets, from: Date, to: Date): boolean {
   for (let day = from; day < to; day = addDays(day, 1)) {
     if (isUnavailable(sets, day)) {
       return false
     }
   }
   return true
+}
+
+// Whether `date` can be the departure of a stay that arrives on `from`.
+export function canEndStay(sets: NightSets, from: Date, date: Date): boolean {
+  return date > from && isStayFree(sets, from, date)
+}
+
+// What a press on the calendar does next: start a stay (or, opened from the
+// departure field, end the one arriving on `stayFrom`), or end the stay the
+// calendar has started on `anchor`.
+export type Picking =
+  | { kind: "arrival"; stayFrom: Date | null }
+  | { kind: "departure"; anchor: Date }
+
+// Days a press cannot pick. While a departure is being picked the calendar
+// checks every day of the range against this, so only the departure day's own
+// night may be held: that is the next guest arriving the same afternoon.
+export function isUnpickable(sets: NightSets, date: Date, picking: Picking): boolean {
+  if (picking.kind === "arrival") {
+    const { stayFrom } = picking
+    return isUnavailable(sets, date) && !(stayFrom !== null && canEndStay(sets, stayFrom, date))
+  }
+  // An earlier day becomes the arrival, with the anchor as departure.
+  if (date < picking.anchor) {
+    return isUnavailable(sets, date)
+  }
+  return date > picking.anchor && !isStayFree(sets, picking.anchor, date)
 }
 
 const earlier = (a: Date, b: Date) => (a < b ? a : b)
@@ -251,25 +272,6 @@ const BLOCK_RULES: Array<BlockRule> = [
 export function getBlockReason(sets: NightSets, values: BlockValues): string | null {
   const rule = BLOCK_RULES.find((r) => r.broken(sets, values))
   return rule === undefined ? null : rule.reason()
-}
-
-export function buildCalendarCells(viewMonth: Date): Array<CalendarCell> {
-  const y = viewMonth.getFullYear()
-  const mo = viewMonth.getMonth()
-  const first = new Date(y, mo, 1)
-  const startDow = (first.getDay() + 6) % 7
-  const daysInMonth = new Date(y, mo + 1, 0).getDate()
-  const prevDays = new Date(y, mo, 0).getDate()
-
-  const out: Array<CalendarCell> = []
-  for (let i = startDow; i > 0; i -= 1) {
-    const d = prevDays - i + 1
-    out.push({ key: `prev-${d}`, d, date: null })
-  }
-  for (let d = 1; d <= daysInMonth; d += 1) {
-    out.push({ key: `day-${d}`, d, date: new Date(y, mo, d) })
-  }
-  return out
 }
 
 const FIELD_MAP: Record<string, keyof BookingFormValues> = {
@@ -393,17 +395,20 @@ type DayCellState =
 export type OpenDayState = Extract<DayCellState, { kind: "open" }>
 
 interface DayCellInput {
-  date: Date | null
+  date: Date
   today: Date
   checkIn: Date
-  shownOut: Date | null
-  previewOut: Date | null
   nightSets: NightSets
-  canDepartOn: (date: Date) => boolean
+  // What the calendar says about the day: whether a press can pick it, whether
+  // it ends the range shown (or being picked), or lies strictly inside it.
+  pickable: boolean
+  rangeEdge: boolean
+  between: boolean
+  previewing: boolean
 }
 
-function openDayFill(inRange: boolean, previewing: boolean, isEdge: boolean) {
-  if (inRange) {
+function openDayFill(between: boolean, previewing: boolean, isEdge: boolean) {
+  if (between) {
     return previewing ? "range-preview" : "range"
   }
   return isEdge ? "none" : "hover"
@@ -416,63 +421,34 @@ function openDayTitle(departureOnly: boolean, arrivalAfterDeparture: boolean) {
   return arrivalAfterDeparture ? "arrival-after-departure" : "none"
 }
 
-function isDay(date: Date, other: Date | null): boolean {
-  return other !== null && sameDay(date, other)
-}
-
-interface OpenDayFacts {
-  date: Date
-  background: string | undefined
-  isEdge: boolean
-  isCO: boolean
-  departureOnly: boolean
-  // The previous guest leaves that morning, the next one can arrive.
-  arrivalAfterDeparture: boolean
-  inRange: boolean
-  previewing: boolean
-}
-
-function openDayState(facts: OpenDayFacts): OpenDayState {
-  const { isEdge, departureOnly, inRange, previewing } = facts
-  return {
-    kind: "open",
-    date: facts.date,
-    background: facts.background,
-    title: openDayTitle(departureOnly, facts.arrivalAfterDeparture),
-    // No night is bought on a departure day, so it carries no price.
-    showPrice: !(isEdge || departureOnly),
-    isEdge,
-    checkoutPreview: facts.isCO && previewing,
-    fill: openDayFill(inRange, previewing, isEdge),
-  }
-}
-
-// What one calendar cell is: a greyed-out blank, a held night that cannot be
-// picked, or an open day with the facts its button renders from.
+// What one calendar cell is: a greyed-out past day, a held night that cannot
+// be picked, or an open day with the facts it renders from.
 export function dayCellState(input: DayCellInput): DayCellState {
-  const { date, today, checkIn, shownOut, previewOut, nightSets, canDepartOn } = input
-  if (date === null || date < today) {
+  const { date, today, checkIn, nightSets, pickable, between, previewing } = input
+  if (date < today) {
     return { kind: "blank" }
   }
-  const isCO = isDay(date, shownOut)
+  const isCO = input.rangeEdge && !sameDay(date, checkIn)
   const isEdge = sameDay(date, checkIn) || isCO
   const morning = nightState(nightSets, addDays(date, -1))
   const afternoon = nightState(nightSets, date)
   const background = dayBackground(morning, afternoon)
   const held = afternoon !== "free"
-  // A held night can still be picked as the departure day.
-  const departureOnly = held && canDepartOn(date)
+  // A held night the calendar still lets you press can only end the stay.
+  const departureOnly = held && pickable
   if (held && !isEdge && !departureOnly) {
     return { kind: "held", booked: afternoon === "booked", background }
   }
-  return openDayState({
+  return {
+    kind: "open",
     date,
     background,
+    // The previous guest leaves that morning, the next one can arrive.
+    title: openDayTitle(departureOnly, !held && morning !== "free"),
+    // No night is bought on a departure day, so it carries no price.
+    showPrice: !(isEdge || departureOnly),
     isEdge,
-    isCO,
-    departureOnly,
-    arrivalAfterDeparture: !held && morning !== "free",
-    inRange: shownOut !== null && date > checkIn && date < shownOut,
-    previewing: previewOut !== null,
-  })
+    checkoutPreview: isCO && previewing,
+    fill: openDayFill(between, previewing, isEdge),
+  }
 }

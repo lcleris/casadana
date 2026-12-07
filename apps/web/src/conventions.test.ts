@@ -52,10 +52,6 @@ const OFF_SCALE_TEXT: Exceptions = {
 }
 
 const RAW_CONTROL: Exceptions = {
-  "apps/web/src/components/sections/villa/villa-booking-calendar.tsx":
-    "Day cells are grid hit areas carrying price and range fills, not a button style",
-  "apps/web/src/components/sections/villa/villa-booking.tsx":
-    "Date trigger is a full-width field row, not a button style",
   "apps/web/src/components/sections/villa/villa-gallery-bento.tsx":
     "Photo tiles are full-bleed image hit areas, not a button style",
   "apps/web/src/components/sections/villa/villa-lightbox.tsx":

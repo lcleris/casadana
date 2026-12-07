@@ -1,53 +1,40 @@
+import {
+  Calendar,
+  CalendarDay,
+  CalendarGrid,
+  CalendarHeading,
+  CalendarNext,
+  CalendarPrevious,
+  CalendarWeekday,
+  CalendarWeekdays,
+  CalendarWeeks,
+} from "@ui-sdk/react/calendar"
+import type { CalendarDayState } from "@ui-sdk/react/calendar"
+import { format, parseISO } from "date-fns"
 import { ChevronLeft, ChevronRight } from "lucide-react"
-import { useMemo } from "react"
+import { useState } from "react"
+import type { CSSProperties } from "react"
 
-import { Button } from "@/components/ui/button"
+import { buttonVariants } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import { m } from "@/paraglide/messages"
 
 import {
-  buildCalendarCells,
+  canEndStay,
   dayBackground,
   dayCellState,
+  dayKey,
   fmtMonth,
   getDaysOfWeek,
+  isUnpickable,
 } from "./villa-booking-utils"
-import type { CalendarCell, NightSets, OpenDayState } from "./villa-booking-utils"
+import type { NightSets, OpenDayState, Picking } from "./villa-booking-utils"
 
-interface MonthNavProps {
-  viewMonth: Date
-  onViewMonthChange: (next: Date) => void
-}
-
-function MonthNav({ viewMonth, onViewMonthChange }: MonthNavProps) {
-  return (
-    <div className="mb-3 flex items-center justify-between">
-      <Button
-        variant="round"
-        size="round-sm"
-        type="button"
-        onClick={() => {
-          onViewMonthChange(new Date(viewMonth.getFullYear(), viewMonth.getMonth() - 1, 1))
-        }}
-        aria-label={m.villa_booking_prev_month()}
-      >
-        <ChevronLeft />
-      </Button>
-      <h4 className="font-display text-primary text-title-sm italic">{fmtMonth(viewMonth)}</h4>
-      <Button
-        variant="round"
-        size="round-sm"
-        type="button"
-        onClick={() => {
-          onViewMonthChange(new Date(viewMonth.getFullYear(), viewMonth.getMonth() + 1, 1))
-        }}
-        aria-label={m.villa_booking_next_month()}
-      >
-        <ChevronRight />
-      </Button>
-    </div>
-  )
-}
+const NAV_CLASS = buttonVariants({
+  variant: "round",
+  size: "round-sm",
+  className: "data-disabled:opacity-50",
+})
 
 function Legend() {
   return (
@@ -80,19 +67,6 @@ function Legend() {
   )
 }
 
-interface DayCellProps {
-  cell: CalendarCell
-  checkIn: Date
-  shownOut: Date | null
-  previewOut: Date | null
-  today: Date
-  nightSets: NightSets
-  canDepartOn: (date: Date) => boolean
-  priceCentsFor: (date: Date) => number
-  onPick: (date: Date) => void
-  onHover: (date: Date) => void
-}
-
 const OPEN_TITLE = {
   "departure-only": () => m.villa_booking_departure_only(),
   "arrival-after-departure": () => m.villa_booking_arrival_after_departure(),
@@ -109,37 +83,54 @@ const FILL_CLASS = {
   none: undefined,
 }
 
-function DayPrice({ priceCents }: { priceCents: number }) {
+const CELL_CLASS = "flex min-h-[42px] items-center justify-center bg-(image:--night-fill)"
+
+function nightFill(background: string | undefined): CSSProperties {
+  return { ["--night-fill" as string]: background }
+}
+
+function HeldDay({
+  label,
+  booked,
+  background,
+}: {
+  label: string
+  booked: boolean
+  background: string | undefined
+}) {
   return (
-    <span className="text-on-surface-variant text-micro font-mono leading-none">
-      €{Math.round(priceCents / 100)}
+    <span
+      title={booked ? m.villa_booking_night_booked() : m.villa_booking_night_pending()}
+      style={nightFill(background)}
+      className={cn(
+        CELL_CLASS,
+        "cursor-not-allowed",
+        booked
+          ? "text-on-surface-variant/50 line-through"
+          : "text-secondary decoration-secondary/60 underline decoration-dashed decoration-2 underline-offset-4",
+      )}
+    >
+      {label}
     </span>
   )
 }
 
-interface DayButtonProps {
-  day: number
+function OpenDay({
+  label,
+  state,
+  priceCents,
+}: {
+  label: string
   state: OpenDayState
   priceCents: number
-  onPick: (date: Date) => void
-  onHover: (date: Date) => void
-}
-
-function DayButton({ day, state, priceCents, onPick, onHover }: DayButtonProps) {
-  const { date } = state
+}) {
   return (
-    <button
-      type="button"
+    <span
       title={openTitle(state.title)}
-      onClick={() => {
-        onPick(date)
-      }}
-      onMouseEnter={() => {
-        onHover(date)
-      }}
-      style={{ backgroundImage: state.background }}
+      style={nightFill(state.background)}
       className={cn(
-        "text-on-surface flex min-h-[42px] items-center justify-center text-small transition-colors",
+        CELL_CLASS,
+        "text-on-surface cursor-pointer transition-colors",
         FILL_CLASS[state.fill],
       )}
     >
@@ -150,112 +141,168 @@ function DayButton({ day, state, priceCents, onPick, onHover }: DayButtonProps) 
           state.checkoutPreview && "bg-primary/70",
         )}
       >
-        <span>{day}</span>
-        {state.showPrice && <DayPrice priceCents={priceCents} />}
+        <span>{label}</span>
+        {state.showPrice && (
+          <span className="text-on-surface-variant text-micro font-mono leading-none">
+            €{Math.round(priceCents / 100)}
+          </span>
+        )}
       </span>
-    </button>
-  )
-}
-
-function HeldDay({
-  day,
-  booked,
-  background,
-}: {
-  day: number
-  booked: boolean
-  background: string | undefined
-}) {
-  return (
-    <span
-      aria-disabled="true"
-      title={booked ? m.villa_booking_night_booked() : m.villa_booking_night_pending()}
-      style={{ backgroundImage: background }}
-      className={cn(
-        "flex min-h-[42px] cursor-not-allowed items-center justify-center text-small",
-        booked
-          ? "text-on-surface-variant/50 line-through"
-          : "text-secondary decoration-secondary/60 underline decoration-dashed decoration-2 underline-offset-4",
-      )}
-    >
-      {day}
     </span>
   )
 }
 
-function DayCell({ cell, priceCentsFor, onPick, onHover, ...rest }: DayCellProps) {
-  const state = dayCellState({ date: cell.date, ...rest })
+interface DayContentProps {
+  day: CalendarDayState
+  today: Date
+  checkIn: Date
+  nightSets: NightSets
+  previewing: boolean
+  priceCentsFor: (date: Date) => number
+}
+
+function DayContent({ day, previewing, priceCentsFor, ...rest }: DayContentProps) {
+  const state = dayCellState({
+    date: parseISO(day.date),
+    pickable: !day.disabled,
+    rangeEdge: day.rangeStart || day.rangeEnd,
+    between: day.inRange && !day.rangeStart && !day.rangeEnd,
+    previewing,
+    ...rest,
+  })
   if (state.kind === "blank") {
     return (
-      <span className="text-outline-variant text-small flex min-h-[42px] cursor-default items-center justify-center">
-        {cell.d}
-      </span>
+      <span className={cn(CELL_CLASS, "text-outline-variant cursor-default")}>{day.label}</span>
     )
   }
   if (state.kind === "held") {
-    return <HeldDay day={cell.d} booked={state.booked} background={state.background} />
+    return <HeldDay label={day.label} booked={state.booked} background={state.background} />
   }
-  return (
-    <DayButton
-      day={cell.d}
-      state={state}
-      priceCents={priceCentsFor(state.date)}
-      onPick={onPick}
-      onHover={onHover}
-    />
-  )
+  return <OpenDay label={day.label} state={state} priceCents={priceCentsFor(state.date)} />
 }
 
 interface VillaBookingCalendarProps {
   viewMonth: Date
   onViewMonthChange: (next: Date) => void
-  onHoverChange: (date: Date | null) => void
-  checkIn: Date
-  shownOut: Date | null
-  previewOut: Date | null
   today: Date
+  checkIn: Date
+  checkOut: Date | null
+  // Opened from the departure field: a press ends the stay arriving on this day
+  // when it can, as if the arrival had just been picked.
+  stayFrom: Date | null
   nightSets: NightSets
-  canDepartOn: (date: Date) => boolean
   priceCentsFor: (date: Date) => number
-  onPick: (date: Date) => void
+  onArrivalPick: (date: Date) => void
+  onStayPick: (checkIn: Date, checkOut: Date) => void
 }
 
 export function VillaBookingCalendar({
   viewMonth,
   onViewMonthChange,
-  onHoverChange,
-  onPick,
-  ...dayProps
+  today,
+  checkIn,
+  checkOut,
+  stayFrom,
+  nightSets,
+  priceCentsFor,
+  onArrivalPick,
+  onStayPick,
 }: VillaBookingCalendarProps) {
-  const cells = useMemo(() => buildCalendarCells(viewMonth), [viewMonth])
+  const [anchor, setAnchor] = useState<Date | null>(null)
+  const picking: Picking =
+    anchor === null ? { kind: "arrival", stayFrom } : { kind: "departure", anchor }
+  const month = format(viewMonth, "yyyy-MM")
+  const days = getDaysOfWeek()
+
   return (
-    <div className="border-outline-variant editorial-shadow absolute top-[calc(100%+8px)] right-0 left-0 z-30 border bg-white p-5">
-      <MonthNav viewMonth={viewMonth} onViewMonthChange={onViewMonthChange} />
-      <div
-        className="grid grid-cols-7 gap-0.5"
-        onMouseLeave={() => {
-          onHoverChange(null)
-        }}
-      >
-        {getDaysOfWeek().map((d) => (
-          <div
-            key={d}
-            className="text-on-surface-variant text-micro tracking-label py-2 text-center font-mono uppercase"
-          >
-            {d}
-          </div>
-        ))}
-        {cells.map((cell) => (
-          <DayCell
-            key={cell.key}
-            cell={cell}
-            onPick={onPick}
-            onHover={onHoverChange}
-            {...dayProps}
-          />
-        ))}
+    <Calendar
+      mode="range"
+      weekStartsOn={1}
+      showOutsideDays={false}
+      minDays={2}
+      today={dayKey(today)}
+      min={dayKey(today)}
+      month={month}
+      onMonthChange={(next) => {
+        onViewMonthChange(parseISO(`${next}-01`))
+      }}
+      value={checkOut === null ? null : [dayKey(checkIn), dayKey(checkOut)]}
+      unavailable={(iso: string) => isUnpickable(nightSets, parseISO(iso), picking)}
+      onAnchorChange={(next, details) => {
+        if (next === null) {
+          setAnchor(null)
+          return
+        }
+        const date = parseISO(next)
+        // The calendar can't be opened with a range already started, so the
+        // departure field ends the current stay here instead.
+        if (anchor === null && stayFrom !== null && canEndStay(nightSets, stayFrom, date)) {
+          details.cancel()
+          onStayPick(stayFrom, date)
+          return
+        }
+        setAnchor(date)
+        onArrivalPick(date)
+      }}
+      onValueChange={(next) => {
+        if (Array.isArray(next) && next.length === 2) {
+          onStayPick(parseISO(next[0]), parseISO(next[1]))
+        }
+      }}
+    >
+      <div className="mb-3 flex items-center justify-between">
+        <CalendarPrevious aria-label={m.villa_booking_prev_month()} className={NAV_CLASS}>
+          <ChevronLeft aria-hidden="true" />
+        </CalendarPrevious>
+        <CalendarHeading className="font-display text-primary text-title-sm font-normal italic">
+          {(heading) => fmtMonth(parseISO(`${heading.month}-01`))}
+        </CalendarHeading>
+        <CalendarNext aria-label={m.villa_booking_next_month()} className={NAV_CLASS}>
+          <ChevronRight aria-hidden="true" />
+        </CalendarNext>
       </div>
+      <CalendarGrid className="w-full table-fixed border-separate border-spacing-0.5">
+        <CalendarWeekdays>
+          {(index) => (
+            <CalendarWeekday
+              index={index}
+              className="text-on-surface-variant text-micro tracking-label py-2 text-center font-mono font-normal uppercase"
+            >
+              {(weekday) => days[(weekday.weekday + 6) % 7]}
+            </CalendarWeekday>
+          )}
+        </CalendarWeekdays>
+        <CalendarWeeks>
+          {(cell) => {
+            if (cell.hidden) {
+              // The month's first row keeps last month's dates, greyed, as
+              // the paper calendar does; the last row ends with the month.
+              return cell.date < `${month}-01` ? (
+                <td aria-hidden className="text-outline-variant text-small p-0 text-center">
+                  {Number(cell.date.slice(8))}
+                </td>
+              ) : (
+                <td aria-hidden />
+              )
+            }
+            return (
+              <CalendarDay value={cell.date} className="text-small p-0">
+                {(day) => (
+                  <DayContent
+                    day={day}
+                    today={today}
+                    checkIn={checkIn}
+                    nightSets={nightSets}
+                    previewing={anchor !== null}
+                    priceCentsFor={priceCentsFor}
+                  />
+                )}
+              </CalendarDay>
+            )
+          }}
+        </CalendarWeeks>
+      </CalendarGrid>
       <Legend />
-    </div>
+    </Calendar>
   )
 }
