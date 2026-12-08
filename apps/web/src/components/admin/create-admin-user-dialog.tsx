@@ -15,6 +15,8 @@ import { Input } from "@/components/ui/input"
 import { toast } from "@/components/ui/toast"
 import { apiErrorCode, orpc } from "@/lib/orpc"
 
+import { REQUIRED, emailError } from "./validation"
+
 interface CreateAdminUserFormValues {
   email: string
   password: string
@@ -60,18 +62,24 @@ export default function CreateAdminUserDialog() {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger className={buttonVariants()}>Ajouter un administrateur</DialogTrigger>
+      <DialogTrigger className={buttonVariants({ className: "max-md:h-11" })}>
+        Ajouter un administrateur
+      </DialogTrigger>
       <DialogContent>
         <DialogTitle>Ajouter un administrateur</DialogTitle>
         <form
           onSubmit={(e) => {
             void handleSubmit(onSubmit)(e)
           }}
+          noValidate
           className="flex flex-col gap-3"
         >
           <Field invalid={Boolean(errors.email?.message)}>
             <FieldLabel>E-mail</FieldLabel>
-            <Input type="email" {...register("email", { required: true })} />
+            <Input
+              type="email"
+              {...register("email", { required: REQUIRED, validate: emailError })}
+            />
             <FieldError>{errors.email?.message}</FieldError>
           </Field>
           <Field invalid={Boolean(errors.password?.message)}>
@@ -79,7 +87,7 @@ export default function CreateAdminUserDialog() {
             <Input
               type="password"
               {...register("password", {
-                required: true,
+                required: REQUIRED,
                 minLength: {
                   value: 8,
                   message: "Le mot de passe doit contenir au moins 8 caractères.",

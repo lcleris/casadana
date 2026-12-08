@@ -28,6 +28,7 @@ type DatePickerProps = Omit<
   value?: string
   onValueChange?: (value: string) => void
   "aria-label"?: string
+  invalid?: boolean
 }
 
 const STEP = cn(buttonVariants({ variant: "ghost", size: "icon-sm" }), "text-muted-foreground")
@@ -37,6 +38,7 @@ function DatePicker({
   value,
   onValueChange,
   "aria-label": ariaLabel,
+  invalid,
   ...props
 }: DatePickerProps) {
   return (
@@ -48,7 +50,11 @@ function DatePicker({
       className={cn("relative", className)}
       {...props}
     >
-      <DatePickerInput aria-label={ariaLabel} className={cn(INPUT_CLASSES, "pr-8")} />
+      <DatePickerInput
+        aria-label={ariaLabel}
+        aria-invalid={invalid === true ? true : undefined}
+        className={cn(INPUT_CLASSES, "pr-8")}
+      />
       <DatePickerTrigger
         aria-label="Choisir une date"
         className="text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 absolute inset-y-0 right-0 flex w-8 items-center justify-center rounded-lg outline-none focus-visible:ring-3"
@@ -64,7 +70,7 @@ function DatePicker({
           <CalendarPrevious aria-label="Mois précédent" className={STEP}>
             <ChevronLeftIcon aria-hidden="true" />
           </CalendarPrevious>
-          <CalendarHeading className="text-sm font-medium capitalize" />
+          <CalendarHeading className="text-admin font-medium capitalize" />
           <CalendarNext aria-label="Mois suivant" className={STEP}>
             <ChevronRightIcon aria-hidden="true" />
           </CalendarNext>
@@ -74,7 +80,7 @@ function DatePicker({
             {(index) => (
               <CalendarWeekday
                 index={index}
-                className="text-muted-foreground size-8 text-xs font-normal"
+                className="text-muted-foreground text-admin-meta size-8 font-normal"
               />
             )}
           </CalendarWeekdays>
@@ -82,7 +88,7 @@ function DatePicker({
             {(cell) => (
               <CalendarDay
                 value={cell.date}
-                className="hover:bg-muted data-selected:bg-primary data-selected:text-on-primary data-today:ring-outline-variant size-8 cursor-pointer rounded-md text-center text-sm data-disabled:cursor-not-allowed data-disabled:opacity-40 data-today:ring-1 data-unavailable:line-through"
+                className="hover:bg-muted data-selected:bg-primary data-selected:text-on-primary data-today:ring-outline-variant text-admin size-8 cursor-pointer rounded-md text-center data-disabled:cursor-not-allowed data-disabled:opacity-40 data-today:ring-1 data-unavailable:line-through"
               />
             )}
           </CalendarWeeks>

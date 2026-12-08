@@ -5,10 +5,12 @@ import AddReviewDialog from "@/components/admin/reviews/add-review-dialog"
 import RatingBreakdownCard from "@/components/admin/reviews/rating-breakdown-card"
 import ReviewTable from "@/components/admin/reviews/review-table"
 import { AdminCard } from "@/components/admin/ui/admin-card"
+import { AdminPageHeader } from "@/components/admin/ui/admin-page-header"
 import { Pager } from "@/components/admin/ui/pager"
 import { PROPERTY_LABELS, isProperty } from "@/components/admin/ui/property"
 import type { Property } from "@/components/admin/ui/property"
 import { PropertySwitch } from "@/components/admin/ui/property-switch"
+import { QueryBody } from "@/components/admin/ui/query-body"
 import { StatRow, StatTile } from "@/components/admin/ui/stat-tile"
 import { orpc } from "@/lib/orpc"
 
@@ -55,9 +57,8 @@ function ReviewsPage() {
 
   // The admin endpoint returns every review for the villa in one go, so the
   // counts and the pagination below are both derived client-side.
-  const { data } = useQuery(
-    orpc.reviews.listAdmin.queryOptions({ input: { villa_slug: property } }),
-  )
+  const query = useQuery(orpc.reviews.listAdmin.queryOptions({ input: { villa_slug: property } }))
+  const { data } = query
   const reviews = data?.reviews ?? []
 
   // Read from the meta rather than averaging the rows: the published figure
@@ -77,31 +78,33 @@ function ReviewsPage() {
   return (
     <div>
       <ClampPage loaded={data !== undefined} page={page} maxPage={maxPage} />
-      <div className="mb-7 flex flex-wrap items-baseline justify-between gap-4">
-        <div>
-          <h2 className="text-on-surface text-2xl font-bold">Avis</h2>
-          <p className="text-on-surface-variant text-admin mt-1">
-            Témoignages des voyageurs et notes affichées pour {PROPERTY_LABELS[property]}.
-          </p>
-        </div>
-        <div className="flex items-center gap-3">
-          <PropertySwitch value={property} onChange={switchProperty} />
-          <AddReviewDialog property={property} />
-        </div>
-      </div>
+      <AdminPageHeader
+        title="Avis"
+        description={
+          <>Témoignages des voyageurs et notes affichées pour {PROPERTY_LABELS[property]}.</>
+        }
+        actions={
+          <>
+            <PropertySwitch value={property} onChange={switchProperty} />
+            <AddReviewDialog property={property} />
+          </>
+        }
+      />
 
       <StatRow>
         <StatTile label="Note moyenne" value={average} />
-        <StatTile label="Total des avis" value={total} />
-        <StatTile label="Publiés" value={published} />
-        <StatTile label="Mis en avant" value={featured} />
+        <StatTile label="Total des avis" value={data ? total : "—"} />
+        <StatTile label="Publiés" value={data ? published : "—"} />
+        <StatTile label="Affichés en premier" value={data ? featured : "—"} />
       </StatRow>
 
       <div className="flex flex-col gap-5">
         <RatingBreakdownCard property={property} />
 
         <AdminCard title="Avis individuels" flush>
-          <ReviewTable reviews={visible} property={property} />
+          <QueryBody query={query} subject="les avis">
+            <ReviewTable reviews={visible} property={property} />
+          </QueryBody>
           <Pager page={currentPage} maxPage={maxPage} onPageChange={goToPage} />
         </AdminCard>
       </div>

@@ -17,7 +17,7 @@ interface PagerProps {
 
 // A step at either end is aria-disabled, not disabled: it stays focusable and
 // does nothing.
-const STEP = `${buttonVariants({ variant: "outline", size: "sm" })} data-disabled:opacity-50`
+const STEP = `${buttonVariants({ variant: "outline", size: "sm" })} max-md:h-11 data-disabled:opacity-50`
 
 export function Pager({ page, maxPage, onPageChange }: PagerProps) {
   if (maxPage <= 1) {

@@ -61,9 +61,9 @@ describe("AddReservationDialog", () => {
     await fill(user, "Nom du voyageur", "Ana Lopez")
     await fill(user, "E-mail", "ana@example.com")
     await fill(user, "Téléphone", "+34600000000")
-    await fill(user, "Arrivée", "2026-09-01")
+    await fill(user, "Arrivée", "2030-09-01")
     await user.tab()
-    await fill(user, "Départ", "2026-09-05")
+    await fill(user, "Départ", "2030-09-05")
     await user.tab()
     await user.type(screen.getByRole("textbox", { name: "Voyageurs" }), "{ArrowUp}")
 
@@ -76,8 +76,8 @@ describe("AddReservationDialog", () => {
     expect(request).toBeInstanceOf(Request)
     expect(request instanceof Request ? await request.json() : null).toMatchObject({
       adults: 3,
-      check_in: "2026-09-01",
-      check_out: "2026-09-05",
+      check_in: "2030-09-01",
+      check_out: "2030-09-05",
       guest_name: "Ana Lopez",
     })
   })

@@ -24,6 +24,8 @@ import {
 import { toast } from "@/components/ui/toast"
 import { apiErrorCode, orpc } from "@/lib/orpc"
 
+import { REQUIRED, emailError, pastArrivalError, stayDatesError, utcToday } from "./validation"
+
 interface AddReservationFormValues {
   guestName: string
   guestEmail: string
@@ -111,34 +113,47 @@ export default function AddReservationDialog({ property }: AddReservationDialogP
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger className={buttonVariants()}>Ajouter une réservation</DialogTrigger>
+      <DialogTrigger className={buttonVariants({ className: "max-md:h-11" })}>
+        Ajouter une réservation
+      </DialogTrigger>
       <DialogContent>
         <DialogTitle>Ajouter une réservation</DialogTitle>
         <form
           onSubmit={(e) => {
             void handleSubmit(onSubmit)(e)
           }}
+          noValidate
           className="flex flex-col gap-3"
         >
-          <Field>
+          <Field invalid={Boolean(errors.guestName?.message)}>
             <FieldLabel>Nom du voyageur</FieldLabel>
-            <Input {...register("guestName", { required: true })} />
+            <Input {...register("guestName", { required: REQUIRED })} />
+            <FieldError>{errors.guestName?.message}</FieldError>
           </Field>
-          <Field>
+          <Field invalid={Boolean(errors.guestEmail?.message)}>
             <FieldLabel>E-mail</FieldLabel>
-            <Input type="email" {...register("guestEmail", { required: true })} />
+            <Input
+              type="email"
+              {...register("guestEmail", { required: REQUIRED, validate: emailError })}
+            />
+            <FieldError>{errors.guestEmail?.message}</FieldError>
           </Field>
-          <Field>
+          <Field invalid={Boolean(errors.guestPhone?.message)}>
             <FieldLabel>Téléphone</FieldLabel>
-            <Input {...register("guestPhone", { required: true })} />
+            <Input {...register("guestPhone", { required: REQUIRED })} />
+            <FieldError>{errors.guestPhone?.message}</FieldError>
           </Field>
           <div className="grid grid-cols-2 gap-3">
-            <Field>
+            <Field invalid={Boolean(errors.checkIn?.message)}>
               <FieldLabel>Arrivée</FieldLabel>
               <Controller
                 control={control}
                 name="checkIn"
-                rules={{ required: true }}
+                rules={{
+                  required: REQUIRED,
+                  validate: (checkIn) => pastArrivalError(checkIn, utcToday()),
+                  deps: "checkOut",
+                }}
                 render={({ field }) => (
                   <DatePicker
                     value={field.value}
@@ -151,13 +166,17 @@ export default function AddReservationDialog({ property }: AddReservationDialogP
                   />
                 )}
               />
+              <FieldError>{errors.checkIn?.message}</FieldError>
             </Field>
             <Field invalid={Boolean(errors.checkOut?.message)}>
               <FieldLabel>Départ</FieldLabel>
               <Controller
                 control={control}
                 name="checkOut"
-                rules={{ required: true }}
+                rules={{
+                  required: REQUIRED,
+                  validate: (checkOut, { checkIn }) => stayDatesError(checkIn, checkOut),
+                }}
                 render={({ field }) => (
                   <DatePicker
                     value={field.value}
@@ -174,12 +193,17 @@ export default function AddReservationDialog({ property }: AddReservationDialogP
             </Field>
           </div>
           <div className="grid grid-cols-2 gap-3">
-            <Field>
+            <Field invalid={Boolean(errors.adults?.message)}>
               <FieldLabel>Voyageurs</FieldLabel>
               <Controller
                 control={control}
                 name="adults"
-                rules={{ required: true }}
+                rules={{
+                  validate: (adults) =>
+                    adults !== null && Number.isInteger(adults) && adults >= 1 && adults <= 10
+                      ? true
+                      : "Indiquez entre 1 et 10 voyageurs.",
+                }}
                 render={({ field }) => (
                   <NumberInput
                     min={1}
@@ -194,6 +218,7 @@ export default function AddReservationDialog({ property }: AddReservationDialogP
                   />
                 )}
               />
+              <FieldError>{errors.adults?.message}</FieldError>
             </Field>
             <Field>
               <FieldLabel>Source</FieldLabel>

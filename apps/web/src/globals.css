@@ -106,6 +106,8 @@
   --text-admin-meta: 12.5px;
   --text-admin: 13.5px;
   --text-admin-title: 14.5px;
+  --text-admin-display: 24px;
+  --text-admin-display--line-height: 1.25;
 
   --tracking-label: 0.22em;
 

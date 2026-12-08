@@ -1,6 +1,7 @@
 import {
   DialogBackdrop as DialogBackdropPrimitive,
   DialogContent as DialogContentPrimitive,
+  DialogDescription as DialogDescriptionPrimitive,
   DialogTitle as DialogTitlePrimitive,
 } from "@ui-sdk/react/dialog"
 import type * as React from "react"
@@ -39,7 +40,7 @@ function DialogContent({
       <DialogBackdrop />
       <DialogContentPrimitive
         className={cn(
-          "fixed top-1/2 left-1/2 w-full max-w-[480px] -translate-x-1/2 -translate-y-1/2 rounded-xl bg-surface p-6 text-on-surface shadow-editorial transition-opacity duration-150 data-[ending-style]:opacity-0 data-[starting-style]:opacity-0",
+          "fixed top-1/2 left-1/2 max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-[480px] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-xl bg-surface p-6 text-on-surface shadow-editorial transition-opacity duration-150 data-[ending-style]:opacity-0 data-[starting-style]:opacity-0",
           className,
         )}
         {...props}
@@ -51,10 +52,22 @@ function DialogContent({
 function DialogTitle({ className, ...props }: React.ComponentProps<typeof DialogTitlePrimitive>) {
   return (
     <DialogTitlePrimitive
-      className={cn("mb-4 text-base font-semibold text-on-surface", className)}
+      className={cn("mb-4 text-admin-title font-semibold text-on-surface", className)}
       {...props}
     />
   )
 }
 
-export { DialogBackdrop, DialogPopup, DialogContent, DialogTitle }
+function DialogDescription({
+  className,
+  ...props
+}: React.ComponentProps<typeof DialogDescriptionPrimitive>) {
+  return (
+    <DialogDescriptionPrimitive
+      className={cn("mb-4 text-admin text-on-surface-variant", className)}
+      {...props}
+    />
+  )
+}
+
+export { DialogBackdrop, DialogPopup, DialogContent, DialogDescription, DialogTitle }

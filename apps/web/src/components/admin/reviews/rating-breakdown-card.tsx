@@ -64,9 +64,11 @@ export default function RatingBreakdownCard({ property }: RatingBreakdownCardPro
               </p>
             ) : (
               <>
-                <p className="text-on-surface font-mono text-3xl font-bold">
+                <p className="text-on-surface text-admin-display font-mono font-bold">
                   {meta.display_avg.toFixed(2)}
-                  <span className="text-on-surface-variant ml-1 text-base font-normal">/5</span>
+                  <span className="text-on-surface-variant text-admin-title ml-1 font-normal">
+                    /5
+                  </span>
                 </p>
                 <p className="text-on-surface-variant text-admin-meta mt-1.5">
                   Sur {meta.display_count} avis publié{meta.display_count === 1 ? "" : "s"}

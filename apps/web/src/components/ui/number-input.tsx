@@ -10,11 +10,12 @@ import { INPUT_CLASSES } from "./input"
 // The control, not the root, is the text field: its own props go there.
 type ControlProps = Pick<
   React.ComponentProps<typeof NumberInputControl>,
-  "aria-label" | "onBlur" | "placeholder"
+  "aria-invalid" | "aria-label" | "onBlur" | "placeholder"
 >
 
 function NumberInput({
   className,
+  "aria-invalid": ariaInvalid,
   "aria-label": ariaLabel,
   onBlur,
   placeholder,
@@ -25,6 +26,7 @@ function NumberInput({
     <NumberInputPrimitive format={{ useGrouping: false }} className={className} {...props}>
       <NumberInputGroup>
         <NumberInputControl
+          aria-invalid={ariaInvalid}
           aria-label={ariaLabel}
           onBlur={onBlur}
           placeholder={placeholder}

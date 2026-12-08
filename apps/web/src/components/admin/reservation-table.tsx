@@ -1,222 +1,194 @@
-import type {
-  BookingResponse,
-  BookingStatus,
-  PatchBookingRequest,
-} from "@casa-dana/contract/bookings"
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import type { BookingResponse, BookingStatus } from "@casa-dana/contract/bookings"
 import { Trash2 } from "lucide-react"
-import { useState } from "react"
 
 import { BOOKING_SOURCE_LABELS, BOOKING_STATUS_LABELS } from "@/components/admin/booking-status"
-import { ConfirmDialog } from "@/components/admin/ui/confirm-dialog"
+import { NEXT_TRANSITIONS, TRANSITIONS } from "@/components/admin/booking-transitions"
+import { formatStay } from "@/components/admin/dates"
+import type { Property } from "@/components/admin/ui/property"
+import { CONFLICT_HINT, useBookingActions } from "@/components/admin/use-booking-actions"
 import { Button } from "@/components/ui/button"
-import { toast } from "@/components/ui/toast"
-import { orpc } from "@/lib/orpc"
-
-// Half-open interval overlap, matching the backend's own conflict check
-// (check_in < other.check_out AND check_out > other.check_in). ISO
-// "YYYY-MM-DD" strings compare correctly with plain string operators.
-function datesOverlap(aIn: string, aOut: string, bIn: string, bOut: string): boolean {
-  return aIn < bOut && aOut > bIn
-}
-
-const NEXT_STATUSES: Record<
-  BookingStatus,
-  Array<{ status: PatchBookingRequest["status"]; label: string }>
-> = {
-  pending: [
-    { status: "approved", label: "Approuver" },
-    { status: "rejected", label: "Refuser" },
-    { status: "cancelled", label: "Annuler" },
-  ],
-  approved: [
-    { status: "paid", label: "Marquer payée" },
-    { status: "cancelled", label: "Annuler" },
-  ],
-  paid: [{ status: "cancelled", label: "Annuler" }],
-  rejected: [],
-  cancelled: [],
-}
 
 const STATUS_BADGE_CLASSES: Record<BookingStatus, string> = {
   pending: "bg-secondary-container text-on-secondary-container",
-  approved: "bg-primary-container text-on-primary-container",
+  approved: "bg-primary-container text-on-primary",
   paid: "bg-primary text-on-primary",
   rejected: "bg-error-container text-on-error-container",
   cancelled: "bg-surface-container-high text-on-surface-variant",
 }
 
-interface ReservationTableProps {
-  bookings: Array<BookingResponse>
-  property: "casadana" | "casacasay"
+function StatusBadge({ status }: { status: BookingStatus }) {
+  return (
+    <span
+      className={`text-admin-meta inline-flex items-center rounded-full px-2.5 py-1 font-semibold ${STATUS_BADGE_CLASSES[status]}`}
+    >
+      {BOOKING_STATUS_LABELS[status] ?? status}
+    </span>
+  )
 }
 
-export default function ReservationTable({ bookings, property }: ReservationTableProps) {
-  const queryClient = useQueryClient()
-  const [pendingDelete, setPendingDelete] = useState<string | null>(null)
-  // Invalidate at the endpoint prefix (not the exact page/limit key) so this
-  // also refreshes the stat row's separate limit:1 queries, not just this page.
-  const bookingsQueryKey = orpc.bookings.list.key()
+function sourceLabel(b: BookingResponse): string {
+  return b.source ? (BOOKING_SOURCE_LABELS[b.source] ?? b.source) : "—"
+}
 
-  // Fetched independently of pagination so "Approve" is disabled for a
-  // conflict even when the confirmed booking it collides with sits on a
-  // different page. Mirrors the backend's own approve-time conflict check
-  // (booking/service.go's TransitionStatus) as a proactive UI hint — the
-  // backend's check is the authoritative guard either way.
-  const { data: approvedData } = useQuery(
-    orpc.bookings.list.queryOptions({
-      input: {
-        villa_slug: property,
-        status: "approved",
-        limit: 100,
-      },
-    }),
+interface ReservationTableProps {
+  bookings: Array<BookingResponse>
+  property: Property
+  statusFilter?: BookingStatus
+  /** Set when the requests block above already holds Approuver and Refuser for pending rows. */
+  requestsAbove?: boolean
+}
+
+export default function ReservationTable({
+  bookings,
+  property,
+  statusFilter,
+  requestsAbove = false,
+}: ReservationTableProps) {
+  const { request, isBusy, approvalBlocked, dialog } = useBookingActions(property, bookings)
+
+  const shownTransitions = (b: BookingResponse) =>
+    requestsAbove && b.status === "pending" ? ["cancelled" as const] : NEXT_TRANSITIONS[b.status]
+
+  const transitionButtons = (b: BookingResponse, className?: string) =>
+    shownTransitions(b).map((next) => {
+      const disabled = next === "approved" && approvalBlocked(b)
+      return (
+        <Button
+          key={next}
+          type="button"
+          variant="outline"
+          size="xs"
+          className={className}
+          disabled={disabled || isBusy(b)}
+          title={disabled ? CONFLICT_HINT : undefined}
+          aria-label={TRANSITIONS[next].name(b)}
+          onClick={() => {
+            request({ booking: b, target: next })
+          }}
+        >
+          {TRANSITIONS[next].label}
+        </Button>
+      )
+    })
+
+  const deleteButton = (b: BookingResponse, className?: string) => (
+    <Button
+      type="button"
+      onClick={() => {
+        request({ booking: b, target: "delete" })
+      }}
+      disabled={isBusy(b)}
+      aria-label={`Supprimer la réservation de ${b.guest_name}`}
+      variant="ghost-destructive"
+      size="icon-sm"
+      className={className}
+    >
+      <Trash2 className="size-3.5" />
+    </Button>
   )
-  const { data: paidData } = useQuery(
-    orpc.bookings.list.queryOptions({
-      input: { villa_slug: property, status: "paid", limit: 100 },
-    }),
-  )
-  const confirmedBookings = [...(approvedData?.bookings ?? []), ...(paidData?.bookings ?? [])]
-
-  const conflictingApproval = (b: BookingResponse): boolean =>
-    confirmedBookings.some(
-      (other) =>
-        other.id !== b.id && datesOverlap(b.check_in, b.check_out, other.check_in, other.check_out),
-    )
-
-  const { mutate: patchStatus } = useMutation(
-    orpc.bookings.patch.mutationOptions({
-      onSuccess: () => {
-        void queryClient.invalidateQueries({ queryKey: bookingsQueryKey })
-        toast("Statut mis à jour")
-      },
-      onError: () => {
-        toast("Impossible de mettre à jour le statut")
-      },
-    }),
-  )
-
-  const { mutate: deleteBooking } = useMutation(
-    orpc.bookings.delete.mutationOptions({
-      onSuccess: () => {
-        void queryClient.invalidateQueries({ queryKey: bookingsQueryKey })
-        toast("Réservation supprimée")
-      },
-      onError: () => {
-        toast("Impossible de supprimer la réservation")
-      },
-    }),
-  )
-
-  const handleDelete = (id: string) => {
-    setPendingDelete(id)
-  }
-
-  const confirmDelete = () => {
-    if (pendingDelete !== null) {
-      deleteBooking({ id: pendingDelete })
-    }
-  }
 
   if (bookings.length === 0) {
     return (
       <div className="text-on-surface-variant text-admin px-5 py-10 text-center">
-        Aucune réservation pour le moment — les demandes « Demander à réserver » envoyées depuis le
-        site public arriveront ici.
+        {statusFilter === undefined
+          ? "Aucune réservation pour le moment — les demandes « Demander à réserver » envoyées depuis le site public arriveront ici."
+          : `Aucune réservation « ${BOOKING_STATUS_LABELS[statusFilter]} ».`}
       </div>
     )
   }
 
   return (
-    <div className="relative overflow-x-auto">
-      <table className="text-admin w-full min-w-[720px] border-collapse">
-        <thead>
-          <tr className="border-outline-variant bg-surface-container-low text-on-surface-variant text-admin-caps border-b text-left font-semibold uppercase">
-            <th className="px-5 py-2.5">Voyageur</th>
-            <th className="px-5 py-2.5">Dates</th>
-            <th className="px-5 py-2.5">Voyageurs</th>
-            <th className="px-5 py-2.5">Source</th>
-            <th className="px-5 py-2.5">Statut</th>
-            <th className="px-5 py-2.5">
-              <span className="sr-only">Actions</span>
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {bookings.map((b) => (
-            <tr key={b.id} className="border-outline-variant border-b last:border-0">
-              <td className="px-5 py-3">
-                <p className="text-on-surface font-semibold">{b.guest_name}</p>
-                <p className="text-on-surface-variant mt-0.5 font-mono text-[11px]">
+    <div className="relative">
+      <ul className="md:hidden">
+        {bookings.map((b) => (
+          <li key={b.id} className="border-outline-variant border-b px-4 py-4 last:border-0">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <p className="text-on-surface text-admin font-semibold break-words">
+                  {b.guest_name}
+                </p>
+                <p className="text-on-surface-variant text-admin-meta mt-0.5 break-all">
                   {b.guest_email}
                 </p>
-              </td>
-              <td className="text-on-surface px-5 py-3 font-mono">
-                {b.check_in} → {b.check_out}
-              </td>
-              <td className="text-on-surface px-5 py-3">{(b.adults ?? 0) + (b.children ?? 0)}</td>
-              <td className="text-on-surface-variant px-5 py-3">
-                {b.source ? (BOOKING_SOURCE_LABELS[b.source] ?? b.source) : "—"}
-              </td>
-              <td className="px-5 py-3">
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <span
-                    className={`text-admin-meta inline-flex items-center rounded-full px-2.5 py-1 font-semibold ${STATUS_BADGE_CLASSES[b.status]}`}
-                  >
-                    {BOOKING_STATUS_LABELS[b.status] ?? b.status}
-                  </span>
-                  {NEXT_STATUSES[b.status].map(({ status: next, label }) => {
-                    const disabled = next === "approved" && conflictingApproval(b)
-                    return (
-                      <Button
-                        key={next}
-                        type="button"
-                        variant="outline"
-                        size="xs"
-                        disabled={disabled}
-                        title={
-                          disabled
-                            ? "Ces dates chevauchent une réservation déjà confirmée."
-                            : undefined
-                        }
-                        onClick={() => {
-                          patchStatus({ id: b.id, status: next })
-                        }}
-                      >
-                        {label}
-                      </Button>
-                    )
-                  })}
-                </div>
-              </td>
-              <td className="px-5 py-3">
-                <Button
-                  type="button"
-                  onClick={() => {
-                    handleDelete(b.id)
-                  }}
-                  aria-label="Supprimer la réservation"
-                  variant="ghost-destructive"
-                  size="icon-sm"
-                >
-                  <Trash2 className="size-3.5" />
-                </Button>
-              </td>
+              </div>
+              <div className="shrink-0">
+                <StatusBadge status={b.status} />
+              </div>
+            </div>
+            <dl className="text-admin mt-3 grid grid-cols-2 gap-x-4 gap-y-2.5">
+              <div className="col-span-2">
+                <dt className="text-on-surface-variant text-admin-caps font-semibold uppercase">
+                  Dates
+                </dt>
+                <dd className="text-on-surface mt-0.5">{formatStay(b.check_in, b.check_out)}</dd>
+              </div>
+              <div>
+                <dt className="text-on-surface-variant text-admin-caps font-semibold uppercase">
+                  Voyageurs
+                </dt>
+                <dd className="text-on-surface mt-0.5">{(b.adults ?? 0) + (b.children ?? 0)}</dd>
+              </div>
+              <div>
+                <dt className="text-on-surface-variant text-admin-caps font-semibold uppercase">
+                  Source
+                </dt>
+                <dd className="text-on-surface mt-0.5">{sourceLabel(b)}</dd>
+              </div>
+            </dl>
+            <div className="mt-4 flex items-end gap-2">
+              <div className="flex flex-1 flex-wrap gap-2">{transitionButtons(b, "h-11 px-4")}</div>
+              {deleteButton(b, "size-11")}
+            </div>
+            {b.status === "pending" && !requestsAbove && approvalBlocked(b) && (
+              <p className="text-error text-admin-meta mt-2">{CONFLICT_HINT}</p>
+            )}
+          </li>
+        ))}
+      </ul>
+      <div className="hidden overflow-x-auto md:block">
+        <table className="text-admin w-full min-w-[720px] border-collapse">
+          <thead>
+            <tr className="border-outline-variant bg-surface-container-low text-on-surface-variant text-admin-caps border-b text-left font-semibold uppercase">
+              <th className="px-5 py-2.5">Voyageur</th>
+              <th className="px-5 py-2.5">Dates</th>
+              <th className="px-5 py-2.5">Voyageurs</th>
+              <th className="px-5 py-2.5">Source</th>
+              <th className="px-5 py-2.5">Statut</th>
+              <th className="px-5 py-2.5">
+                <span className="sr-only">Actions</span>
+              </th>
+              <th className="w-px py-2.5 pr-5">
+                <span className="sr-only">Supprimer</span>
+              </th>
             </tr>
-          ))}
-        </tbody>
-      </table>
-      <ConfirmDialog
-        open={pendingDelete !== null}
-        question="Supprimer cette réservation ?"
-        onConfirm={confirmDelete}
-        onOpenChange={(open) => {
-          if (!open) {
-            setPendingDelete(null)
-          }
-        }}
-      />
+          </thead>
+          <tbody>
+            {bookings.map((b) => (
+              <tr key={b.id} className="border-outline-variant border-b last:border-0">
+                <td className="px-5 py-3">
+                  <p className="text-on-surface font-semibold">{b.guest_name}</p>
+                  <p className="text-on-surface-variant text-admin-meta mt-0.5">{b.guest_email}</p>
+                </td>
+                <td className="text-on-surface px-5 py-3 whitespace-nowrap">
+                  {formatStay(b.check_in, b.check_out)}
+                </td>
+                <td className="text-on-surface px-5 py-3">{(b.adults ?? 0) + (b.children ?? 0)}</td>
+                <td className="text-on-surface-variant px-5 py-3">{sourceLabel(b)}</td>
+                <td className="px-5 py-3">
+                  <StatusBadge status={b.status} />
+                </td>
+                <td className="px-5 py-3">
+                  <div className="flex flex-wrap items-center justify-end gap-1.5">
+                    {transitionButtons(b)}
+                  </div>
+                </td>
+                <td className="w-px py-3 pr-5">{deleteButton(b)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {dialog}
     </div>
   )
 }
