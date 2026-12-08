@@ -1,7 +1,9 @@
+import { Button as TileButton } from "@ui-sdk/react/button"
+import { SegmentedControl, SegmentedControlItem } from "@ui-sdk/react/segmented-control"
 import { X } from "lucide-react"
 import { useState } from "react"
 
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import { Dialog, DialogBackdrop, DialogPopup, DialogTitle } from "@/components/ui/dialog"
 import type { GalleryCategory } from "@/constants/gallery-categories.const"
 import { getCategoryLabel } from "@/constants/gallery-categories.const"
@@ -42,9 +44,10 @@ function LightboxGrid({ tiles }: { tiles: Array<GalleryEntry> }) {
       <div className="flex-1 overflow-auto px-6 py-8 pb-16 md:px-10">
         <div className="mx-auto grid max-w-[1440px] auto-rows-[200px] grid-cols-1 gap-2.5 md:auto-rows-[240px] md:grid-cols-12">
           {tiles.map((img, i) => (
-            <button
+            <TileButton
               key={`${img.src}-${img.label}`}
               type="button"
+              aria-label={img.label}
               onClick={() => {
                 setPhotoIndex(i)
               }}
@@ -56,7 +59,7 @@ function LightboxGrid({ tiles }: { tiles: Array<GalleryEntry> }) {
               <img
                 src={img.src}
                 alt={img.label}
-                className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04] group-focus-visible:scale-[1.04]"
+                className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04] group-focus-visible:scale-[1.04] motion-reduce:transition-none"
               />
               <span
                 className="text-label absolute bottom-3.5 left-4 font-mono text-white uppercase"
@@ -64,15 +67,14 @@ function LightboxGrid({ tiles }: { tiles: Array<GalleryEntry> }) {
               >
                 {img.label}
               </span>
-            </button>
+            </TileButton>
           ))}
         </div>
       </div>
 
       <VillaPhotoViewer
         photos={tiles}
-        index={photoIndex}
-        onIndexChange={setPhotoIndex}
+        openAt={photoIndex}
         onClose={() => {
           setPhotoIndex(null)
         }}
@@ -107,22 +109,27 @@ export default function VillaLightbox({
           <DialogTitle className="font-display text-inverse-on-surface text-title-sm mb-0 flex-shrink-0 font-normal italic">
             {brand}
           </DialogTitle>
-          <div className="flex flex-wrap gap-2">
+          <SegmentedControl
+            aria-label={m.villa_lightbox_categories()}
+            value={category}
+            onValueChange={(next) => {
+              const picked = categories.find((c) => c === next)
+              if (picked !== undefined) {
+                onCategory(picked)
+              }
+            }}
+            className="flex flex-wrap gap-2"
+          >
             {categories.map((c) => (
-              <Button
+              <SegmentedControlItem
                 key={c}
-                variant="pill-inverse"
-                size="pill"
-                type="button"
-                aria-pressed={c === category}
-                onClick={() => {
-                  onCategory(c)
-                }}
+                value={c}
+                className={buttonVariants({ variant: "pill-inverse", size: "pill" })}
               >
                 {getCategoryLabel(c)}
-              </Button>
+              </SegmentedControlItem>
             ))}
-          </div>
+          </SegmentedControl>
           <Button
             variant="round-inverse"
             size="round-lg"

@@ -6,27 +6,27 @@ import { AdminCard } from "@/components/admin/ui/admin-card"
 import { AdminField, FieldActions, FieldGrid } from "@/components/admin/ui/admin-field"
 import { QueryBody } from "@/components/admin/ui/query-body"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
+import { NumberInput } from "@/components/ui/number-input"
 import { toast } from "@/components/ui/toast"
 import { orpc } from "@/lib/orpc"
 
 import { amountError, nightsError } from "../validation"
 import { DEFAULT_MIN_NIGHTS, defaultBasePriceCents } from "./defaults"
 import type { Property } from "./defaults"
-import { centsToEuroInput, euroInputToCents } from "./money"
+import { centsToEuros, eurosToCents } from "./money"
 
 interface BasePricingForm {
-  basePrice: string
-  minNights: string
-  cleaningFee: string
-  conciergeFee: string
+  basePrice: number | null
+  minNights: number | null
+  cleaningFee: number | null
+  conciergeFee: number | null
 }
 
 const EMPTY_FORM: BasePricingForm = {
-  basePrice: "",
-  minNights: "",
-  cleaningFee: "",
-  conciergeFee: "",
+  basePrice: null,
+  minNights: null,
+  cleaningFee: null,
+  conciergeFee: null,
 }
 
 // An unset base rate or minimum stay opens on its default rather than on the
@@ -35,10 +35,10 @@ const EMPTY_FORM: BasePricingForm = {
 // the public panel already hides a zero fee.
 function toForm(settings: PricingSettings, property: Property): BasePricingForm {
   return {
-    basePrice: centsToEuroInput(settings.base_price_cents || defaultBasePriceCents(property)),
-    minNights: String(settings.min_nights || DEFAULT_MIN_NIGHTS),
-    cleaningFee: centsToEuroInput(settings.cleaning_fee_cents),
-    conciergeFee: centsToEuroInput(settings.concierge_fee_cents),
+    basePrice: centsToEuros(settings.base_price_cents || defaultBasePriceCents(property)),
+    minNights: settings.min_nights || DEFAULT_MIN_NIGHTS,
+    cleaningFee: centsToEuros(settings.cleaning_fee_cents),
+    conciergeFee: centsToEuros(settings.concierge_fee_cents),
   }
 }
 
@@ -50,14 +50,34 @@ interface BasePricingDraft {
 interface BasePricingFieldSpec {
   key: keyof BasePricingForm
   label: string
-  error: (value: string) => string | undefined
+  min: number
+  step: number
+  error: (value: number | null) => string | undefined
 }
 
 const FIELDS: Array<BasePricingFieldSpec> = [
-  { key: "basePrice", label: "Prix de base par nuit (€)", error: (v) => amountError(v, false) },
-  { key: "minNights", label: "Nuits minimum", error: nightsError },
-  { key: "cleaningFee", label: "Frais de ménage (€)", error: (v) => amountError(v, true) },
-  { key: "conciergeFee", label: "Frais de conciergerie (€)", error: (v) => amountError(v, true) },
+  {
+    key: "basePrice",
+    label: "Prix de base par nuit (€)",
+    min: 0,
+    step: 0.01,
+    error: (v) => amountError(v, false),
+  },
+  { key: "minNights", label: "Nuits minimum", min: 1, step: 1, error: nightsError },
+  {
+    key: "cleaningFee",
+    label: "Frais de ménage (€)",
+    min: 0,
+    step: 0.01,
+    error: (v) => amountError(v, true),
+  },
+  {
+    key: "conciergeFee",
+    label: "Frais de conciergerie (€)",
+    min: 0,
+    step: 0.01,
+    error: (v) => amountError(v, true),
+  },
 ]
 
 type BasePricingErrors = Partial<Record<keyof BasePricingForm, string>>
@@ -69,18 +89,18 @@ function BasePricingFields({
 }: {
   form: BasePricingForm
   errors: BasePricingErrors
-  setField: (key: keyof BasePricingForm, value: string) => void
+  setField: (key: keyof BasePricingForm, value: number | null) => void
 }) {
   return (
     <FieldGrid>
-      {FIELDS.map(({ key, label }) => (
+      {FIELDS.map(({ key, label, min, step }) => (
         <AdminField key={key} label={label} error={errors[key]}>
-          <Input
-            type="number"
-            min={0}
+          <NumberInput
+            min={min}
+            step={step}
             value={form[key]}
-            onChange={(e) => {
-              setField(key, e.target.value)
+            onValueChange={(value) => {
+              setField(key, value)
             }}
           />
         </AdminField>
@@ -98,7 +118,7 @@ function useBasePricingForm(property: Property, settings: PricingSettings | unde
   const seeded = settings === undefined ? EMPTY_FORM : toForm(settings, property)
   const form = draft !== null && draft.source === settings ? draft.form : seeded
 
-  const setField = (key: keyof BasePricingForm, value: string) => {
+  const setField = (key: keyof BasePricingForm, value: number | null) => {
     setDraft({ source: settings, form: { ...form, [key]: value } })
   }
   return { form, setField }
@@ -115,7 +135,7 @@ export default function BasePricingCard({ property }: BasePricingCardProps) {
   const { form, setField } = useBasePricingForm(property, settings)
   const [errors, setErrors] = useState<BasePricingErrors>({})
 
-  const editField = (key: keyof BasePricingForm, value: string) => {
+  const editField = (key: keyof BasePricingForm, value: number | null) => {
     setField(key, value)
     setErrors((previous) => ({ ...previous, [key]: undefined }))
   }
@@ -147,10 +167,10 @@ export default function BasePricingCard({ property }: BasePricingCardProps) {
     }
     saveSettings({
       slug: property,
-      base_price_cents: euroInputToCents(form.basePrice),
+      base_price_cents: eurosToCents(form.basePrice),
       min_nights: Number(form.minNights),
-      cleaning_fee_cents: euroInputToCents(form.cleaningFee),
-      concierge_fee_cents: euroInputToCents(form.conciergeFee),
+      cleaning_fee_cents: eurosToCents(form.cleaningFee),
+      concierge_fee_cents: eurosToCents(form.conciergeFee),
     })
   }
 

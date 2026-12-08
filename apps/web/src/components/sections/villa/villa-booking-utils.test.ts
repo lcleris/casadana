@@ -11,6 +11,7 @@ import {
   dayCellState,
   getBlockReason,
   groupNightsByPrice,
+  isUnpickable,
   parseValidationMessage,
   resolveSettingsCents,
   sumNightsCents,
@@ -223,33 +224,74 @@ describe("settings, availability and price helpers", () => {
   })
 })
 
+describe("isUnpickable", () => {
+  const sets: NightSets = {
+    blocked: new Set(["2030-06-20", "2030-06-21"]),
+    pending: new Set(["2030-06-25"]),
+  }
+  const arrival = { kind: "arrival", stayFrom: null } as const
+  const after15 = { kind: "departure", anchor: d("2030-06-15") } as const
+
+  test("a held night, booked or pending, cannot be the arrival", () => {
+    expect(isUnpickable(sets, d("2030-06-20"), arrival)).toBe(true)
+    expect(isUnpickable(sets, d("2030-06-25"), arrival)).toBe(true)
+  })
+
+  test("the free day after a held night can be the arrival", () => {
+    expect(isUnpickable(sets, d("2030-06-22"), arrival)).toBe(false)
+  })
+
+  test("the departure may fall on a held night: check-out is in the morning", () => {
+    expect(isUnpickable(sets, d("2030-06-20"), after15)).toBe(false)
+  })
+
+  test("a stay cannot run through a held night", () => {
+    expect(isUnpickable(sets, d("2030-06-21"), after15)).toBe(true)
+    expect(isUnpickable(sets, d("2030-06-23"), after15)).toBe(true)
+  })
+
+  test("an earlier day becomes the arrival, so it needs a free night", () => {
+    expect(isUnpickable(sets, d("2030-06-10"), after15)).toBe(false)
+    const after23 = { kind: "departure", anchor: d("2030-06-23") } as const
+    expect(isUnpickable(sets, d("2030-06-21"), after23)).toBe(true)
+  })
+
+  test("from the departure field, a day can end the stay or start a new one", () => {
+    const fromOut = { kind: "arrival", stayFrom: d("2030-06-15") } as const
+    expect(isUnpickable(sets, d("2030-06-20"), fromOut)).toBe(false)
+    expect(isUnpickable(sets, d("2030-06-21"), fromOut)).toBe(true)
+    expect(isUnpickable(sets, d("2030-06-22"), fromOut)).toBe(false)
+    expect(isUnpickable(sets, d("2030-06-25"), fromOut)).toBe(true)
+  })
+})
+
 describe("dayCellState", () => {
   const base = {
     today: d("2030-06-01"),
     checkIn: d("2030-06-10"),
-    shownOut: d("2030-06-14") as Date | null,
-    previewOut: null as Date | null,
     nightSets: { blocked: new Set(["2030-06-20", "2030-06-21"]), pending: new Set(["2030-06-25"]) },
-    canDepartOn: (date: Date) => date.getDate() === 20,
+    pickable: true,
+    rangeEdge: false,
+    between: false,
+    previewing: false,
   }
 
-  test("a missing or past date is blank", () => {
-    expect(dayCellState({ ...base, date: null })).toEqual({ kind: "blank" })
+  test("a past date is blank", () => {
     expect(dayCellState({ ...base, date: d("2030-05-30") })).toEqual({ kind: "blank" })
   })
 
-  test("a held night that cannot end the stay is held, booked or pending", () => {
-    expect(dayCellState({ ...base, date: d("2030-06-21") })).toMatchObject({
+  test("a held night the calendar won't pick is held, booked or pending", () => {
+    expect(dayCellState({ ...base, pickable: false, date: d("2030-06-21") })).toMatchObject({
       kind: "held",
       booked: true,
     })
-    expect(dayCellState({ ...base, date: d("2030-06-25") })).toMatchObject({
+    expect(dayCellState({ ...base, pickable: false, date: d("2030-06-25") })).toMatchObject({
       kind: "held",
       booked: false,
     })
   })
 
-  test("a held night can still be the departure day, with no price", () => {
+  test("a held night the calendar can pick is a departure day, with no price", () => {
     expect(dayCellState({ ...base, date: d("2030-06-20") })).toMatchObject({
       kind: "open",
       title: "departure-only",
@@ -273,23 +315,32 @@ describe("dayCellState", () => {
       showPrice: false,
       fill: "none",
     })
-    expect(dayCellState({ ...base, date: d("2030-06-12") })).toMatchObject({
+    expect(dayCellState({ ...base, between: true, date: d("2030-06-12") })).toMatchObject({
       isEdge: false,
       fill: "range",
     })
-    expect(dayCellState({ ...base, date: d("2030-06-14") })).toMatchObject({
+    expect(dayCellState({ ...base, rangeEdge: true, date: d("2030-06-14") })).toMatchObject({
       isEdge: true,
       checkoutPreview: false,
     })
   })
 
+  test("a held departure that ends the range shown is an edge, not held", () => {
+    expect(
+      dayCellState({ ...base, pickable: false, rangeEdge: true, date: d("2030-06-20") }),
+    ).toMatchObject({ kind: "open", isEdge: true })
+  })
+
   test("while previewing, the range is lighter and the checkout edge is flagged", () => {
-    const previewing = { ...base, previewOut: d("2030-06-14") }
-    expect(dayCellState({ ...previewing, date: d("2030-06-12") })).toMatchObject({
+    const previewing = { ...base, previewing: true }
+    expect(dayCellState({ ...previewing, between: true, date: d("2030-06-12") })).toMatchObject({
       fill: "range-preview",
     })
-    expect(dayCellState({ ...previewing, date: d("2030-06-14") })).toMatchObject({
+    expect(dayCellState({ ...previewing, rangeEdge: true, date: d("2030-06-14") })).toMatchObject({
       checkoutPreview: true,
+    })
+    expect(dayCellState({ ...previewing, rangeEdge: true, date: d("2030-06-10") })).toMatchObject({
+      checkoutPreview: false,
     })
   })
 })

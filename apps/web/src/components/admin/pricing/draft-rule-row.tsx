@@ -2,15 +2,17 @@ import type { PatchSeasonRuleRequest } from "@casa-dana/contract/pricing"
 import { useState } from "react"
 
 import { Button } from "@/components/ui/button"
+import { DatePicker } from "@/components/ui/date-picker"
 import { Input } from "@/components/ui/input"
+import { NumberInput } from "@/components/ui/number-input"
 import { cn } from "@/lib/utils"
 
 import { seasonRuleDraftError } from "../validation"
-import { euroInputToCents } from "./money"
+import { eurosToCents } from "./money"
 import { RULE_COLUMNS } from "./rule-row"
 
 interface DraftRuleRowProps {
-  initialPrice: string
+  initialPrice: number
   saving: boolean
   onSave: (rule: Required<PatchSeasonRuleRequest>) => void
   onDiscard: () => void
@@ -21,7 +23,7 @@ export function DraftRuleRow({ initialPrice, saving, onSave, onDiscard }: DraftR
   const [label, setLabel] = useState("")
   const [start, setStart] = useState("")
   const [end, setEnd] = useState("")
-  const [price, setPrice] = useState(initialPrice)
+  const [price, setPrice] = useState<number | null>(initialPrice)
   const [error, setError] = useState<string>()
 
   const submit = () => {
@@ -32,7 +34,7 @@ export function DraftRuleRow({ initialPrice, saving, onSave, onDiscard }: DraftR
         label: label.trim(),
         start_date: start,
         end_date: end,
-        price_cents: euroInputToCents(price),
+        price_cents: eurosToCents(price),
       })
     }
   }
@@ -56,30 +58,14 @@ export function DraftRuleRow({ initialPrice, saving, onSave, onDiscard }: DraftR
             setLabel(e.target.value)
           }}
         />
-        <Input
-          type="date"
-          aria-label="Date de début"
-          value={start}
-          onChange={(e) => {
-            setStart(e.target.value)
-          }}
-        />
-        <Input
-          type="date"
-          aria-label="Date de fin"
-          value={end}
-          onChange={(e) => {
-            setEnd(e.target.value)
-          }}
-        />
-        <Input
-          type="number"
+        <DatePicker aria-label="Date de début" value={start} onValueChange={setStart} />
+        <DatePicker aria-label="Date de fin" value={end} onValueChange={setEnd} />
+        <NumberInput
           min={0}
+          step={0.01}
           aria-label="Prix par nuit en euros"
           value={price}
-          onChange={(e) => {
-            setPrice(e.target.value)
-          }}
+          onValueChange={setPrice}
         />
       </div>
       {error !== undefined && (

@@ -3,6 +3,7 @@ import { useState } from "react"
 import { Controller, useForm } from "react-hook-form"
 
 import { Button, buttonVariants } from "@/components/ui/button"
+import { DatePicker } from "@/components/ui/date-picker"
 import {
   Dialog,
   DialogClose,
@@ -12,6 +13,7 @@ import {
 } from "@/components/ui/dialog"
 import { Field, FieldError, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import { NumberInput } from "@/components/ui/number-input"
 import {
   Select,
   SelectContent,
@@ -30,7 +32,7 @@ interface AddReservationFormValues {
   guestPhone: string
   checkIn: string
   checkOut: string
-  adults: number
+  adults: number | null
   source: "direct" | "airbnb" | "booking_com"
 }
 
@@ -91,7 +93,11 @@ export default function AddReservationDialog({ property }: AddReservationDialogP
     }),
   )
 
-  const onSubmit = (values: AddReservationFormValues) => {
+  const onSubmit = ({ adults, ...values }: AddReservationFormValues) => {
+    // The required rule keeps an empty count from getting here; this narrows it.
+    if (adults === null) {
+      return
+    }
     createBooking({
       villa_slug: property,
       guest_name: values.guestName,
@@ -99,7 +105,7 @@ export default function AddReservationDialog({ property }: AddReservationDialogP
       guest_phone: values.guestPhone,
       check_in: values.checkIn,
       check_out: values.checkOut,
-      adults: values.adults,
+      adults,
       children: 0,
       source: values.source,
     })
@@ -140,24 +146,48 @@ export default function AddReservationDialog({ property }: AddReservationDialogP
           <div className="grid grid-cols-2 gap-3">
             <Field invalid={Boolean(errors.checkIn?.message)}>
               <FieldLabel>Arrivée</FieldLabel>
-              <Input
-                type="date"
-                {...register("checkIn", {
+              <Controller
+                control={control}
+                name="checkIn"
+                rules={{
                   required: REQUIRED,
                   validate: (checkIn) => pastArrivalError(checkIn, utcToday()),
                   deps: "checkOut",
-                })}
+                }}
+                render={({ field }) => (
+                  <DatePicker
+                    value={field.value}
+                    onValueChange={(value) => {
+                      field.onChange(value)
+                    }}
+                    onBlur={() => {
+                      field.onBlur()
+                    }}
+                  />
+                )}
               />
               <FieldError>{errors.checkIn?.message}</FieldError>
             </Field>
             <Field invalid={Boolean(errors.checkOut?.message)}>
               <FieldLabel>Départ</FieldLabel>
-              <Input
-                type="date"
-                {...register("checkOut", {
+              <Controller
+                control={control}
+                name="checkOut"
+                rules={{
                   required: REQUIRED,
                   validate: (checkOut, { checkIn }) => stayDatesError(checkIn, checkOut),
-                })}
+                }}
+                render={({ field }) => (
+                  <DatePicker
+                    value={field.value}
+                    onValueChange={(value) => {
+                      field.onChange(value)
+                    }}
+                    onBlur={() => {
+                      field.onBlur()
+                    }}
+                  />
+                )}
               />
               <FieldError>{errors.checkOut?.message}</FieldError>
             </Field>
@@ -165,15 +195,28 @@ export default function AddReservationDialog({ property }: AddReservationDialogP
           <div className="grid grid-cols-2 gap-3">
             <Field invalid={Boolean(errors.adults?.message)}>
               <FieldLabel>Voyageurs</FieldLabel>
-              <Input
-                type="number"
-                {...register("adults", {
-                  valueAsNumber: true,
+              <Controller
+                control={control}
+                name="adults"
+                rules={{
                   validate: (adults) =>
-                    Number.isInteger(adults) && adults >= 1 && adults <= 10
+                    adults !== null && Number.isInteger(adults) && adults >= 1 && adults <= 10
                       ? true
                       : "Indiquez entre 1 et 10 voyageurs.",
-                })}
+                }}
+                render={({ field }) => (
+                  <NumberInput
+                    min={1}
+                    max={10}
+                    value={field.value}
+                    onValueChange={(value) => {
+                      field.onChange(value)
+                    }}
+                    onBlur={() => {
+                      field.onBlur()
+                    }}
+                  />
+                )}
               />
               <FieldError>{errors.adults?.message}</FieldError>
             </Field>

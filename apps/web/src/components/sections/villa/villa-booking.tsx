@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query"
+import { Popover, PopoverContent, PopoverTrigger } from "@ui-sdk/react/popover"
 import { ArrowRight } from "lucide-react"
 import { useMemo, useState } from "react"
 import { useForm, useWatch } from "react-hook-form"
@@ -20,8 +21,6 @@ import {
   firstOfMonth,
   fmt,
   getBlockReason,
-  isStayFree,
-  isUnavailable,
   parseValidationMessage,
   startOfToday,
 } from "./villa-booking-utils"
@@ -32,7 +31,7 @@ interface VillaBookingProps {
   booking: VillaData["booking"]
 }
 
-type ActiveField = "in" | "out" | null
+type DateField = "in" | "out"
 
 const PANEL_CLASS =
   "bg-background border-outline-variant editorial-shadow border p-6 md:sticky md:top-28 md:p-8"
@@ -40,27 +39,28 @@ const TRIGGER_LABEL_CLASS = "text-on-surface-variant block font-mono text-label-
 const TRIGGER_VALUE_CLASS = "font-display text-primary mt-1 block text-title-sm italic"
 
 interface DateTriggerProps {
+  field: DateField
   label: string
   value: string
-  active: boolean
   className: string
-  onOpen: () => void
+  onOpen: (field: DateField) => void
 }
 
-function DateTrigger({ label, value, active, className, onOpen }: DateTriggerProps) {
+function DateTrigger({ field, label, value, className, onOpen }: DateTriggerProps) {
   return (
-    <button
-      type="button"
-      onClick={onOpen}
+    <PopoverTrigger
+      payload={field}
+      onClick={() => {
+        onOpen(field)
+      }}
       className={cn(
-        "hover:bg-surface-container-low block bg-white px-4 py-3.5 text-left transition-colors",
+        "hover:bg-surface-container-low data-open:bg-surface-container-low block bg-white px-4 py-3.5 text-left transition-colors",
         className,
-        active && "bg-surface-container-low",
       )}
     >
-      <span className={TRIGGER_LABEL_CLASS}>{label}</span>
+      <span className={TRIGGER_LABEL_CLASS}>{label}</span>{" "}
       <span className={TRIGGER_VALUE_CLASS}>{value}</span>
-    </button>
+    </PopoverTrigger>
   )
 }
 
@@ -82,24 +82,6 @@ function RatingStrip({ filledStars, score, count }: RatingStripProps) {
       </span>
     </div>
   )
-}
-
-/**
- * Ref callback that calls `onOutside` on any mousedown outside the element:
- * here the date triggers and the calendar they open.
- */
-function dismissOnOutsideMouseDown(onOutside: () => void) {
-  return (element: HTMLElement | null) => {
-    const handler = ({ target }: MouseEvent) => {
-      if (!(target instanceof Node && element?.contains(target) === true)) {
-        onOutside()
-      }
-    }
-    document.addEventListener("mousedown", handler)
-    return () => {
-      document.removeEventListener("mousedown", handler)
-    }
-  }
 }
 
 export default function VillaBooking({ villaSlug, booking }: VillaBookingProps) {
@@ -124,12 +106,8 @@ export default function VillaBooking({ villaSlug, booking }: VillaBookingProps) 
   // Where the stay ends for pricing and the calendar window: the arrival day
   // itself (zero nights) until a departure is picked.
   const stayEnd = checkOut ?? checkIn
-  const guests = useWatch({ control, name: "guests" })
 
-  const [activeField, setActiveField] = useState<ActiveField>(null)
-  // Day under the pointer while the departure is being picked, so the stay
-  // can be previewed before the click that sets it.
-  const [hoverDate, setHoverDate] = useState<Date | null>(null)
+  const [activeField, setActiveField] = useState<DateField | null>(null)
   const [viewMonth, setViewMonth] = useState<Date>(() => firstOfMonth(today))
 
   const [submitted, setSubmitted] = useState(false)
@@ -185,45 +163,10 @@ export default function VillaBooking({ villaSlug, booking }: VillaBookingProps) 
   const priceCentsFor = (date: Date): number =>
     nightPricesByDate.get(dayKey(date)) ?? baseNightlyCents
 
-  const fieldsRef = useMemo(
-    () =>
-      dismissOnOutsideMouseDown(() => {
-        setActiveField(null)
-      }),
-    [],
-  )
-
-  // Whether `date` can end the stay being picked. Its own night may be held —
-  // that is the next guest arriving the same afternoon.
-  const canDepartOn = (date: Date) =>
-    activeField === "out" && date > checkIn && isStayFree(nightSets, checkIn, date)
-
-  const pickDate = (date: Date) => {
-    if (canDepartOn(date)) {
-      setValue("checkOut", date, { shouldDirty: true })
-      setActiveField(null)
-      setHoverDate(null)
-      return
-    }
-    // Anything else starts a new stay, which needs its first night free. The
-    // departure is cleared: the guest picks it next, with a live preview.
-    if (isUnavailable(nightSets, date) || date < today) {
-      return
-    }
-    setValue("checkIn", date, { shouldDirty: true })
-    setValue("checkOut", null, { shouldDirty: true })
-    setActiveField("out")
-  }
-
-  const openCal = (field: "in" | "out") => {
+  const openCal = (field: DateField) => {
     setActiveField(field)
     setViewMonth(firstOfMonth(field === "in" ? checkIn : stayEnd))
   }
-
-  // While the departure is being picked, the hovered day stands in for it.
-  const previewOut =
-    activeField === "out" && hoverDate !== null && canDepartOn(hoverDate) ? hoverDate : null
-  const shownOut = previewOut ?? checkOut
 
   const name = useWatch({ control, name: "name" })
   const email = useWatch({ control, name: "email" })
@@ -285,44 +228,64 @@ export default function VillaBooking({ villaSlug, booking }: VillaBookingProps) 
         }}
         noValidate
       >
-        <div ref={fieldsRef} className="border-outline-variant relative grid grid-cols-2 border">
-          <DateTrigger
-            label={m.villa_booking_check_in()}
-            value={fmt(checkIn)}
-            active={activeField === "in"}
-            className="border-outline-variant border-r"
-            onOpen={() => {
-              openCal("in")
-            }}
-          />
-          <DateTrigger
-            label={m.villa_booking_check_out()}
-            value={checkOut === null ? m.villa_booking_add_date() : fmt(checkOut)}
-            active={activeField === "out"}
-            className=""
-            onOpen={() => {
-              openCal("out")
-            }}
-          />
-
-          {activeField !== null && (
-            <VillaBookingCalendar
-              viewMonth={viewMonth}
-              onViewMonthChange={setViewMonth}
-              onHoverChange={setHoverDate}
-              checkIn={checkIn}
-              shownOut={shownOut}
-              previewOut={previewOut}
-              today={today}
-              nightSets={nightSets}
-              canDepartOn={canDepartOn}
-              priceCentsFor={priceCentsFor}
-              onPick={pickDate}
+        <Popover
+          open={activeField !== null}
+          onOpenChange={(open) => {
+            if (!open) {
+              setActiveField(null)
+            }
+          }}
+        >
+          <div className="border-outline-variant relative grid grid-cols-2 border">
+            <DateTrigger
+              field="in"
+              label={m.villa_booking_check_in()}
+              value={fmt(checkIn)}
+              className="border-outline-variant border-r"
+              onOpen={openCal}
             />
-          )}
-        </div>
+            <DateTrigger
+              field="out"
+              label={m.villa_booking_check_out()}
+              value={checkOut === null ? m.villa_booking_add_date() : fmt(checkOut)}
+              className=""
+              onOpen={openCal}
+            />
+            <PopoverContent
+              inline
+              keepMounted
+              aria-label={
+                activeField === "out" ? m.villa_booking_check_out() : m.villa_booking_check_in()
+              }
+              initialFocus='[data-slot="calendar-day"][tabindex="0"]'
+              className="border-outline-variant editorial-shadow absolute top-[calc(100%+8px)] right-0 left-0 z-30 border bg-white p-5"
+            >
+              {activeField !== null && (
+                <VillaBookingCalendar
+                  viewMonth={viewMonth}
+                  onViewMonthChange={setViewMonth}
+                  today={today}
+                  checkIn={checkIn}
+                  checkOut={checkOut}
+                  stayFrom={activeField === "out" ? checkIn : null}
+                  nightSets={nightSets}
+                  priceCentsFor={priceCentsFor}
+                  onArrivalPick={(date) => {
+                    setValue("checkIn", date, { shouldDirty: true })
+                    setValue("checkOut", null, { shouldDirty: true })
+                  }}
+                  onStayPick={(arrival, departure) => {
+                    setValue("checkIn", arrival, { shouldDirty: true })
+                    setValue("checkOut", departure, { shouldDirty: true })
+                    setActiveField(null)
+                  }}
+                />
+              )}
+            </PopoverContent>
+          </div>
+        </Popover>
 
-        <GuestsField control={control} guests={guests} maxGuests={booking.maxGuests} />
+        <GuestsField control={control} maxGuests={booking.maxGuests} />
 
         <ContactFields register={register} />
 
@@ -334,6 +297,7 @@ export default function VillaBooking({ villaSlug, booking }: VillaBookingProps) 
 
         <Button
           type="submit"
+          data-agent-confirm={m.villa_booking_agent_confirm()}
           disabled={isPending || blockReason !== null}
           variant="editorial"
           size="editorial"

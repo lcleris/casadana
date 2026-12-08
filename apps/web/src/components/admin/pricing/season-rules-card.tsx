@@ -17,7 +17,7 @@ import { cn } from "@/lib/utils"
 import { defaultBasePriceCents } from "./defaults"
 import type { Property } from "./defaults"
 import { DraftRuleRow } from "./draft-rule-row"
-import { centsToEuroInput } from "./money"
+import { centsToEuros } from "./money"
 import { RULE_COLUMNS, RuleRow } from "./rule-row"
 
 // Same default as the base-rate card, so a villa nobody has configured yet
@@ -166,9 +166,7 @@ export default function SeasonRulesCard({ property }: SeasonRulesCardProps) {
           draft={
             draftFor === property ? (
               <DraftRuleRow
-                initialPrice={centsToEuroInput(
-                  newRulePriceCents(settings?.base_price_cents, property),
-                )}
+                initialPrice={centsToEuros(newRulePriceCents(settings?.base_price_cents, property))}
                 saving={creating}
                 onSave={(rule) => {
                   createRule({ slug: property, ...rule })

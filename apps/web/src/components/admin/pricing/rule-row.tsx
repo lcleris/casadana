@@ -3,11 +3,13 @@ import { Trash2 } from "lucide-react"
 import { useEffect, useEffectEvent, useRef, useState } from "react"
 
 import { Button } from "@/components/ui/button"
+import { DatePicker } from "@/components/ui/date-picker"
 import { Input } from "@/components/ui/input"
+import { NumberInput } from "@/components/ui/number-input"
 import { cn } from "@/lib/utils"
 
 import { amountError, seasonDatesError } from "../validation"
-import { centsToEuroInput, euroInputToCents } from "./money"
+import { centsToEuros, eurosToCents } from "./money"
 
 // Retouching a rule usually means changing several fields in a row: rename it,
 // move both dates, set the price. Sending each one the moment it commits turned
@@ -25,7 +27,7 @@ interface RuleRowProps {
 // Once a save lands the refetched rule is the truth, so the input picks up the
 // new value, unless the user has edited it since the last sync: a background
 // refetch would otherwise wipe what they are typing.
-function useSyncedInput(serverValue: string) {
+function useSyncedInput<T>(serverValue: T) {
   const [value, setValue] = useState(serverValue)
   const [synced, setSynced] = useState(serverValue)
   if (serverValue !== synced) {
@@ -42,7 +44,7 @@ export function RuleRow({ rule, onSave, onDelete }: RuleRowProps) {
   const [label, setLabel] = useSyncedInput(rule.label)
   const [startDate, setStartDate] = useSyncedInput(rule.start_date)
   const [endDate, setEndDate] = useSyncedInput(rule.end_date)
-  const [price, setPrice] = useSyncedInput(centsToEuroInput(rule.price_cents))
+  const [price, setPrice] = useSyncedInput<number | null>(centsToEuros(rule.price_cents))
 
   const [datesError, setDatesError] = useState<string>()
   const [priceError, setPriceError] = useState<string>()
@@ -95,15 +97,15 @@ export function RuleRow({ rule, onSave, onDelete }: RuleRowProps) {
     }
   }
 
-  const commitPrice = () => {
-    const error = amountError(price, false)
+  const commitPrice = (euros: number | null) => {
+    const error = amountError(euros, false)
     setPriceError(error)
     if (error !== undefined) {
       delete pending.current.price_cents
       return
     }
-    const cents = euroInputToCents(price)
-    setPrice(centsToEuroInput(cents))
+    const cents = eurosToCents(euros)
+    setPrice(centsToEuros(cents))
     if (cents !== rule.price_cents) {
       queue({ price_cents: cents })
     }
@@ -146,34 +148,30 @@ export function RuleRow({ rule, onSave, onDelete }: RuleRowProps) {
           }}
           onBlur={commitLabel}
         />
-        <Input
-          type="date"
+        <DatePicker
           aria-label="Date de début"
           value={startDate}
-          aria-invalid={datesError !== undefined}
-          onChange={(e) => {
-            commitDates(e.target.value, endDate)
+          invalid={datesError !== undefined}
+          onValueChange={(start) => {
+            commitDates(start, endDate)
           }}
         />
-        <Input
-          type="date"
+        <DatePicker
           aria-label="Date de fin"
           value={endDate}
-          aria-invalid={datesError !== undefined}
-          onChange={(e) => {
-            commitDates(startDate, e.target.value)
+          invalid={datesError !== undefined}
+          onValueChange={(end) => {
+            commitDates(startDate, end)
           }}
         />
-        <Input
-          type="number"
+        <NumberInput
           min={0}
+          step={0.01}
           aria-label="Prix par nuit en euros"
           aria-invalid={priceError !== undefined}
           value={price}
-          onChange={(e) => {
-            setPrice(e.target.value)
-          }}
-          onBlur={commitPrice}
+          onValueChange={setPrice}
+          onValueCommit={commitPrice}
         />
         <Button
           type="button"

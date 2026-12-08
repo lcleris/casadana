@@ -2,6 +2,7 @@ import type { Review, ReviewBreakdown, ReviewMeta } from "@casa-dana/contract/re
 import { useQuery } from "@tanstack/react-query"
 
 import VillaReviewForm from "@/components/sections/villa/villa-review-form"
+import { Meter, MeterIndicator, MeterLabel, MeterTrack, MeterValue } from "@/components/ui/meter"
 import type { VillaData } from "@/constants/villas.const"
 import { orpc } from "@/lib/orpc"
 import { m } from "@/paraglide/messages"
@@ -25,8 +26,7 @@ const BAR_CATEGORIES = [
 
 interface Bar {
   label: string
-  pct: number
-  value: string
+  value: number
 }
 
 function Stars({ count }: { count: number }) {
@@ -48,7 +48,7 @@ function ReviewsSummary({ meta, barLabels }: { meta: ReviewMeta; barLabels: Arra
     if (score === null || label === undefined) {
       return []
     }
-    return [{ label, pct: (score / 5) * 100, value: score.toFixed(1) }]
+    return [{ label, value: score }]
   })
 
   const score = meta.display_avg
@@ -73,17 +73,19 @@ function ReviewsSummary({ meta, barLabels }: { meta: ReviewMeta; barLabels: Arra
       </div>
       <div className="grid max-w-[320px] gap-3.5">
         {bars.map((b) => (
-          <div
+          <Meter
             key={b.label}
-            className="text-on-surface-variant text-label grid items-center gap-3 font-mono uppercase"
-            style={{ gridTemplateColumns: "100px 1fr 32px" }}
+            value={b.value}
+            max={5}
+            format={(value) => value.toFixed(1)}
+            className="text-on-surface-variant text-label grid grid-cols-[100px_1fr_32px] items-center gap-3 font-mono uppercase"
           >
-            <span>{b.label}</span>
-            <div className="bg-outline-variant relative h-[3px] overflow-hidden">
-              <span className="bg-secondary block h-full" style={{ width: `${b.pct}%` }} />
-            </div>
-            <span>{b.value}</span>
-          </div>
+            <MeterLabel>{b.label}</MeterLabel>
+            <MeterTrack className="relative h-[3px]">
+              <MeterIndicator />
+            </MeterTrack>
+            <MeterValue />
+          </Meter>
         ))}
       </div>
     </aside>

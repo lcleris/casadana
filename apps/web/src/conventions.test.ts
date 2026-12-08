@@ -49,16 +49,7 @@ const OFF_SCALE_TEXT: Exceptions = {
     "Score numeral, star glyphs and price suffix are undecided (GAPS.md)",
 }
 
-const RAW_CONTROL: Exceptions = {
-  "apps/web/src/components/sections/villa/villa-booking-calendar.tsx":
-    "Day cells are grid hit areas carrying price and range fills, not a button style",
-  "apps/web/src/components/sections/villa/villa-booking.tsx":
-    "Date trigger is a full-width field row, not a button style",
-  "apps/web/src/components/sections/villa/villa-gallery-bento.tsx":
-    "Photo tiles are full-bleed image hit areas, not a button style",
-  "apps/web/src/components/sections/villa/villa-lightbox.tsx":
-    "Photo tiles are full-bleed image hit areas, not a button style",
-}
+const RAW_CONTROL: Exceptions = {}
 
 function offendersOf(pattern: RegExp, exceptions: Exceptions, files: Array<string>) {
   return files
@@ -157,6 +148,24 @@ describe("design-system exceptions", () => {
 describe("oxlint", () => {
   test("findings are fixed, never frozen in a suppressions baseline", () => {
     expect(existsSync(path.join(root, "oxlint-suppressions.json"))).toBe(false)
+  })
+})
+
+describe("agents", () => {
+  test("the back-office stays out of reach of a visitor's browser agent", () => {
+    const layouts = [...new Bun.Glob("apps/web/src/routes/admin/*.tsx").scanSync({ cwd: root })]
+    expect(layouts.length).toBeGreaterThan(0)
+    expect(layouts.filter((file) => !read(file).includes("data-agent-hidden"))).toEqual([])
+  })
+
+  test("a public form asks the visitor before an agent submits it", () => {
+    const unguarded = webSources.filter(
+      (file) =>
+        !file.includes("/admin/") &&
+        read(file).includes('type="submit"') &&
+        !read(file).includes("data-agent-confirm"),
+    )
+    expect(unguarded).toEqual([])
   })
 })
 

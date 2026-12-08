@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query"
 
 import { AdminCard } from "@/components/admin/ui/admin-card"
 import { EmptyState } from "@/components/admin/ui/empty-state"
+import { Meter, MeterIndicator, MeterLabel, MeterTrack, MeterValue } from "@/components/ui/meter"
 import { orpc } from "@/lib/orpc"
 
 const BREAKDOWN_FIELDS = [
@@ -13,23 +14,27 @@ const BREAKDOWN_FIELDS = [
 ] as const
 
 function CategoryBar({ label, score }: { label: string; score: number | null }) {
-  return (
-    <div className="text-admin-meta grid grid-cols-[100px_1fr_auto] items-center gap-3">
-      <span className="text-on-surface-variant font-semibold">{label}</span>
-      {score === null ? (
+  if (score === null) {
+    return (
+      <div className="text-admin-meta grid grid-cols-[100px_1fr_auto] items-center gap-3">
+        <span className="text-on-surface-variant font-semibold">{label}</span>
         <span className="text-on-surface-variant/70 col-span-2 italic">Pas encore noté</span>
-      ) : (
-        <>
-          <div className="bg-outline-variant h-1.5 overflow-hidden rounded-full" aria-hidden>
-            <span
-              className="bg-secondary block h-full rounded-full"
-              style={{ width: `${(score / 5) * 100}%` }}
-            />
-          </div>
-          <span className="text-on-surface w-9 text-right font-mono">{score.toFixed(2)}</span>
-        </>
-      )}
-    </div>
+      </div>
+    )
+  }
+  return (
+    <Meter
+      value={score}
+      max={5}
+      format={(value) => value.toFixed(2)}
+      className="text-admin-meta grid grid-cols-[100px_1fr_auto] items-center gap-3"
+    >
+      <MeterLabel className="text-on-surface-variant font-semibold">{label}</MeterLabel>
+      <MeterTrack className="h-1.5 rounded-full">
+        <MeterIndicator className="rounded-full" />
+      </MeterTrack>
+      <MeterValue className="text-on-surface w-9 text-right font-mono" />
+    </Meter>
   )
 }
 

@@ -38,13 +38,9 @@ export function seasonDatesError(start: string, end: string): string | undefined
  * free night is a slip, not a price. Fees may be 0, a villa can charge none,
  * though the owner has to type it rather than leave the field blank.
  */
-export function amountError(value: string, allowZero: boolean): string | undefined {
-  if (value.trim() === "") {
+export function amountError(amount: number | null, allowZero: boolean): string | undefined {
+  if (amount === null) {
     return "Indiquez un montant."
-  }
-  const amount = Number(value)
-  if (!Number.isFinite(amount)) {
-    return "Entrez un nombre."
   }
   if (amount < 0) {
     return "Le montant ne peut pas être négatif."
@@ -52,11 +48,10 @@ export function amountError(value: string, allowZero: boolean): string | undefin
   return amount === 0 && !allowZero ? "Le montant doit être supérieur à 0." : undefined
 }
 
-export function nightsError(value: string): string | undefined {
-  if (value.trim() === "") {
+export function nightsError(nights: number | null): string | undefined {
+  if (nights === null) {
     return "Indiquez un nombre de nuits."
   }
-  const nights = Number(value)
   return Number.isInteger(nights) && nights >= 1
     ? undefined
     : "Indiquez un nombre entier de nuits, au moins 1."
@@ -66,7 +61,7 @@ interface SeasonRuleDraft {
   label: string
   start: string
   end: string
-  price: string
+  price: number | null
 }
 
 /** A new season rule is only created once it has a name, a valid period and a price. */
