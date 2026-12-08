@@ -2,6 +2,7 @@ import { useMutation } from "@tanstack/react-query"
 import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router"
 import { useForm } from "react-hook-form"
 
+import { REQUIRED } from "@/components/admin/validation"
 import { Button } from "@/components/ui/button"
 import { Field, FieldError, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
@@ -59,37 +60,40 @@ function AdminLoginPage() {
   }
 
   return (
-    <div className="bg-primary flex min-h-screen items-center justify-center px-4">
+    <div
+      data-agent-hidden
+      className="bg-primary flex min-h-screen items-center justify-center px-4"
+    >
       <form
         onSubmit={(event) => {
           void handleSubmit(onSubmit)(event)
         }}
+        noValidate
         className="bg-surface shadow-editorial w-full max-w-sm rounded-xl p-10"
       >
-        <p className="text-on-surface-variant mb-1.5 font-mono text-[11px] tracking-[0.22em] uppercase">
+        <p className="text-on-surface-variant text-admin-caps mb-1.5 font-semibold uppercase">
           Casa DaNa &amp; CasAy
         </p>
-        <h1 className="text-on-surface mb-6 text-xl font-bold">Accès administrateur</h1>
+        <h1 className="text-on-surface text-admin-display mb-6 font-bold">Accès administrateur</h1>
 
-        <Field className="mb-3">
-          <FieldLabel htmlFor="email">E-mail</FieldLabel>
+        <Field invalid={Boolean(errors.email?.message)} className="mb-3">
+          <FieldLabel>E-mail</FieldLabel>
           <Input
-            id="email"
             type="email"
             autoComplete="username"
-            {...register("email", { required: true })}
+            {...register("email", { required: REQUIRED })}
           />
+          <FieldError>{errors.email?.message}</FieldError>
         </Field>
-        <Field className="mb-1">
-          <FieldLabel htmlFor="password">Mot de passe</FieldLabel>
+        <Field invalid={Boolean(errors.password?.message)} className="mb-5">
+          <FieldLabel>Mot de passe</FieldLabel>
           <Input
-            id="password"
             type="password"
             autoComplete="current-password"
-            {...register("password", { required: true })}
+            {...register("password", { required: REQUIRED })}
           />
+          <FieldError>{errors.password?.message}</FieldError>
         </Field>
-        <FieldError errors={[errors.password]} className="mb-3 min-h-4" />
 
         <Button type="submit" disabled={isPending} className="w-full justify-center">
           {isPending ? "Connexion…" : "Accéder au tableau de bord"}

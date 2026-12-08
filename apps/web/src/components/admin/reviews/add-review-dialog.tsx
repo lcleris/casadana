@@ -2,9 +2,9 @@ import type { ReviewCategoryRatings } from "@casa-dana/contract/reviews"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { Plus } from "lucide-react"
 import { useState } from "react"
-import { useForm, useWatch } from "react-hook-form"
+import { Controller, useForm, useWatch } from "react-hook-form"
 
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import {
   Dialog,
   DialogClose,
@@ -14,12 +14,11 @@ import {
 } from "@/components/ui/dialog"
 import { Field, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import { NumberInput } from "@/components/ui/number-input"
+import { StarRating } from "@/components/ui/rating"
 import { Textarea } from "@/components/ui/textarea"
-import { useToast } from "@/components/ui/toast"
+import { toast } from "@/components/ui/toast"
 import { orpc } from "@/lib/orpc"
-import { cn } from "@/lib/utils"
-
-const RATINGS = [1, 2, 3, 4, 5] as const
 
 const CATEGORY_FIELDS = [
   { key: "cleanliness", label: "Propreté" },
@@ -37,9 +36,9 @@ interface AddReviewFormValues {
   rating: number
   body: string
   source: string
-  // Held as strings so a blank input stays blank instead of collapsing to 0,
-  // which the API rejects — scores have to be 1-5 or absent.
-  categories: Record<CategoryKey, string>
+  // Null while blank, so an empty input stays absent instead of collapsing to
+  // 0, which the API rejects — scores have to be 1-5 or absent.
+  categories: Record<CategoryKey, number | null>
 }
 
 const DEFAULT_VALUES: AddReviewFormValues = {
@@ -48,15 +47,17 @@ const DEFAULT_VALUES: AddReviewFormValues = {
   rating: 5,
   body: "",
   source: "",
-  categories: { cleanliness: "", comfort: "", location: "", host: "", value: "" },
+  categories: { cleanliness: null, comfort: null, location: null, host: null, value: null },
 }
 
 /** Undefined when nothing was scored, so the key is left off the payload entirely. */
-function toCategoryRatings(values: Record<CategoryKey, string>): ReviewCategoryRatings | undefined {
+function toCategoryRatings(
+  values: Record<CategoryKey, number | null>,
+): ReviewCategoryRatings | undefined {
   const scored: ReviewCategoryRatings = {}
   for (const { key } of CATEGORY_FIELDS) {
-    const score = Number(values[key])
-    if (values[key].trim() !== "" && Number.isFinite(score)) {
+    const score = values[key]
+    if (score !== null) {
       scored[key] = score
     }
   }
@@ -70,7 +71,6 @@ interface AddReviewDialogProps {
 export default function AddReviewDialog({ property }: AddReviewDialogProps) {
   const [open, setOpen] = useState(false)
   const queryClient = useQueryClient()
-  const { toast } = useToast()
   const { register, handleSubmit, reset, control, setValue } = useForm<AddReviewFormValues>({
     defaultValues: DEFAULT_VALUES,
   })
@@ -120,7 +120,7 @@ export default function AddReviewDialog({ property }: AddReviewDialogProps) {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={<Button type="button" />}>
+      <DialogTrigger className={buttonVariants({ className: "max-md:h-11" })}>
         <Plus />
         Ajouter un avis
       </DialogTrigger>
@@ -133,73 +133,65 @@ export default function AddReviewDialog({ property }: AddReviewDialogProps) {
           className="flex flex-col gap-3"
         >
           <Field>
-            <FieldLabel htmlFor="reviewAuthorName">Nom du voyageur</FieldLabel>
-            <Input id="reviewAuthorName" {...register("authorName")} />
+            <FieldLabel>Nom du voyageur</FieldLabel>
+            <Input {...register("authorName")} />
           </Field>
           <Field>
-            <FieldLabel htmlFor="reviewMeta">Ligne de contexte</FieldLabel>
-            <Input
-              id="reviewMeta"
-              placeholder="Paris, France · Séjour en juin 2026"
-              {...register("meta")}
-            />
+            <FieldLabel>Ville et période du séjour</FieldLabel>
+            <Input placeholder="Paris, France · Séjour en juin 2026" {...register("meta")} />
           </Field>
           <Field>
             <FieldLabel>Note</FieldLabel>
-            <div className="flex items-center gap-0.5">
-              {RATINGS.map((n) => (
-                <button
-                  key={n}
-                  type="button"
-                  aria-label={n === 1 ? "Noter 1 étoile" : `Noter ${n} étoiles`}
-                  aria-pressed={n === rating}
-                  onClick={() => {
-                    setValue("rating", n)
-                  }}
-                  className={cn(
-                    "rounded-md px-1 py-0.5 text-lg leading-none",
-                    n <= rating ? "text-on-surface" : "text-on-surface-variant/50",
-                  )}
-                >
-                  ★
-                </button>
-              ))}
-            </div>
+            <StarRating
+              value={rating}
+              starClassName="rounded-md px-1 py-0.5 text-title-sm text-on-surface-variant/50 data-filled:text-on-surface data-highlighted:text-on-surface/60"
+              getValueLabel={(n) => (n === 1 ? "Noter 1 étoile" : `Noter ${n} étoiles`)}
+              onValueChange={(next) => {
+                if (next !== null) {
+                  setValue("rating", next)
+                }
+              }}
+            />
           </Field>
           <Field>
             <FieldLabel>Notes par catégorie (facultatif)</FieldLabel>
             <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
               {CATEGORY_FIELDS.map(({ key, label }) => (
-                <div key={key} className="flex flex-col gap-1">
-                  <label
-                    htmlFor={`reviewCategory-${key}`}
-                    className="text-on-surface-variant text-[11.5px] font-semibold"
-                  >
-                    {label}
-                  </label>
-                  <Input
-                    id={`reviewCategory-${key}`}
-                    type="number"
-                    min={1}
-                    max={5}
-                    step={1}
-                    placeholder="1-5"
-                    {...register(`categories.${key}`)}
+                <Field key={key} className="gap-1">
+                  <FieldLabel>{label}</FieldLabel>
+                  <Controller
+                    control={control}
+                    name={`categories.${key}`}
+                    render={({ field }) => (
+                      <NumberInput
+                        min={1}
+                        max={5}
+                        step={1}
+                        placeholder="1-5"
+                        value={field.value}
+                        onValueChange={(value) => {
+                          field.onChange(value)
+                        }}
+                        onBlur={() => {
+                          field.onBlur()
+                        }}
+                      />
+                    )}
                   />
-                </div>
+                </Field>
               ))}
             </div>
           </Field>
           <Field>
-            <FieldLabel htmlFor="reviewBody">Commentaire</FieldLabel>
-            <Textarea id="reviewBody" rows={4} {...register("body")} />
+            <FieldLabel>Commentaire</FieldLabel>
+            <Textarea rows={4} {...register("body")} />
           </Field>
           <Field>
-            <FieldLabel htmlFor="reviewSource">Source</FieldLabel>
-            <Input id="reviewSource" placeholder="via Airbnb · Couple" {...register("source")} />
+            <FieldLabel>Source</FieldLabel>
+            <Input placeholder="via Airbnb · Couple" {...register("source")} />
           </Field>
           <div className="mt-2 flex justify-end gap-2.5">
-            <DialogClose render={<Button type="button" variant="outline" />}>Annuler</DialogClose>
+            <DialogClose className={buttonVariants({ variant: "outline" })}>Annuler</DialogClose>
             <Button type="submit" disabled={isPending}>
               {isPending ? "Enregistrement…" : "Enregistrer l'avis"}
             </Button>

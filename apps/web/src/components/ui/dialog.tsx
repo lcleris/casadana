@@ -1,21 +1,23 @@
-import { Dialog as DialogPrimitive } from "@base-ui/react/dialog"
+import {
+  DialogBackdrop as DialogBackdropPrimitive,
+  DialogContent as DialogContentPrimitive,
+  DialogDescription as DialogDescriptionPrimitive,
+  DialogTitle as DialogTitlePrimitive,
+} from "@ui-sdk/react/dialog"
+import type * as React from "react"
 
 import { cn } from "@/lib/utils"
 
-const Dialog = DialogPrimitive.Root
-const DialogTrigger = DialogPrimitive.Trigger
-const DialogClose = DialogPrimitive.Close
+export { Dialog, DialogClose, DialogTrigger } from "@ui-sdk/react/dialog"
 
-function DialogPortal({ ...props }: DialogPrimitive.Portal.Props) {
-  return <DialogPrimitive.Portal data-slot="dialog-portal" {...props} />
-}
-
-function DialogBackdrop({ className, ...props }: DialogPrimitive.Backdrop.Props) {
+function DialogBackdrop({
+  className,
+  ...props
+}: React.ComponentProps<typeof DialogBackdropPrimitive>) {
   return (
-    <DialogPrimitive.Backdrop
-      data-slot="dialog-backdrop"
+    <DialogBackdropPrimitive
       className={cn(
-        "fixed inset-0 z-[150] bg-inverse-surface/40 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
+        "fixed inset-0 bg-inverse-surface/40 transition-opacity duration-150 data-[ending-style]:opacity-0 data-[starting-style]:opacity-0",
         className,
       )}
       {...props}
@@ -24,48 +26,48 @@ function DialogBackdrop({ className, ...props }: DialogPrimitive.Backdrop.Props)
 }
 
 /**
- * Unstyled popup part, for dialogs that need to own their own layout (e.g. a
- * full-screen media viewer). Prefer `DialogContent` for regular dialogs.
+ * Unstyled content part, for dialogs that own their layout (e.g. a full-screen
+ * media viewer). Prefer `DialogContent` for regular dialogs.
  */
-function DialogPopup({ className, ...props }: DialogPrimitive.Popup.Props) {
-  return <DialogPrimitive.Popup data-slot="dialog-popup" className={cn(className)} {...props} />
-}
+const DialogPopup = DialogContentPrimitive
 
-function DialogContent({ className, children, ...props }: DialogPrimitive.Popup.Props) {
+function DialogContent({
+  className,
+  ...props
+}: React.ComponentProps<typeof DialogContentPrimitive>) {
   return (
-    <DialogPortal>
+    <>
       <DialogBackdrop />
-      <DialogPrimitive.Popup
-        data-slot="dialog-content"
+      <DialogContentPrimitive
         className={cn(
-          "fixed top-1/2 left-1/2 z-[150] w-full max-w-[480px] -translate-x-1/2 -translate-y-1/2 rounded-xl bg-surface p-6 shadow-editorial",
+          "fixed top-1/2 left-1/2 max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-[480px] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-xl bg-surface p-6 text-on-surface shadow-editorial transition-opacity duration-150 data-[ending-style]:opacity-0 data-[starting-style]:opacity-0",
           className,
         )}
         {...props}
-      >
-        {children}
-      </DialogPrimitive.Popup>
-    </DialogPortal>
+      />
+    </>
   )
 }
 
-function DialogTitle({ className, ...props }: DialogPrimitive.Title.Props) {
+function DialogTitle({ className, ...props }: React.ComponentProps<typeof DialogTitlePrimitive>) {
   return (
-    <DialogPrimitive.Title
-      data-slot="dialog-title"
-      className={cn("mb-4 text-base font-semibold text-on-surface", className)}
+    <DialogTitlePrimitive
+      className={cn("mb-4 text-admin-title font-semibold text-on-surface", className)}
       {...props}
     />
   )
 }
 
-export {
-  Dialog,
-  DialogTrigger,
-  DialogClose,
-  DialogPortal,
-  DialogBackdrop,
-  DialogPopup,
-  DialogContent,
-  DialogTitle,
+function DialogDescription({
+  className,
+  ...props
+}: React.ComponentProps<typeof DialogDescriptionPrimitive>) {
+  return (
+    <DialogDescriptionPrimitive
+      className={cn("mb-4 text-admin text-on-surface-variant", className)}
+      {...props}
+    />
+  )
 }
+
+export { DialogBackdrop, DialogPopup, DialogContent, DialogDescription, DialogTitle }

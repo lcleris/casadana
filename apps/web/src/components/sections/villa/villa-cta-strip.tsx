@@ -1,5 +1,6 @@
 import { ArrowRight } from "lucide-react"
 
+import { buttonVariants } from "@/components/ui/button"
 import type { VillaData } from "@/constants/villas.const"
 
 interface VillaCtaStripProps {
@@ -14,10 +15,7 @@ export default function VillaCtaStrip({ data }: VillaCtaStripProps) {
           {data.lead} <em className="italic-display">{data.italic}</em>
           {data.tail}
         </h2>
-        <a
-          href="#book"
-          className="bg-primary text-on-primary hover:bg-primary-container inline-flex items-center justify-center gap-3 px-9 py-5 font-mono text-[11px] tracking-[0.28em] uppercase transition-colors"
-        >
+        <a href="#book" className={buttonVariants({ variant: "editorial", size: "editorial" })}>
           {data.button}
           <ArrowRight size={12} />
         </a>

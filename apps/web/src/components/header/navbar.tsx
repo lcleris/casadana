@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router"
 import { ArrowRight } from "lucide-react"
 import { useSyncExternalStore } from "react"
 
+import { buttonVariants } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import { m } from "@/paraglide/messages"
 
@@ -14,9 +15,9 @@ interface NavLink {
 
 function NavBrand() {
   return (
-    <Link to="/" className="font-display text-[22px] leading-none italic">
+    <Link to="/" className="font-display text-title leading-none italic">
       {m.nav_brand_main()}
-      <small className="mt-1 block font-mono text-[9px] tracking-[0.32em] uppercase not-italic opacity-70">
+      <small className="text-micro tracking-label mt-1 block font-mono uppercase not-italic opacity-70">
         {m.nav_brand_sub()}
       </small>
     </Link>
@@ -37,7 +38,7 @@ function NavLinks({ links }: { links: Array<NavLink> }) {
         <a
           key={link.href}
           href={link.href}
-          className="group relative pb-1 font-mono text-[11px] tracking-[0.22em] uppercase opacity-90 transition-opacity hover:opacity-100"
+          className="group text-label relative pb-1 font-mono uppercase opacity-90 transition-opacity hover:opacity-100"
         >
           {link.label}
           <span className="pointer-events-none absolute right-0 -bottom-0.5 left-0 h-px origin-left scale-x-0 bg-current transition-transform duration-300 group-hover:scale-x-100" />
@@ -87,12 +88,15 @@ export default function Navbar() {
             to="/villa/$villaId"
             params={{ villaId: "casadana" }}
             className={cn(
-              "inline-flex items-center gap-2 rounded-full border px-4 py-2.5 text-[10.5px] tracking-[0.22em] uppercase transition-all md:px-4.5",
-              isScrolled ? "bg-primary text-on-primary border-primary" : "border-current",
+              buttonVariants({ variant: "pill", size: "pill" }),
+              "gap-2",
+              isScrolled
+                ? "border-primary bg-primary text-on-primary"
+                : "border-current text-current",
             )}
           >
             {m.nav_reserve()}
-            <ArrowRight size={10} />
+            <ArrowRight className="size-2.5" />
           </Link>
         </div>
       </div>

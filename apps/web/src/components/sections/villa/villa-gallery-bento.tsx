@@ -1,6 +1,8 @@
+import { Button as TileButton } from "@ui-sdk/react/button"
 import { ArrowRight, ArrowUpRight } from "lucide-react"
 import { useMemo, useState } from "react"
 
+import { Button } from "@/components/ui/button"
 import type { GalleryCategory } from "@/constants/gallery-categories.const"
 import type { BentoTile, VillaData } from "@/constants/villas.const"
 import { cn } from "@/lib/utils"
@@ -39,7 +41,7 @@ function PlaceholderArt({ label }: { label: string }) {
         style={{ color: "oklch(35% 0.07 230)" }}
       >
         <span className="text-[32px] leading-none">{label}</span>
-        <span className="mt-2 font-mono text-[10px] tracking-[0.22em] uppercase not-italic opacity-70">
+        <span className="text-label-sm mt-2 font-mono uppercase not-italic opacity-70">
           {m.villa_gallery_photo_coming_soon()}
         </span>
       </div>
@@ -48,9 +50,13 @@ function PlaceholderArt({ label }: { label: string }) {
 }
 
 export default function VillaGalleryBento({ data, onOpenAll }: VillaGalleryBentoProps) {
-  // The open photo is identified by its category + position, so the viewer keeps
-  // working whatever the number of photos in each category is.
-  const [viewer, setViewer] = useState<{ category: GalleryCategory; index: number } | null>(null)
+  // The viewer opens on a photo identified by its category + position. The pair
+  // outlives the close so the photos stay rendered while the dialog fades out.
+  const [viewer, setViewer] = useState<{
+    category: GalleryCategory
+    index: number
+    open: boolean
+  } | null>(null)
   const viewerCategory = viewer?.category
 
   const viewerPhotos = useMemo(
@@ -66,7 +72,7 @@ export default function VillaGalleryBento({ data, onOpenAll }: VillaGalleryBento
       return
     }
     const startIndex = photos.findIndex((photo) => photo.src === tile.src)
-    setViewer({ category: tile.category, index: startIndex === -1 ? 0 : startIndex })
+    setViewer({ category: tile.category, index: startIndex === -1 ? 0 : startIndex, open: true })
   }
 
   return (
@@ -74,7 +80,7 @@ export default function VillaGalleryBento({ data, onOpenAll }: VillaGalleryBento
       <div className="mx-auto max-w-[1440px] px-6 md:px-10">
         <div className="mb-12 grid items-end gap-6 md:mb-16 md:grid-cols-[auto_1fr] md:gap-10">
           <div>
-            <span className="text-secondary inline-flex items-center gap-3 font-mono text-[11px] tracking-[0.22em] uppercase before:block before:h-px before:w-6 before:bg-current">
+            <span className="text-secondary text-label inline-flex items-center gap-3 font-mono uppercase before:block before:h-px before:w-6 before:bg-current">
               {data.chapter}
             </span>
             <h2 className="font-display text-primary mt-4 text-[clamp(40px,5.4vw,72px)] leading-none font-light tracking-[-0.025em]">
@@ -82,7 +88,7 @@ export default function VillaGalleryBento({ data, onOpenAll }: VillaGalleryBento
               {data.titleTail}
             </h2>
           </div>
-          <p className="text-on-surface-variant max-w-[44ch] justify-self-start text-[15px] leading-relaxed md:justify-self-end md:text-right">
+          <p className="text-on-surface-variant text-body max-w-[44ch] justify-self-start leading-relaxed md:justify-self-end md:text-right">
             {data.description}
           </p>
         </div>
@@ -98,7 +104,7 @@ export default function VillaGalleryBento({ data, onOpenAll }: VillaGalleryBento
                   <img
                     src={tile.src}
                     alt={tile.caption}
-                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.06] group-hover:will-change-transform group-focus-visible:scale-[1.06] group-focus-visible:will-change-transform"
+                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.06] group-hover:will-change-transform group-focus-visible:scale-[1.06] group-focus-visible:will-change-transform motion-reduce:transition-none"
                   />
                   <div
                     className="absolute inset-0"
@@ -114,10 +120,8 @@ export default function VillaGalleryBento({ data, onOpenAll }: VillaGalleryBento
               <div className="relative z-10 flex h-full flex-col justify-end p-5 text-white">
                 <div className="flex items-end justify-between gap-4">
                   <div>
-                    <div className="font-mono text-[10.5px] tracking-[0.22em] uppercase opacity-85">
-                      {tile.index}
-                    </div>
-                    <div className="font-display mt-1.5 text-[26px] leading-tight italic md:text-[28px]">
+                    <div className="text-label font-mono uppercase opacity-85">{tile.index}</div>
+                    <div className="font-display text-title-lg mt-1.5 leading-tight italic">
                       {tile.caption}
                     </div>
                   </div>
@@ -147,44 +151,38 @@ export default function VillaGalleryBento({ data, onOpenAll }: VillaGalleryBento
             }
 
             return (
-              <button
+              <TileButton
                 key={tile.label}
                 type="button"
+                aria-label={tile.caption}
                 onClick={() => {
                   openTile(tile)
                 }}
                 className={cn(
-                  "group focus-visible:outline-primary relative cursor-zoom-in overflow-hidden text-left focus-visible:outline-2 focus-visible:outline-offset-2",
+                  "group relative cursor-zoom-in overflow-hidden text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current",
                   spanClass,
                 )}
               >
                 {visual}
                 {caption}
-              </button>
+              </TileButton>
             )
           })}
         </div>
 
         <div className="mt-8 flex justify-end">
-          <button
-            type="button"
-            onClick={onOpenAll}
-            className="border-outline text-primary hover:bg-primary hover:text-on-primary hover:border-primary inline-flex items-center gap-3 rounded-full border px-6 py-3.5 font-mono text-[11px] tracking-[0.22em] uppercase transition-colors"
-          >
+          <Button variant="pill" size="pill" type="button" onClick={onOpenAll}>
             {data.totalLabel}
-            <ArrowRight size={12} />
-          </button>
+            <ArrowRight />
+          </Button>
         </div>
       </div>
 
       <VillaPhotoViewer
         photos={viewerPhotos}
-        index={viewer?.index ?? null}
-        onIndexChange={(index) => {
-          setViewer((current) => (current ? { ...current, index } : current))
-        }}
+        openAt={viewer?.open === true ? viewer.index : null}
         onClose={() => {
-          setViewer(null)
+          setViewer((current) => (current ? { ...current, open: false } : current))
         }}
       />
     </section>

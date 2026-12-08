@@ -29,7 +29,7 @@ export default function VillaLocalArea({ data }: VillaLocalAreaProps) {
             <span className="font-display text-3xl leading-none italic md:text-[34px]">
               {data.stampBig}
             </span>
-            <span className="mt-1 max-w-[7ch] font-mono text-[8.5px] leading-tight tracking-[0.22em] uppercase">
+            <span className="text-micro tracking-label mt-1 max-w-[7ch] font-mono leading-tight uppercase">
               {data.stampSmall.split("\n").map((line) => (
                 <span key={line} className="block">
                   {line}
@@ -40,14 +40,14 @@ export default function VillaLocalArea({ data }: VillaLocalAreaProps) {
         </div>
 
         <div>
-          <span className="text-secondary inline-flex items-center gap-3 font-mono text-[11px] tracking-[0.22em] uppercase before:block before:h-px before:w-6 before:bg-current">
+          <span className="text-secondary text-label inline-flex items-center gap-3 font-mono uppercase before:block before:h-px before:w-6 before:bg-current">
             {data.chapter}
           </span>
           <h2 className="font-display text-primary mt-4 mb-7 text-[clamp(40px,5.4vw,72px)] leading-none font-light tracking-[-0.025em]">
             {data.titleLead}
             <em className="italic-display text-secondary block">{data.titleItalic}</em>
           </h2>
-          <p className="text-on-surface-variant mb-9 max-w-[50ch] text-[15.5px] leading-relaxed">
+          <p className="text-on-surface-variant text-body mb-9 max-w-[50ch] leading-relaxed">
             {data.description}
           </p>
 
@@ -59,17 +59,15 @@ export default function VillaLocalArea({ data }: VillaLocalAreaProps) {
                   i === data.points.length - 1 ? "border-b" : ""
                 }`}
               >
-                <div className="text-secondary pt-1 font-mono text-[11px] tracking-[0.2em]">
-                  {p.number}
-                </div>
+                <div className="text-secondary text-label pt-1 font-mono">{p.number}</div>
                 <div>
-                  <h4 className="font-display text-primary mb-1.5 text-[22px] font-normal italic">
+                  <h4 className="font-display text-primary text-title mb-1.5 font-normal italic">
                     {p.title}
                   </h4>
-                  <p className="text-on-surface-variant text-[14.5px] leading-relaxed">
+                  <p className="text-on-surface-variant text-body leading-relaxed">
                     {p.description}
                   </p>
-                  <span className="text-on-surface-variant mt-2 inline-block font-mono text-[10.5px] tracking-[0.18em] uppercase">
+                  <span className="text-on-surface-variant text-label mt-2 inline-block font-mono uppercase">
                     {p.distance}
                   </span>
                 </div>

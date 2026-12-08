@@ -46,10 +46,8 @@ function HeroStats({ stats }: { stats: Array<VitalStat> }) {
             index < stats.length - 2 ? "border-b border-white/20 pb-3 md:border-b-0 md:pb-0" : ""
           }`}
         >
-          <div className="font-mono text-[10px] tracking-[0.22em] text-white/70 uppercase">
-            {stat.label}
-          </div>
-          <div className="font-display mt-1.5 text-xl italic md:text-[22px]">{stat.value}</div>
+          <div className="text-label-sm font-mono text-white/70 uppercase">{stat.label}</div>
+          <div className="font-display md:text-title mt-1.5 text-xl italic">{stat.value}</div>
         </div>
       ))}
     </div>
@@ -87,10 +85,10 @@ export default function HomeHero() {
       <div className="relative z-10 mx-auto grid h-full max-w-[1440px] grid-rows-[1fr_auto_auto] items-end px-6 pt-28 md:px-10">
         <div>
           <div className="mb-7 flex flex-wrap gap-x-4 gap-y-2">
-            <span className="font-mono text-[11px] tracking-[0.22em] text-white/85 uppercase">
+            <span className="text-label font-mono text-white/85 uppercase">
               {m.home_hero_meta_region()}
             </span>
-            <span className="font-mono text-[11px] tracking-[0.22em] text-white/85 uppercase">
+            <span className="text-label font-mono text-white/85 uppercase">
               {m.home_hero_meta_host()}
             </span>
           </div>
@@ -112,7 +110,7 @@ export default function HomeHero() {
         <HeroStats stats={stats} />
 
         <div className="flex flex-col items-start justify-between gap-4 py-8 md:flex-row md:items-center md:py-9">
-          <p className="max-w-[46ch] text-sm leading-relaxed text-white/85 md:text-[14.5px]">
+          <p className="md:text-body max-w-[46ch] text-sm leading-relaxed text-white/85">
             {m
               .home_hero_paragraph()
               .split("\n")
@@ -124,7 +122,7 @@ export default function HomeHero() {
           </p>
           <a
             href="#collection"
-            className="inline-flex items-center gap-3 font-mono text-[11px] tracking-[0.22em] text-white uppercase"
+            className="text-label inline-flex items-center gap-3 font-mono text-white uppercase"
           >
             <span>{m.home_hero_scroll_cue_label()}</span>
             <span className="relative h-px w-16 overflow-hidden bg-white/40">

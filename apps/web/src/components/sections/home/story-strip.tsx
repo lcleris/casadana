@@ -21,14 +21,14 @@ export default function StoryStrip() {
             <span className="font-display text-2xl italic md:text-3xl">
               {m.home_story_stamp_year()}
             </span>
-            <span className="mt-1 font-mono text-[8.5px] tracking-[0.22em] uppercase">
+            <span className="text-micro tracking-label mt-1 font-mono uppercase">
               {m.home_story_stamp_label()}
             </span>
           </div>
         </div>
 
         <div>
-          <span className="text-secondary inline-flex items-center gap-3 font-mono text-[11px] tracking-[0.22em] uppercase before:block before:h-px before:w-6 before:bg-current">
+          <span className="text-secondary text-label inline-flex items-center gap-3 font-mono uppercase before:block before:h-px before:w-6 before:bg-current">
             {m.home_story_index()}
           </span>
           <h2 className="font-display text-primary mt-4 mb-6 text-[clamp(32px,3.6vw,48px)] leading-[1.1] font-light tracking-[-0.025em]">
@@ -49,7 +49,7 @@ export default function StoryStrip() {
           </p>
           <div className="font-display text-primary mt-8 text-xl italic">
             {m.home_story_signed_name()}
-            <small className="text-on-surface-variant mt-1 block font-mono text-[10.5px] tracking-[0.22em] uppercase not-italic">
+            <small className="text-on-surface-variant text-label mt-1 block font-mono uppercase not-italic">
               {m.home_story_signed_role()}
             </small>
           </div>

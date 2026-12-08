@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router"
 import { ArrowRight } from "lucide-react"
 
+import { buttonVariants } from "@/components/ui/button"
 import { m } from "@/paraglide/messages"
 
 export default function CtaStrip() {
@@ -14,7 +15,7 @@ export default function CtaStrip() {
         <Link
           to="/villa/$villaId"
           params={{ villaId: "casadana" }}
-          className="bg-primary text-on-primary hover:bg-primary-container inline-flex items-center justify-center gap-3 px-7 py-[18px] font-mono text-[11px] tracking-[0.28em] uppercase transition-colors"
+          className={buttonVariants({ variant: "editorial", size: "editorial" })}
         >
           {m.home_cta_strip_button()}
           <ArrowRight size={14} />

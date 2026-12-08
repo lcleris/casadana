@@ -3,15 +3,23 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { createFileRoute, useNavigate } from "@tanstack/react-router"
 
 import AddReservationDialog from "@/components/admin/add-reservation-dialog"
-import { BOOKING_STATUS_LABELS } from "@/components/admin/booking-status"
+import {
+  BOOKING_STATUSES,
+  BOOKING_STATUS_LABELS,
+  parseBookingStatus,
+} from "@/components/admin/booking-status"
+import PendingRequests from "@/components/admin/pending-requests"
 import ReservationTable from "@/components/admin/reservation-table"
-import { StatTile } from "@/components/admin/ui/stat-tile"
-import { Button } from "@/components/ui/button"
+import { AdminCard } from "@/components/admin/ui/admin-card"
+import { AdminPageHeader } from "@/components/admin/ui/admin-page-header"
+import { Pager } from "@/components/admin/ui/pager"
+import { PROPERTY_LABELS, isProperty } from "@/components/admin/ui/property"
+import type { Property } from "@/components/admin/ui/property"
+import { PropertySwitch } from "@/components/admin/ui/property-switch"
+import { QueryBody } from "@/components/admin/ui/query-body"
+import { StatFilterTile } from "@/components/admin/ui/stat-tile"
 import { orpc } from "@/lib/orpc"
 
-const PROPERTIES = ["casadana", "casacasay"] as const
-type Property = (typeof PROPERTIES)[number]
-const STATUSES: Array<BookingStatus> = ["pending", "approved", "rejected", "cancelled", "paid"]
 const PAGE_SIZE = 8
 
 interface ReservationsSearch {
@@ -20,17 +28,9 @@ interface ReservationsSearch {
   page: number
 }
 
-function isProperty(value: unknown): value is Property {
-  return typeof value === "string" && (PROPERTIES as ReadonlyArray<string>).includes(value)
-}
-
-function isBookingStatus(value: unknown): value is BookingStatus {
-  return typeof value === "string" && (STATUSES as ReadonlyArray<string>).includes(value)
-}
-
 function validateReservationsSearch(search: Record<string, unknown>): ReservationsSearch {
   const property = isProperty(search.property) ? search.property : "casadana"
-  const status = isBookingStatus(search.status) ? search.status : undefined
+  const status = parseBookingStatus(search.status)
   const page = Number(search.page)
   return { property, status, page: Number.isFinite(page) && page >= 1 ? page : 1 }
 }
@@ -40,21 +40,17 @@ export const Route = createFileRoute("/admin/_authed/reservations")({
   component: ReservationsPage,
 })
 
-const PROPERTY_LABELS: Record<Property, string> = {
-  casadana: "Casa DaNa",
-  casacasay: "Casa CasAy",
-}
-
 function ReservationsPage() {
   const { property, status, page } = Route.useSearch()
   const navigate = useNavigate({ from: Route.fullPath })
 
-  const { data } = useQuery(
+  const query = useQuery(
     orpc.bookings.list.queryOptions({
       input: { villa_slug: property, status, page, limit: PAGE_SIZE },
       placeholderData: keepPreviousData,
     }),
   )
+  const { data } = query
   const { data: totalsAll } = useQuery(
     orpc.bookings.list.queryOptions({ input: { villa_slug: property, limit: 1 } }),
   )
@@ -65,84 +61,70 @@ function ReservationsPage() {
     void navigate({ search: (prev) => ({ ...prev, page: nextPage }) })
   }
 
+  const filterByStatus = (nextStatus: BookingStatus | undefined) => {
+    void navigate({ search: (prev) => ({ ...prev, status: nextStatus, page: 1 }) })
+  }
+
   const switchProperty = (nextProperty: Property) => {
     void navigate({ search: (prev) => ({ ...prev, property: nextProperty, page: 1 }) })
   }
 
   return (
     <div>
-      <div className="mb-7 flex flex-wrap items-baseline justify-between gap-4">
-        <div>
-          <h2 className="text-on-surface text-2xl font-bold">Réservations</h2>
-          <p className="text-on-surface-variant mt-1 text-[13.5px]">
-            Demandes et séjours confirmés pour {PROPERTY_LABELS[property]}.
-          </p>
-        </div>
-        <div className="flex items-center gap-3">
-          <div className="bg-surface-container flex gap-1 rounded-lg p-1">
-            {PROPERTIES.map((p) => (
-              <button
-                key={p}
-                type="button"
-                onClick={() => {
-                  switchProperty(p)
-                }}
-                className={
-                  p === property
-                    ? "bg-primary text-on-primary rounded-md px-3 py-1.5 text-[13px] font-medium"
-                    : "text-on-surface-variant rounded-md px-3 py-1.5 text-[13px] font-medium"
-                }
-              >
-                {PROPERTY_LABELS[p]}
-              </button>
-            ))}
-          </div>
-          <AddReservationDialog property={property} />
-        </div>
-      </div>
+      <AdminPageHeader
+        title="Réservations"
+        description={<>Demandes et séjours confirmés pour {PROPERTY_LABELS[property]}.</>}
+        actions={
+          <>
+            <PropertySwitch value={property} onChange={switchProperty} />
+            <AddReservationDialog property={property} />
+          </>
+        }
+      />
 
-      <div className="mb-5 grid grid-cols-2 gap-4 md:grid-cols-6">
-        <StatTile label="Total" value={totalsAll?.total ?? 0} />
-        {STATUSES.map((s) => (
-          <StatTile key={s} label={BOOKING_STATUS_LABELS[s]} value={statusTotals[s] ?? 0} />
+      {status !== "pending" && <PendingRequests property={property} />}
+
+      <fieldset className="mb-5 grid min-w-0 grid-cols-2 gap-4 border-0 p-0 md:grid-cols-6">
+        <legend className="sr-only">Filtrer les réservations par statut</legend>
+        <StatFilterTile
+          label="Toutes"
+          value={totalsAll?.total ?? "—"}
+          pressed={status === undefined}
+          onPress={() => {
+            filterByStatus(undefined)
+          }}
+        />
+        {BOOKING_STATUSES.map((s) => (
+          <StatFilterTile
+            key={s}
+            label={BOOKING_STATUS_LABELS[s]}
+            value={statusTotals[s] ?? "—"}
+            pressed={status === s}
+            onPress={() => {
+              filterByStatus(s)
+            }}
+          />
         ))}
-      </div>
+      </fieldset>
 
-      <div className="border-outline-variant bg-surface rounded-lg border">
-        <div className="border-outline-variant border-b px-5 py-4">
-          <h3 className="text-on-surface text-[14.5px] font-semibold">Toutes les réservations</h3>
-        </div>
-        <ReservationTable bookings={data?.bookings ?? []} property={property} />
-        {data && data.total > PAGE_SIZE && (
-          <div className="border-outline-variant flex items-center justify-center gap-4 border-t px-5 py-3.5">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              disabled={page <= 1}
-              onClick={() => {
-                goToPage(page - 1)
-              }}
-            >
-              ‹ Précédent
-            </Button>
-            <span className="text-on-surface-variant text-[12.5px]">
-              Page {page} sur {maxPage}
-            </span>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              disabled={page >= maxPage}
-              onClick={() => {
-                goToPage(page + 1)
-              }}
-            >
-              Suivant ›
-            </Button>
-          </div>
-        )}
-      </div>
+      <AdminCard
+        title={
+          status === undefined
+            ? "Toutes les réservations"
+            : `Statut : ${BOOKING_STATUS_LABELS[status]}`
+        }
+        flush
+      >
+        <QueryBody query={query} subject="les réservations">
+          <ReservationTable
+            bookings={data?.bookings ?? []}
+            property={property}
+            statusFilter={status}
+            requestsAbove={status !== "pending"}
+          />
+        </QueryBody>
+        <Pager page={page} maxPage={maxPage} onPageChange={goToPage} />
+      </AdminCard>
     </div>
   )
 }

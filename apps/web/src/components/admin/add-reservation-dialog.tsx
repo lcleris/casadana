@@ -1,8 +1,9 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
-import { useForm } from "react-hook-form"
+import { Controller, useForm } from "react-hook-form"
 
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
+import { DatePicker } from "@/components/ui/date-picker"
 import {
   Dialog,
   DialogClose,
@@ -12,8 +13,18 @@ import {
 } from "@/components/ui/dialog"
 import { Field, FieldError, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
-import { useToast } from "@/components/ui/toast"
+import { NumberInput } from "@/components/ui/number-input"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
+import { toast } from "@/components/ui/toast"
 import { apiErrorCode, orpc } from "@/lib/orpc"
+
+import { REQUIRED, emailError, pastArrivalError, stayDatesError, utcToday } from "./validation"
 
 interface AddReservationFormValues {
   guestName: string
@@ -21,9 +32,15 @@ interface AddReservationFormValues {
   guestPhone: string
   checkIn: string
   checkOut: string
-  adults: number
+  adults: number | null
   source: "direct" | "airbnb" | "booking_com"
 }
+
+const SOURCES: Array<{ value: AddReservationFormValues["source"]; label: string }> = [
+  { value: "direct", label: "Direct" },
+  { value: "airbnb", label: "Airbnb" },
+  { value: "booking_com", label: "Booking.com" },
+]
 
 interface AddReservationDialogProps {
   property: "casadana" | "casacasay"
@@ -32,9 +49,9 @@ interface AddReservationDialogProps {
 export default function AddReservationDialog({ property }: AddReservationDialogProps) {
   const [open, setOpen] = useState(false)
   const queryClient = useQueryClient()
-  const { toast } = useToast()
   const {
     register,
+    control,
     handleSubmit,
     reset,
     setError,
@@ -76,7 +93,11 @@ export default function AddReservationDialog({ property }: AddReservationDialogP
     }),
   )
 
-  const onSubmit = (values: AddReservationFormValues) => {
+  const onSubmit = ({ adults, ...values }: AddReservationFormValues) => {
+    // The required rule keeps an empty count from getting here; this narrows it.
+    if (adults === null) {
+      return
+    }
     createBooking({
       villa_slug: property,
       guest_name: values.guestName,
@@ -84,7 +105,7 @@ export default function AddReservationDialog({ property }: AddReservationDialogP
       guest_phone: values.guestPhone,
       check_in: values.checkIn,
       check_out: values.checkOut,
-      adults: values.adults,
+      adults,
       children: 0,
       source: values.source,
     })
@@ -92,64 +113,143 @@ export default function AddReservationDialog({ property }: AddReservationDialogP
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={<Button type="button" />}>Ajouter une réservation</DialogTrigger>
+      <DialogTrigger className={buttonVariants({ className: "max-md:h-11" })}>
+        Ajouter une réservation
+      </DialogTrigger>
       <DialogContent>
         <DialogTitle>Ajouter une réservation</DialogTitle>
         <form
           onSubmit={(e) => {
             void handleSubmit(onSubmit)(e)
           }}
+          noValidate
           className="flex flex-col gap-3"
         >
-          <Field>
-            <FieldLabel htmlFor="guestName">Nom du voyageur</FieldLabel>
-            <Input id="guestName" {...register("guestName", { required: true })} />
+          <Field invalid={Boolean(errors.guestName?.message)}>
+            <FieldLabel>Nom du voyageur</FieldLabel>
+            <Input {...register("guestName", { required: REQUIRED })} />
+            <FieldError>{errors.guestName?.message}</FieldError>
           </Field>
-          <Field>
-            <FieldLabel htmlFor="guestEmail">E-mail</FieldLabel>
-            <Input id="guestEmail" type="email" {...register("guestEmail", { required: true })} />
+          <Field invalid={Boolean(errors.guestEmail?.message)}>
+            <FieldLabel>E-mail</FieldLabel>
+            <Input
+              type="email"
+              {...register("guestEmail", { required: REQUIRED, validate: emailError })}
+            />
+            <FieldError>{errors.guestEmail?.message}</FieldError>
           </Field>
-          <Field>
-            <FieldLabel htmlFor="guestPhone">Téléphone</FieldLabel>
-            <Input id="guestPhone" {...register("guestPhone", { required: true })} />
+          <Field invalid={Boolean(errors.guestPhone?.message)}>
+            <FieldLabel>Téléphone</FieldLabel>
+            <Input {...register("guestPhone", { required: REQUIRED })} />
+            <FieldError>{errors.guestPhone?.message}</FieldError>
           </Field>
           <div className="grid grid-cols-2 gap-3">
-            <Field>
-              <FieldLabel htmlFor="checkIn">Arrivée</FieldLabel>
-              <Input id="checkIn" type="date" {...register("checkIn", { required: true })} />
+            <Field invalid={Boolean(errors.checkIn?.message)}>
+              <FieldLabel>Arrivée</FieldLabel>
+              <Controller
+                control={control}
+                name="checkIn"
+                rules={{
+                  required: REQUIRED,
+                  validate: (checkIn) => pastArrivalError(checkIn, utcToday()),
+                  deps: "checkOut",
+                }}
+                render={({ field }) => (
+                  <DatePicker
+                    value={field.value}
+                    onValueChange={(value) => {
+                      field.onChange(value)
+                    }}
+                    onBlur={() => {
+                      field.onBlur()
+                    }}
+                  />
+                )}
+              />
+              <FieldError>{errors.checkIn?.message}</FieldError>
             </Field>
-            <Field>
-              <FieldLabel htmlFor="checkOut">Départ</FieldLabel>
-              <Input id="checkOut" type="date" {...register("checkOut", { required: true })} />
-              <FieldError errors={[errors.checkOut]} />
+            <Field invalid={Boolean(errors.checkOut?.message)}>
+              <FieldLabel>Départ</FieldLabel>
+              <Controller
+                control={control}
+                name="checkOut"
+                rules={{
+                  required: REQUIRED,
+                  validate: (checkOut, { checkIn }) => stayDatesError(checkIn, checkOut),
+                }}
+                render={({ field }) => (
+                  <DatePicker
+                    value={field.value}
+                    onValueChange={(value) => {
+                      field.onChange(value)
+                    }}
+                    onBlur={() => {
+                      field.onBlur()
+                    }}
+                  />
+                )}
+              />
+              <FieldError>{errors.checkOut?.message}</FieldError>
             </Field>
           </div>
           <div className="grid grid-cols-2 gap-3">
-            <Field>
-              <FieldLabel htmlFor="adults">Voyageurs</FieldLabel>
-              <Input
-                id="adults"
-                type="number"
-                min={1}
-                max={10}
-                {...register("adults", { required: true, valueAsNumber: true })}
+            <Field invalid={Boolean(errors.adults?.message)}>
+              <FieldLabel>Voyageurs</FieldLabel>
+              <Controller
+                control={control}
+                name="adults"
+                rules={{
+                  validate: (adults) =>
+                    adults !== null && Number.isInteger(adults) && adults >= 1 && adults <= 10
+                      ? true
+                      : "Indiquez entre 1 et 10 voyageurs.",
+                }}
+                render={({ field }) => (
+                  <NumberInput
+                    min={1}
+                    max={10}
+                    value={field.value}
+                    onValueChange={(value) => {
+                      field.onChange(value)
+                    }}
+                    onBlur={() => {
+                      field.onBlur()
+                    }}
+                  />
+                )}
               />
+              <FieldError>{errors.adults?.message}</FieldError>
             </Field>
             <Field>
-              <FieldLabel htmlFor="source">Source</FieldLabel>
-              <select
-                id="source"
-                {...register("source")}
-                className="border-outline-variant text-on-surface h-8 rounded-lg border bg-transparent px-2.5 text-sm"
-              >
-                <option value="direct">Direct</option>
-                <option value="airbnb">Airbnb</option>
-                <option value="booking_com">Booking.com</option>
-              </select>
+              <FieldLabel>Source</FieldLabel>
+              <Controller
+                control={control}
+                name="source"
+                render={({ field }) => (
+                  <Select
+                    items={SOURCES}
+                    value={field.value}
+                    onValueChange={(value) => {
+                      field.onChange(value)
+                    }}
+                  >
+                    <SelectTrigger className="w-full">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {SOURCES.map((source) => (
+                        <SelectItem key={source.value} value={source.value}>
+                          {source.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
+              />
             </Field>
           </div>
           <div className="mt-2 flex justify-end gap-2.5">
-            <DialogClose render={<Button type="button" variant="outline" />}>Annuler</DialogClose>
+            <DialogClose className={buttonVariants({ variant: "outline" })}>Annuler</DialogClose>
             <Button type="submit" disabled={isPending}>
               {isPending ? "Enregistrement…" : "Enregistrer la réservation"}
             </Button>

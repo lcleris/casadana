@@ -40,6 +40,12 @@ export default defineConfig({
   },
   overrides: [
     {
+      // A native prompt is the point: it lives outside the page, so a browser
+      // agent can press nothing in it, which a Dialog in the DOM would allow.
+      files: ["apps/web/src/lib/agent.ts"],
+      rules: { "no-alert": "off" },
+    },
+    {
       // TanStack idiom: `Route` first, its `component` declared below.
       // Function declarations are hoisted, so the early reference is safe.
       files: ["apps/web/src/routes/**/*.tsx"],

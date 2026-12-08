@@ -6,9 +6,19 @@ import { useState } from "react"
 import { REVIEW_STATUS_LABELS, REVIEW_STATUSES } from "@/components/admin/reviews/review-status"
 import { ConfirmDialog } from "@/components/admin/ui/confirm-dialog"
 import { EmptyState } from "@/components/admin/ui/empty-state"
-import { Toggle } from "@/components/admin/ui/toggle"
-import { useToast } from "@/components/ui/toast"
+import { Button } from "@/components/ui/button"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
+import { Switch } from "@/components/ui/switch"
+import { toast } from "@/components/ui/toast"
 import { orpc } from "@/lib/orpc"
+
+const STATUS_ITEMS = REVIEW_STATUSES.map((s) => ({ value: s, label: REVIEW_STATUS_LABELS[s] }))
 
 function Stars({ rating }: { rating: number }) {
   const filled = Math.max(0, Math.min(5, Math.round(rating)))
@@ -27,7 +37,6 @@ interface ReviewTableProps {
 
 export default function ReviewTable({ reviews, property }: ReviewTableProps) {
   const queryClient = useQueryClient()
-  const { toast } = useToast()
   const [pendingDelete, setPendingDelete] = useState<Review | null>(null)
 
   // Invalidate at the admin endpoint prefix (the list is fetched unpaginated,
@@ -44,10 +53,17 @@ export default function ReviewTable({ reviews, property }: ReviewTableProps) {
     })
   }
 
+  // Built from the mutation's variables rather than in a per-call onSuccess,
+  // which TanStack drops when another mutate starts on the same hook first.
   const { mutate: patchReview } = useMutation(
     orpc.reviews.patch.mutationOptions({
-      onSuccess: () => {
+      onSuccess: (_data, variables) => {
         invalidateReviews()
+        if (variables.featured === undefined) {
+          toast("Statut de l'avis mis à jour")
+        } else {
+          toast(variables.featured ? "Avis affiché en premier" : "Avis retiré du haut de la liste")
+        }
       },
       onError: () => {
         toast("Impossible de mettre à jour l'avis")
@@ -67,28 +83,12 @@ export default function ReviewTable({ reviews, property }: ReviewTableProps) {
     }),
   )
 
-  // The per-call onSuccess runs on top of the hook's own, which does the
-  // invalidating — only the wording differs between the two patches.
   const handleFeatured = (r: Review, featured: boolean) => {
-    patchReview(
-      { id: r.id, featured },
-      {
-        onSuccess: () => {
-          toast(featured ? "Avis mis en avant" : "Avis retiré de la mise en avant")
-        },
-      },
-    )
+    patchReview({ id: r.id, featured })
   }
 
   const handleStatus = (r: Review, status: ReviewStatus) => {
-    patchReview(
-      { id: r.id, status },
-      {
-        onSuccess: () => {
-          toast("Statut de l'avis mis à jour")
-        },
-      },
-    )
+    patchReview({ id: r.id, status })
   }
 
   const handleDelete = (r: Review) => {
@@ -106,72 +106,101 @@ export default function ReviewTable({ reviews, property }: ReviewTableProps) {
   }
 
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full min-w-[720px] border-collapse text-[13px]">
-        <thead>
-          <tr className="border-outline-variant bg-surface-container-low text-on-surface-variant border-b text-left text-[10.5px] font-semibold tracking-[0.08em] uppercase">
+    <div className="relative overflow-x-auto">
+      <table className="text-admin w-full border-collapse md:min-w-[720px]">
+        <thead className="max-md:sr-only">
+          <tr className="border-outline-variant bg-surface-container-low text-on-surface-variant text-admin-caps border-b text-left font-semibold uppercase">
             <th className="px-5 py-2.5">Voyageur</th>
             <th className="px-5 py-2.5">Note</th>
             <th className="px-5 py-2.5">Commentaire</th>
-            <th className="px-5 py-2.5">Mis en avant</th>
+            <th className="px-5 py-2.5">Affiché en premier</th>
             <th className="px-5 py-2.5">Statut</th>
             <th className="px-5 py-2.5">
               <span className="sr-only">Actions</span>
             </th>
           </tr>
         </thead>
-        <tbody>
+        <tbody className="max-md:block">
           {reviews.map((r) => (
-            <tr key={r.id} className="border-outline-variant border-b last:border-0">
-              <td className="px-5 py-3 align-top">
+            <tr
+              key={r.id}
+              className="border-outline-variant border-b last:border-0 max-md:flex max-md:flex-wrap max-md:items-center max-md:gap-x-4 max-md:gap-y-3 max-md:px-4 max-md:py-4"
+            >
+              <td className="px-5 py-3 align-top max-md:min-w-0 max-md:flex-1 max-md:p-0">
                 <p className="text-on-surface font-semibold">{r.author_name}</p>
-                {r.meta && <p className="text-on-surface-variant mt-0.5 text-[11.5px]">{r.meta}</p>}
+                {r.meta && (
+                  <p className="text-on-surface-variant text-admin-meta mt-0.5">{r.meta}</p>
+                )}
               </td>
-              <td className="px-5 py-3 align-top">
+              <td className="px-5 py-3 align-top max-md:p-0">
                 <Stars rating={r.rating} />
               </td>
-              <td className="text-on-surface-variant max-w-[340px] px-5 py-3 align-top text-[12.5px]">
+              <td className="text-on-surface-variant text-admin-meta max-w-[340px] px-5 py-3 align-top max-md:max-w-none max-md:basis-full max-md:p-0">
                 <p className="line-clamp-3">{r.body}</p>
               </td>
-              <td className="px-5 py-3 align-top">
-                <Toggle
-                  checked={r.featured}
-                  onChange={(next) => {
-                    handleFeatured(r, next)
-                  }}
-                  label={`Mettre en avant l'avis de ${r.author_name}`}
-                />
+              <td className="px-5 py-3 align-top max-md:p-0">
+                <div className="flex items-center gap-2 max-md:min-h-11">
+                  <Switch
+                    checked={r.featured}
+                    disabled={r.status !== "approved" && !r.featured}
+                    onCheckedChange={(next) => {
+                      handleFeatured(r, next)
+                    }}
+                    aria-label={`Afficher en premier l'avis de ${r.author_name}`}
+                    aria-describedby={r.status === "approved" ? undefined : `${r.id}-hint`}
+                  />
+                  <span
+                    aria-hidden="true"
+                    className="text-on-surface-variant text-admin-meta md:hidden"
+                  >
+                    Affiché en premier
+                  </span>
+                </div>
+                {r.status !== "approved" && !r.featured && (
+                  <p id={`${r.id}-hint`} className="text-on-surface-variant text-admin-meta mt-1">
+                    Publiez l&apos;avis pour le mettre en premier.
+                  </p>
+                )}
               </td>
-              <td className="px-5 py-3 align-top">
-                <select
+              <td className="px-5 py-3 align-top max-md:p-0">
+                <Select
+                  items={STATUS_ITEMS}
                   value={r.status}
-                  aria-label={`Statut de l'avis de ${r.author_name}`}
-                  onChange={(e) => {
-                    const status = REVIEW_STATUSES.find((s) => s === e.target.value)
+                  onValueChange={(value) => {
+                    const status = REVIEW_STATUSES.find((s) => s === value)
                     if (status !== undefined) {
                       handleStatus(r, status)
                     }
                   }}
-                  className="border-outline-variant text-on-surface h-8 rounded-lg border bg-transparent px-2.5 text-[12.5px]"
                 >
-                  {REVIEW_STATUSES.map((s) => (
-                    <option key={s} value={s}>
-                      {REVIEW_STATUS_LABELS[s]}
-                    </option>
-                  ))}
-                </select>
+                  <SelectTrigger
+                    aria-label={`Statut de l'avis de ${r.author_name}`}
+                    className="border-outline-variant text-on-surface text-admin-meta max-md:h-11"
+                  >
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {STATUS_ITEMS.map((item) => (
+                      <SelectItem key={item.value} value={item.value}>
+                        {item.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </td>
-              <td className="px-5 py-3 align-top">
-                <button
+              <td className="px-5 py-3 align-top max-md:ml-auto max-md:p-0">
+                <Button
                   type="button"
                   onClick={() => {
                     handleDelete(r)
                   }}
                   aria-label={`Supprimer l'avis de ${r.author_name}`}
-                  className="text-on-surface-variant hover:bg-error-container hover:text-on-error-container rounded-md p-1.5"
+                  variant="ghost-destructive"
+                  size="icon-sm"
+                  className="max-md:size-11"
                 >
                   <Trash2 className="size-3.5" />
-                </button>
+                </Button>
               </td>
             </tr>
           ))}

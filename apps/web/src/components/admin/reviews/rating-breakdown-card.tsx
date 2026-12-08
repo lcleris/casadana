@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query"
 
 import { AdminCard } from "@/components/admin/ui/admin-card"
 import { EmptyState } from "@/components/admin/ui/empty-state"
+import { Meter, MeterIndicator, MeterLabel, MeterTrack, MeterValue } from "@/components/ui/meter"
 import { orpc } from "@/lib/orpc"
 
 const BREAKDOWN_FIELDS = [
@@ -13,23 +14,27 @@ const BREAKDOWN_FIELDS = [
 ] as const
 
 function CategoryBar({ label, score }: { label: string; score: number | null }) {
-  return (
-    <div className="grid grid-cols-[100px_1fr_auto] items-center gap-3 text-[12.5px]">
-      <span className="text-on-surface-variant font-semibold">{label}</span>
-      {score === null ? (
+  if (score === null) {
+    return (
+      <div className="text-admin-meta grid grid-cols-[100px_1fr_auto] items-center gap-3">
+        <span className="text-on-surface-variant font-semibold">{label}</span>
         <span className="text-on-surface-variant/70 col-span-2 italic">Pas encore noté</span>
-      ) : (
-        <>
-          <div className="bg-outline-variant h-1.5 overflow-hidden rounded-full" aria-hidden>
-            <span
-              className="bg-secondary block h-full rounded-full"
-              style={{ width: `${(score / 5) * 100}%` }}
-            />
-          </div>
-          <span className="text-on-surface w-9 text-right font-mono">{score.toFixed(2)}</span>
-        </>
-      )}
-    </div>
+      </div>
+    )
+  }
+  return (
+    <Meter
+      value={score}
+      max={5}
+      format={(value) => value.toFixed(2)}
+      className="text-admin-meta grid grid-cols-[100px_1fr_auto] items-center gap-3"
+    >
+      <MeterLabel className="text-on-surface-variant font-semibold">{label}</MeterLabel>
+      <MeterTrack className="h-1.5 rounded-full">
+        <MeterIndicator className="rounded-full" />
+      </MeterTrack>
+      <MeterValue className="text-on-surface w-9 text-right font-mono" />
+    </Meter>
   )
 }
 
@@ -54,16 +59,18 @@ export default function RatingBreakdownCard({ property }: RatingBreakdownCardPro
             {/* display_avg reads 0 with nothing approved, so the count is what tells
                 an empty villa apart from a genuine average. */}
             {meta.display_count === 0 ? (
-              <p className="text-on-surface-variant text-[13.5px]">
+              <p className="text-on-surface-variant text-admin">
                 Aucun avis publié pour le moment.
               </p>
             ) : (
               <>
-                <p className="text-on-surface font-mono text-3xl font-bold">
+                <p className="text-on-surface text-admin-display font-mono font-bold">
                   {meta.display_avg.toFixed(2)}
-                  <span className="text-on-surface-variant ml-1 text-base font-normal">/5</span>
+                  <span className="text-on-surface-variant text-admin-title ml-1 font-normal">
+                    /5
+                  </span>
                 </p>
-                <p className="text-on-surface-variant mt-1.5 text-[12.5px]">
+                <p className="text-on-surface-variant text-admin-meta mt-1.5">
                   Sur {meta.display_count} avis publié{meta.display_count === 1 ? "" : "s"}
                 </p>
               </>

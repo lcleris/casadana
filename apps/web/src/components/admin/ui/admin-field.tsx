@@ -1,5 +1,6 @@
 import type { ReactNode } from "react"
 
+import { Field, FieldError, FieldLabel } from "@/components/ui/field"
 import { cn } from "@/lib/utils"
 
 /** Two-column form grid used by every settings card. */
@@ -9,20 +10,19 @@ export function FieldGrid({ children, className }: { children: ReactNode; classN
 
 interface AdminFieldProps {
   label: string
-  htmlFor?: string
   /** Span both columns of the enclosing FieldGrid. */
   span2?: boolean
+  error?: string
   children: ReactNode
 }
 
-export function AdminField({ label, htmlFor, span2, children }: AdminFieldProps) {
+export function AdminField({ label, span2, error, children }: AdminFieldProps) {
   return (
-    <div className={cn("flex flex-col gap-1.5", span2 === true && "sm:col-span-2")}>
-      <label htmlFor={htmlFor} className="text-on-surface-variant text-xs font-semibold">
-        {label}
-      </label>
+    <Field invalid={error !== undefined} className={cn(span2 === true && "sm:col-span-2")}>
+      <FieldLabel>{label}</FieldLabel>
       {children}
-    </div>
+      <FieldError>{error}</FieldError>
+    </Field>
   )
 }
 

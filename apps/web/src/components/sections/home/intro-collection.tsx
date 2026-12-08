@@ -8,7 +8,7 @@ export default function IntroCollection() {
     >
       <div className="grid items-end gap-8 md:grid-cols-[auto_1fr] md:gap-24">
         <div>
-          <span className="text-secondary inline-flex items-center gap-3 font-mono text-[11px] tracking-[0.22em] uppercase before:block before:h-px before:w-6 before:bg-current">
+          <span className="text-secondary text-label inline-flex items-center gap-3 font-mono uppercase before:block before:h-px before:w-6 before:bg-current">
             {m.home_intro_index()}
           </span>
           <h2 className="font-display text-primary mt-4 max-w-[20ch] text-[clamp(34px,4.2vw,56px)] leading-[1.05] font-light tracking-[-0.025em]">
