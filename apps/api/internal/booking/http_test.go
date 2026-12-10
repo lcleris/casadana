@@ -2,7 +2,7 @@ package booking
 
 import (
 	"bytes"
-	"encoding/json"
+	"encoding/json/v2"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -49,7 +49,7 @@ func TestPostBooking_Created(t *testing.T) {
 		t.Fatalf("status = %d, want 201", resp.StatusCode)
 	}
 	var out bookingResponse
-	if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
+	if err := json.UnmarshalRead(resp.Body, &out); err != nil {
 		t.Fatal(err)
 	}
 	if out.Status != "pending" {
@@ -131,7 +131,7 @@ func TestGetAvailability_SeparatesPendingFromBooked(t *testing.T) {
 		t.Fatalf("status = %d, want 200", resp.StatusCode)
 	}
 	var got availabilityResponse
-	if err := json.NewDecoder(resp.Body).Decode(&got); err != nil {
+	if err := json.UnmarshalRead(resp.Body, &got); err != nil {
 		t.Fatalf("decode: %v", err)
 	}
 	if len(got.BookedRanges) != 1 || got.BookedRanges[0].CheckIn != "2026-07-01" {
@@ -162,7 +162,7 @@ func TestListBookings_PaginatedResponse(t *testing.T) {
 		t.Fatalf("status = %d, want 200", resp.StatusCode)
 	}
 	var out listBookingsResponse
-	if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
+	if err := json.UnmarshalRead(resp.Body, &out); err != nil {
 		t.Fatal(err)
 	}
 	if out.Total != 2 || out.Page != 1 || out.Limit != 10 {
@@ -313,7 +313,7 @@ func TestPostBooking_DefaultsSourceToDirect(t *testing.T) {
 	}
 	defer resp.Body.Close()
 	var out bookingResponse
-	if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
+	if err := json.UnmarshalRead(resp.Body, &out); err != nil {
 		t.Fatal(err)
 	}
 	if out.Source != "direct" {
@@ -338,7 +338,7 @@ func TestListBookings_FilterByVillaSlug(t *testing.T) {
 	}
 	defer resp.Body.Close()
 	var out listBookingsResponse
-	if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
+	if err := json.UnmarshalRead(resp.Body, &out); err != nil {
 		t.Fatal(err)
 	}
 	if out.Total != 1 || len(out.Bookings) != 1 || out.Bookings[0].VillaSlug != "casadana" {

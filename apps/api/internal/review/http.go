@@ -1,7 +1,7 @@
 package review
 
 import (
-	"encoding/json"
+	"encoding/json/v2"
 	"net/http"
 	"time"
 
@@ -202,11 +202,11 @@ func writeReviews(w http.ResponseWriter, reviews []Review) {
 		resp.Reviews = append(resp.Reviews, toDTO(&reviews[i]))
 	}
 	w.Header().Set("Content-Type", "application/json")
-	_ = json.NewEncoder(w).Encode(resp)
+	_ = json.MarshalWrite(w, resp)
 }
 
 func decodeAndValidate(w http.ResponseWriter, r *http.Request, req any) bool {
-	if err := json.NewDecoder(r.Body).Decode(req); err != nil {
+	if err := json.UnmarshalRead(r.Body, req); err != nil {
 		httpserver.WriteError(w, r, &httpserver.ValidationError{Message: "invalid json: " + err.Error()})
 		return false
 	}
@@ -235,7 +235,7 @@ func submitHandler(svc *Service) http.HandlerFunc {
 		}
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusCreated)
-		_ = json.NewEncoder(w).Encode(toDTO(rv))
+		_ = json.MarshalWrite(w, toDTO(rv))
 	}
 }
 
@@ -258,7 +258,7 @@ func submitPublicHandler(svc *Service) http.HandlerFunc {
 		}
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusCreated)
-		_ = json.NewEncoder(w).Encode(toDTO(rv))
+		_ = json.MarshalWrite(w, toDTO(rv))
 	}
 }
 
@@ -285,7 +285,7 @@ func createByAdminHandler(svc *Service) http.HandlerFunc {
 		}
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusCreated)
-		_ = json.NewEncoder(w).Encode(toDTO(rv))
+		_ = json.MarshalWrite(w, toDTO(rv))
 	}
 }
 
@@ -350,7 +350,7 @@ func patchHandler(svc *Service) http.HandlerFunc {
 			return
 		}
 		w.Header().Set("Content-Type", "application/json")
-		_ = json.NewEncoder(w).Encode(toDTO(rv))
+		_ = json.MarshalWrite(w, toDTO(rv))
 	}
 }
 
@@ -374,6 +374,6 @@ func metaHandler(svc *Service) http.HandlerFunc {
 			return
 		}
 		w.Header().Set("Content-Type", "application/json")
-		_ = json.NewEncoder(w).Encode(toMetaDTO(meta))
+		_ = json.MarshalWrite(w, toMetaDTO(meta))
 	}
 }

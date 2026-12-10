@@ -1,7 +1,7 @@
 package audit
 
 import (
-	"encoding/json"
+	"encoding/json/v2"
 	"net/http"
 	"strconv"
 	"time"
@@ -77,6 +77,6 @@ func listHistoryHandler(svc *Service) http.HandlerFunc {
 			resp.Events = append(resp.Events, toDTO(&events[i]))
 		}
 		w.Header().Set("Content-Type", "application/json")
-		_ = json.NewEncoder(w).Encode(resp)
+		_ = json.MarshalWrite(w, resp)
 	}
 }

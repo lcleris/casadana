@@ -1,7 +1,8 @@
 package audit
 
 import (
-	"encoding/json"
+	"encoding/json/jsontext"
+	"encoding/json/v2"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -69,7 +70,7 @@ func TestGetHistory_OK(t *testing.T) {
 		t.Fatalf("status = %d, want 200", resp.StatusCode)
 	}
 	var out listHistoryResponse
-	if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
+	if err := json.UnmarshalRead(resp.Body, &out); err != nil {
 		t.Fatal(err)
 	}
 	if len(out.Events) != 2 || out.Total != 2 {
@@ -115,7 +116,7 @@ func TestGetHistory_EchoesNormalizedPaging(t *testing.T) {
 			}
 			defer resp.Body.Close()
 			var out listHistoryResponse
-			if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
+			if err := json.UnmarshalRead(resp.Body, &out); err != nil {
 				t.Fatal(err)
 			}
 			if out.Page != tt.wantPage || out.Limit != tt.wantLimit {
@@ -157,8 +158,8 @@ func TestGetHistory_EmptyLogSerialisesAsArray(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer resp.Body.Close()
-	var raw map[string]json.RawMessage
-	if err := json.NewDecoder(resp.Body).Decode(&raw); err != nil {
+	var raw map[string]jsontext.Value
+	if err := json.UnmarshalRead(resp.Body, &raw); err != nil {
 		t.Fatal(err)
 	}
 	if string(raw["events"]) != "[]" {
