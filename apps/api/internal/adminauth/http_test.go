@@ -2,7 +2,7 @@ package adminauth
 
 import (
 	"bytes"
-	"encoding/json"
+	"encoding/json/v2"
 	"net/http"
 	"net/http/cookiejar"
 	"net/http/httptest"
@@ -116,7 +116,7 @@ func TestMe_WithValidCookie_200(t *testing.T) {
 		t.Fatalf("status = %d, want 200", resp.StatusCode)
 	}
 	var out adminUserDTO
-	if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
+	if err := json.UnmarshalRead(resp.Body, &out); err != nil {
 		t.Fatal(err)
 	}
 	if out.Email != "loan@casa-dana.com" {
