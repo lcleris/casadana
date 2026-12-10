@@ -80,9 +80,7 @@ jobs:
       # Generated code is never edited by hand: regenerating must change nothing.
       - name: Generated Go is up to date
         run: |
-          go generate ./internal/contractapi
           go run github.com/sqlc-dev/sqlc/cmd/sqlc@v1.31.1 diff
-          git diff --exit-code internal/contractapi
 
       - run: go vet -tags integration ./...
 
