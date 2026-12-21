@@ -20,12 +20,12 @@
     "fallow:audit": "fallow audit"
   },
   "devDependencies": {
-    "fallow": "^3.54.0",
+    "fallow": "^3.59.1",
     "oxfmt": "^0.82.0",
-    "oxlint": "^1.97.0",
+    "oxlint": "^1.98.0",
     "oxlint-plugin-react-doctor": "^0.9.23",
-    "oxlint-tsgolint": "^7.0.2009",
-    "typescript": "^7.0.2",
-    "ultracite": "^8.3.2"
+    "oxlint-tsgolint": "^7.1.2000",
+    "typescript": "^7.1.2",
+    "ultracite": "^8.4.0"
   }
 }

@@ -5,7 +5,6 @@
       "Edit(/apps/web/src/routeTree.gen.ts)",
       "Edit(/apps/web/src/paraglide/**)",
       "Edit(/apps/api/internal/openapi/contract.json)",
-      "Edit(/apps/api/internal/contractapi/api.gen.go)",
       "Edit(/apps/api/internal/db/*.sql.go)"
     ]
   },

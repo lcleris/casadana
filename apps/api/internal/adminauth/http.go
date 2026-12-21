@@ -2,7 +2,7 @@ package adminauth
 
 import (
 	"context"
-	"encoding/json"
+	"encoding/json/v2"
 	"net/http"
 	"time"
 
@@ -118,7 +118,7 @@ type loginRequest struct {
 func loginHandler(svc *Service, cookieSecure bool) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		var req loginRequest
-		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		if err := json.UnmarshalRead(r.Body, &req); err != nil {
 			httpserver.WriteError(w, r, &httpserver.ValidationError{Message: "invalid json: " + err.Error()})
 			return
 		}
@@ -133,7 +133,7 @@ func loginHandler(svc *Service, cookieSecure bool) http.HandlerFunc {
 		}
 		setSessionCookie(w, token, cookieSecure)
 		w.Header().Set("Content-Type", "application/json")
-		_ = json.NewEncoder(w).Encode(toDTO(admin))
+		_ = json.MarshalWrite(w, toDTO(admin))
 	}
 }
 
@@ -152,7 +152,7 @@ func meHandler() http.HandlerFunc {
 			return
 		}
 		w.Header().Set("Content-Type", "application/json")
-		_ = json.NewEncoder(w).Encode(toDTO(admin))
+		_ = json.MarshalWrite(w, toDTO(admin))
 	}
 }
 
@@ -164,7 +164,7 @@ type createUserRequest struct {
 func createUserHandler(svc *Service) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		var req createUserRequest
-		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		if err := json.UnmarshalRead(r.Body, &req); err != nil {
 			httpserver.WriteError(w, r, &httpserver.ValidationError{Message: "invalid json: " + err.Error()})
 			return
 		}
@@ -179,7 +179,7 @@ func createUserHandler(svc *Service) http.HandlerFunc {
 		}
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusCreated)
-		_ = json.NewEncoder(w).Encode(toDTO(admin))
+		_ = json.MarshalWrite(w, toDTO(admin))
 	}
 }
 
@@ -199,7 +199,7 @@ func listUsersHandler(svc *Service) http.HandlerFunc {
 			resp.Users = append(resp.Users, toDTO(&users[i]))
 		}
 		w.Header().Set("Content-Type", "application/json")
-		_ = json.NewEncoder(w).Encode(resp)
+		_ = json.MarshalWrite(w, resp)
 	}
 }
 

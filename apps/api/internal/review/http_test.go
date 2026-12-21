@@ -1,7 +1,7 @@
 package review
 
 import (
-	"encoding/json"
+	"encoding/json/v2"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -75,7 +75,7 @@ func TestSubmitReview_Created(t *testing.T) {
 		t.Fatalf("status = %d, want 201", resp.StatusCode)
 	}
 	var out reviewDTO
-	if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
+	if err := json.UnmarshalRead(resp.Body, &out); err != nil {
 		t.Fatal(err)
 	}
 	if out.Status != "pending" || out.VillaSlug != "casadana" {
@@ -155,7 +155,7 @@ func TestListReviewsByVilla_ApprovedOnly(t *testing.T) {
 	}
 	defer resp.Body.Close()
 	var out listReviewsResponse
-	_ = json.NewDecoder(resp.Body).Decode(&out)
+	_ = json.UnmarshalRead(resp.Body, &out)
 	if len(out.Reviews) != 1 {
 		t.Fatalf("len = %d, want 1 (approved only)", len(out.Reviews))
 	}
@@ -177,7 +177,7 @@ func TestListReviewsForAdmin_AllStatuses(t *testing.T) {
 	resp := do(t, http.MethodGet, srv.URL+"/api/admin/reviews?villa_slug=casadana", "")
 	defer resp.Body.Close()
 	var out listReviewsResponse
-	_ = json.NewDecoder(resp.Body).Decode(&out)
+	_ = json.UnmarshalRead(resp.Body, &out)
 	if len(out.Reviews) != 3 {
 		t.Fatalf("len = %d, want 3", len(out.Reviews))
 	}
@@ -195,7 +195,7 @@ func TestListReviewsForAdmin_StatusFilter(t *testing.T) {
 	resp := do(t, http.MethodGet, srv.URL+"/api/admin/reviews?villa_slug=casadana&status=pending", "")
 	defer resp.Body.Close()
 	var out listReviewsResponse
-	_ = json.NewDecoder(resp.Body).Decode(&out)
+	_ = json.UnmarshalRead(resp.Body, &out)
 	if len(out.Reviews) != 1 || out.Reviews[0].ID != "2" {
 		t.Fatalf("reviews = %+v, want only the pending one", out.Reviews)
 	}
@@ -226,7 +226,7 @@ func TestCreateAdminReview_Created(t *testing.T) {
 		t.Fatalf("status = %d, want 201", resp.StatusCode)
 	}
 	var out reviewDTO
-	if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
+	if err := json.UnmarshalRead(resp.Body, &out); err != nil {
 		t.Fatal(err)
 	}
 	if out.BookingID != nil {
@@ -263,7 +263,7 @@ func TestPatchReview_Moderates(t *testing.T) {
 		t.Fatalf("status = %d, want 200", resp.StatusCode)
 	}
 	var out reviewDTO
-	if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
+	if err := json.UnmarshalRead(resp.Body, &out); err != nil {
 		t.Fatal(err)
 	}
 	if out.Status != "approved" || !out.Featured {
@@ -332,7 +332,7 @@ func getMeta(t *testing.T, url string) reviewMetaDTO {
 		t.Fatalf("status = %d, want 200", resp.StatusCode)
 	}
 	var out reviewMetaDTO
-	if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
+	if err := json.UnmarshalRead(resp.Body, &out); err != nil {
 		t.Fatal(err)
 	}
 	return out
@@ -494,7 +494,7 @@ func TestSubmitPublicReview_Created(t *testing.T) {
 		t.Fatalf("status = %d, want 201", resp.StatusCode)
 	}
 	var out reviewDTO
-	if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
+	if err := json.UnmarshalRead(resp.Body, &out); err != nil {
 		t.Fatal(err)
 	}
 	if out.Status != "pending" {
@@ -529,7 +529,7 @@ func TestSubmitPublicReview_BothVillas(t *testing.T) {
 				t.Fatalf("status = %d, want 201", resp.StatusCode)
 			}
 			var out reviewDTO
-			_ = json.NewDecoder(resp.Body).Decode(&out)
+			_ = json.UnmarshalRead(resp.Body, &out)
 			if out.VillaSlug != slug {
 				t.Errorf("villa_slug = %q, want %q", out.VillaSlug, slug)
 			}
@@ -553,7 +553,7 @@ func TestSubmitPublicReview_IgnoresModerationFields(t *testing.T) {
 		t.Fatalf("status = %d, want 201", resp.StatusCode)
 	}
 	var out reviewDTO
-	if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
+	if err := json.UnmarshalRead(resp.Body, &out); err != nil {
 		t.Fatal(err)
 	}
 	if out.Status != "pending" {
@@ -642,7 +642,7 @@ func TestSubmitPublicReview_LeavesPublicFiguresUntouched(t *testing.T) {
 	resp := do(t, http.MethodPost, srv.URL+"/api/villas/casadana/reviews",
 		`{"author_name":"Troll","rating":1,"body":"Awful"}`)
 	var created reviewDTO
-	_ = json.NewDecoder(resp.Body).Decode(&created)
+	_ = json.UnmarshalRead(resp.Body, &created)
 	resp.Body.Close()
 
 	if out := getMeta(t, srv.URL); out.DisplayAvg != 5 || out.DisplayCount != 1 {
@@ -651,7 +651,7 @@ func TestSubmitPublicReview_LeavesPublicFiguresUntouched(t *testing.T) {
 
 	listResp := do(t, http.MethodGet, srv.URL+"/api/villas/casadana/reviews", "")
 	var list listReviewsResponse
-	_ = json.NewDecoder(listResp.Body).Decode(&list)
+	_ = json.UnmarshalRead(listResp.Body, &list)
 	listResp.Body.Close()
 	if len(list.Reviews) != 1 || list.Reviews[0].ID != "r1" {
 		t.Errorf("public list = %+v, want only the approved review", list.Reviews)

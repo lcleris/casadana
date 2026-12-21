@@ -1,7 +1,7 @@
 package httpserver
 
 import (
-	"encoding/json"
+	"encoding/json/v2"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -92,7 +92,7 @@ func TestRateLimit_RejectsOverBudgetWithJSONError(t *testing.T) {
 			Message string `json:"message"`
 		} `json:"error"`
 	}
-	if err := json.NewDecoder(rec.Body).Decode(&body); err != nil {
+	if err := json.UnmarshalRead(rec.Body, &body); err != nil {
 		t.Fatalf("decode 429 body: %v", err)
 	}
 	if body.Error.Code != "RATE_LIMITED" {

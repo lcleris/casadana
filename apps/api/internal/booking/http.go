@@ -1,7 +1,7 @@
 package booking
 
 import (
-	"encoding/json"
+	"encoding/json/v2"
 	"net/http"
 	"strconv"
 	"time"
@@ -87,7 +87,7 @@ func toResponse(b *Booking) bookingResponse {
 func createHandler(svc *Service) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		var req createBookingRequest
-		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		if err := json.UnmarshalRead(r.Body, &req); err != nil {
 			httpserver.WriteError(w, r, &httpserver.ValidationError{Message: "invalid json: " + err.Error()})
 			return
 		}
@@ -125,7 +125,7 @@ func createHandler(svc *Service) http.HandlerFunc {
 		}
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusCreated)
-		_ = json.NewEncoder(w).Encode(toResponse(b))
+		_ = json.MarshalWrite(w, toResponse(b))
 	}
 }
 
@@ -133,7 +133,7 @@ func patchBookingHandler(svc *Service) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		id := chi.URLParam(r, "id")
 		var req patchBookingRequest
-		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		if err := json.UnmarshalRead(r.Body, &req); err != nil {
 			httpserver.WriteError(w, r, &httpserver.ValidationError{Message: "invalid json: " + err.Error()})
 			return
 		}
@@ -147,7 +147,7 @@ func patchBookingHandler(svc *Service) http.HandlerFunc {
 			return
 		}
 		w.Header().Set("Content-Type", "application/json")
-		_ = json.NewEncoder(w).Encode(toResponse(b))
+		_ = json.MarshalWrite(w, toResponse(b))
 	}
 }
 
@@ -191,7 +191,7 @@ func availabilityHandler(svc *Service) http.HandlerFunc {
 			PendingRanges: toRangeDTOs(avail.Pending),
 		}
 		w.Header().Set("Content-Type", "application/json")
-		_ = json.NewEncoder(w).Encode(resp)
+		_ = json.MarshalWrite(w, resp)
 	}
 }
 
@@ -251,7 +251,7 @@ func listBookingsHandler(svc *Service) http.HandlerFunc {
 			resp.Bookings = append(resp.Bookings, toResponse(&bookings[i]))
 		}
 		w.Header().Set("Content-Type", "application/json")
-		_ = json.NewEncoder(w).Encode(resp)
+		_ = json.MarshalWrite(w, resp)
 	}
 }
 

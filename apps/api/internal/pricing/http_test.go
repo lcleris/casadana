@@ -1,7 +1,7 @@
 package pricing
 
 import (
-	"encoding/json"
+	"encoding/json/v2"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -43,7 +43,7 @@ func TestGetPricing_Empty(t *testing.T) {
 		t.Fatalf("status = %d, want 200", resp.StatusCode)
 	}
 	var out pricingResponse
-	if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
+	if err := json.UnmarshalRead(resp.Body, &out); err != nil {
 		t.Fatal(err)
 	}
 	if len(out.Overrides) != 0 {
@@ -66,7 +66,7 @@ func TestGetPricing_WithOverrides(t *testing.T) {
 	defer resp.Body.Close()
 
 	var out pricingResponse
-	_ = json.NewDecoder(resp.Body).Decode(&out)
+	_ = json.UnmarshalRead(resp.Body, &out)
 	if len(out.Overrides) != 1 || out.Overrides[0].Date != "2026-07-04" || out.Overrides[0].PriceCents != 25000 {
 		t.Errorf("unexpected overrides: %+v", out.Overrides)
 	}
@@ -100,7 +100,7 @@ func TestGetPricing_ServesResolvedNights(t *testing.T) {
 	}
 
 	var out pricingResponse
-	if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
+	if err := json.UnmarshalRead(resp.Body, &out); err != nil {
 		t.Fatal(err)
 	}
 	want := []nightlyPriceDTO{
@@ -180,7 +180,7 @@ func TestUpsertPricing_Created(t *testing.T) {
 		t.Fatalf("status = %d, want 201", resp.StatusCode)
 	}
 	var out upsertPricingResponse
-	_ = json.NewDecoder(resp.Body).Decode(&out)
+	_ = json.UnmarshalRead(resp.Body, &out)
 	if out.Count != 2 {
 		t.Errorf("count = %d, want 2", out.Count)
 	}
@@ -291,7 +291,7 @@ func TestGetSettings_NeverConfiguredIsZeroed(t *testing.T) {
 		t.Fatalf("status = %d, want 200", resp.StatusCode)
 	}
 	var out settingsDTO
-	if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
+	if err := json.UnmarshalRead(resp.Body, &out); err != nil {
 		t.Fatal(err)
 	}
 	if (out != settingsDTO{}) {
@@ -340,7 +340,7 @@ func TestPutSettings(t *testing.T) {
 				return
 			}
 			var out settingsDTO
-			if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
+			if err := json.UnmarshalRead(resp.Body, &out); err != nil {
 				t.Fatal(err)
 			}
 			want := settingsDTO{BasePriceCents: 18500, MinNights: 3, CleaningFeeCents: 8000, ConciergeFeeCents: 5000}
@@ -380,7 +380,7 @@ func TestListSeasonRules(t *testing.T) {
 	defer resp.Body.Close()
 
 	var out listSeasonRulesResponse
-	if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
+	if err := json.UnmarshalRead(resp.Body, &out); err != nil {
 		t.Fatal(err)
 	}
 	if len(out.Rules) != 1 {
@@ -409,7 +409,7 @@ func TestCreateSeasonRule_Created(t *testing.T) {
 		t.Fatalf("status = %d, want 201", resp.StatusCode)
 	}
 	var out seasonRuleDTO
-	if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
+	if err := json.UnmarshalRead(resp.Body, &out); err != nil {
 		t.Fatal(err)
 	}
 	if out.ID == "" || out.VillaSlug != "casadana" || out.StartDate != "2026-07-01" || out.EndDate != "2026-08-31" {
@@ -500,7 +500,7 @@ func TestPatchSeasonRule(t *testing.T) {
 				return
 			}
 			var out seasonRuleDTO
-			if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
+			if err := json.UnmarshalRead(resp.Body, &out); err != nil {
 				t.Fatal(err)
 			}
 			if out.Label != c.wantLabel || out.PriceCents != c.wantPrice || out.StartDate != c.wantStart {

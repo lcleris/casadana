@@ -106,7 +106,7 @@ export const bookings = {
       z.object({
         ...pagination,
         // Inline copy: a $ref'd query param is emitted as style=deepObject,
-        // which oapi-codegen cannot bind from `?status=pending`.
+        // which does not describe the API's `?status=pending`.
         status: z.enum(BookingStatusSchema.options).optional(),
         villa_slug: z.string().optional(),
       }),

@@ -9,8 +9,7 @@ API's shape.
 - Gates, all run by CI (`.github/workflows/quality.yml`): `bun run check`,
   `bun run test`, and from `apps/api` `go test -tags integration ./...`
   (Postgres through testcontainers, needs Docker).
-- After editing the contract: `bun run --cwd packages/contract generate`, then
-  from `apps/api` `go generate ./internal/contractapi`. After editing SQL
+- After editing the contract: `bun run --cwd packages/contract generate`. After editing SQL
   queries or migrations: `go run github.com/sqlc-dev/sqlc/cmd/sqlc@v1.31.1 generate`.
 - Open PRs against `develop` (deploys to demo). `main` is prod and only
   merges `develop`.

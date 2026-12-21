@@ -1,7 +1,7 @@
 package pricing
 
 import (
-	"encoding/json"
+	"encoding/json/v2"
 	"net/http"
 	"time"
 
@@ -88,7 +88,7 @@ func listHandler(svc *Service) http.HandlerFunc {
 			})
 		}
 		w.Header().Set("Content-Type", "application/json")
-		_ = json.NewEncoder(w).Encode(resp)
+		_ = json.MarshalWrite(w, resp)
 	}
 }
 
@@ -109,7 +109,7 @@ func upsertHandler(svc *Service) http.HandlerFunc {
 		slug := chi.URLParam(r, "slug")
 
 		var req upsertPricingRequest
-		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		if err := json.UnmarshalRead(r.Body, &req); err != nil {
 			httpserver.WriteError(w, r, &httpserver.ValidationError{Message: "invalid json: " + err.Error()})
 			return
 		}
@@ -135,7 +135,7 @@ func upsertHandler(svc *Service) http.HandlerFunc {
 		}
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusCreated)
-		_ = json.NewEncoder(w).Encode(upsertPricingResponse{Count: count})
+		_ = json.MarshalWrite(w, upsertPricingResponse{Count: count})
 	}
 }
 
@@ -172,7 +172,7 @@ func getSettingsHandler(svc *Service) http.HandlerFunc {
 			return
 		}
 		w.Header().Set("Content-Type", "application/json")
-		_ = json.NewEncoder(w).Encode(settingsToDTO(settings))
+		_ = json.MarshalWrite(w, settingsToDTO(settings))
 	}
 }
 
@@ -181,7 +181,7 @@ func putSettingsHandler(svc *Service) http.HandlerFunc {
 		slug := chi.URLParam(r, "slug")
 
 		var req putSettingsRequest
-		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		if err := json.UnmarshalRead(r.Body, &req); err != nil {
 			httpserver.WriteError(w, r, &httpserver.ValidationError{Message: "invalid json: " + err.Error()})
 			return
 		}
@@ -202,7 +202,7 @@ func putSettingsHandler(svc *Service) http.HandlerFunc {
 			return
 		}
 		w.Header().Set("Content-Type", "application/json")
-		_ = json.NewEncoder(w).Encode(settingsToDTO(saved))
+		_ = json.MarshalWrite(w, settingsToDTO(saved))
 	}
 }
 
@@ -258,7 +258,7 @@ func listSeasonRulesHandler(svc *Service) http.HandlerFunc {
 			resp.Rules = append(resp.Rules, toDTO(&rules[i]))
 		}
 		w.Header().Set("Content-Type", "application/json")
-		_ = json.NewEncoder(w).Encode(resp)
+		_ = json.MarshalWrite(w, resp)
 	}
 }
 
@@ -267,7 +267,7 @@ func createSeasonRuleHandler(svc *Service) http.HandlerFunc {
 		slug := chi.URLParam(r, "slug")
 
 		var req createSeasonRuleRequest
-		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		if err := json.UnmarshalRead(r.Body, &req); err != nil {
 			httpserver.WriteError(w, r, &httpserver.ValidationError{Message: "invalid json: " + err.Error()})
 			return
 		}
@@ -299,7 +299,7 @@ func createSeasonRuleHandler(svc *Service) http.HandlerFunc {
 		}
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusCreated)
-		_ = json.NewEncoder(w).Encode(toDTO(rule))
+		_ = json.MarshalWrite(w, toDTO(rule))
 	}
 }
 
@@ -308,7 +308,7 @@ func patchSeasonRuleHandler(svc *Service) http.HandlerFunc {
 		id := chi.URLParam(r, "id")
 
 		var req patchSeasonRuleRequest
-		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		if err := json.UnmarshalRead(r.Body, &req); err != nil {
 			httpserver.WriteError(w, r, &httpserver.ValidationError{Message: "invalid json: " + err.Error()})
 			return
 		}
@@ -341,7 +341,7 @@ func patchSeasonRuleHandler(svc *Service) http.HandlerFunc {
 			return
 		}
 		w.Header().Set("Content-Type", "application/json")
-		_ = json.NewEncoder(w).Encode(toDTO(rule))
+		_ = json.MarshalWrite(w, toDTO(rule))
 	}
 }
 

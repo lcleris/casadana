@@ -4,5 +4,4 @@
 apps/web/messages/
 apps/web/src/paraglide/
 apps/web/src/routeTree.gen.ts
-apps/api/internal/contractapi/api.gen.go
 apps/api/internal/db/
